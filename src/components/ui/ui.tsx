@@ -1,10 +1,13 @@
 'use client';
 /**
- * Shared UI primitives. Compact, neutral, built for dense daily use.
+ * Shared UI primitives. See docs/DESIGN.md: hierarchy before density, colour only for state,
+ * spacing instead of boxes, one signature element (the voyage rail).
  */
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import type { TrackCell, TrackState } from '@/lib/engine/workflow';
+import { TRACK_LABELS, TRACK_ORDER } from '@/lib/engine/workflow';
+import type { TrackKey } from '@/lib/engine/reminders';
 import { useT } from '@/lib/i18n';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -16,13 +19,23 @@ export function cx(...c: (string | false | null | undefined)[]): string {
 export type Tone = 'ok' | 'wait' | 'alert' | 'na' | 'info' | 'neutral' | 'accent';
 
 export const TONE_CLASSES: Record<Tone, string> = {
-  ok: 'bg-ok-soft text-ok ring-ok/20',
-  wait: 'bg-wait-soft text-wait ring-wait/25',
-  alert: 'bg-alert-soft text-alert ring-alert/25',
-  na: 'bg-na-soft text-na ring-na/15',
-  info: 'bg-info-soft text-info ring-info/20',
-  neutral: 'bg-sunken text-ink-2 ring-line-strong/60',
-  accent: 'bg-accent-soft text-accent ring-accent/20',
+  ok: 'bg-ok-soft text-ok',
+  wait: 'bg-wait-soft text-wait',
+  alert: 'bg-alert-soft text-alert',
+  na: 'bg-na-soft text-na',
+  info: 'bg-info-soft text-info',
+  neutral: 'bg-sunken text-ink-2',
+  accent: 'bg-accent-soft text-accent',
+};
+
+export const TONE_TEXT: Record<Tone, string> = {
+  ok: 'text-ok',
+  wait: 'text-wait',
+  alert: 'text-alert',
+  na: 'text-na',
+  info: 'text-info',
+  neutral: 'text-ink-2',
+  accent: 'text-accent',
 };
 
 export const TONE_DOT: Record<Tone, string> = {
@@ -52,7 +65,7 @@ export function trackTone(state: TrackState): Tone {
 
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11.5px] font-medium ring-1 ring-inset', TONE_CLASSES[tone], className)}>
+    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[1px] text-[12px] font-medium', TONE_CLASSES[tone], className)}>
       {children}
     </span>
   );
@@ -62,26 +75,116 @@ export function Dot({ tone, className }: { tone: Tone; className?: string }) {
   return <span aria-hidden className={cx('inline-block size-2 shrink-0 rounded-full', TONE_DOT[tone], className)} />;
 }
 
-/** A status cell from the workflow engine: coloured dot + label, detail in the tooltip. */
+/** A single track state as quiet text with a dot (used where one track matters, e.g. a column). */
 export function TrackPill({ cell, compact = false }: { cell: TrackCell; compact?: boolean }) {
   const { l } = useT();
   const tone = trackTone(cell.state);
   const detail = cell.detail ? l(cell.detail) : undefined;
   return (
-    <span title={detail ? `${l(cell.label)} — ${detail}` : l(cell.label)} className={cx('inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] ring-1 ring-inset', TONE_CLASSES[tone])} data-state={cell.state}>
+    <span title={detail ? `${l(cell.label)} — ${detail}` : l(cell.label)} className={cx('inline-flex max-w-full items-center gap-1.5 whitespace-nowrap text-[13px]', tone === 'na' ? 'text-faint' : tone === 'alert' ? 'font-medium text-alert' : 'text-ink-2')} data-state={cell.state}>
       <Dot tone={tone} />
       <span className="truncate">{l(cell.label)}</span>
-      {!compact && detail ? <span className="hidden truncate opacity-75 xl:inline">· {detail}</span> : null}
+      {!compact && detail ? <span className="hidden truncate text-muted xl:inline">({detail})</span> : null}
     </span>
   );
+}
+
+// ---------------------------------------------------------------- the voyage rail
+
+const SHORT: Record<TrackKey, { en: string; fr: string }> = {
+  contract: { en: 'Contract', fr: 'Contrat' },
+  booking: { en: 'Booking', fr: 'Réserv.' },
+  shipment: { en: 'Vessel', fr: 'Navire' },
+  drafts: { en: 'Drafts', fr: 'Provis.' },
+  approval: { en: 'Approval', fr: 'Accord' },
+  finals: { en: 'Originals', fr: 'Originaux' },
+  payment: { en: 'Payment', fr: 'Paiement' },
+};
+
+const STATION_FILL: Record<TrackState, string> = {
+  done: 'var(--color-ok)',
+  progress: 'var(--color-info)',
+  waiting: 'var(--color-wait)',
+  attention: 'var(--color-alert)',
+  not_started: 'var(--color-surface)',
+  na: 'var(--color-surface)',
+};
+
+/**
+ * The voyage rail: a deal drawn as a route from contract to payment, seven stations coloured by
+ * the state of each independent track. Replaces seven separate pills.
+ *  - sm: inline in lists (no labels);  md: cards;  lg: deal header with labels under stations.
+ */
+export function JourneyRail({ tracks, size = 'sm', className, animate = false }: { tracks: Record<TrackKey, TrackCell>; size?: 'sm' | 'md' | 'lg'; className?: string; animate?: boolean }) {
+  const { l, lang } = useT();
+  const n = TRACK_ORDER.length;
+  const r = size === 'lg' ? 7 : size === 'md' ? 5.5 : 4.5;
+  const gap = size === 'lg' ? 64 : size === 'md' ? 26 : 17;
+  const pad = r + 2;
+  const width = pad * 2 + gap * (n - 1);
+  const height = r * 2 + 4;
+  const cy = height / 2;
+  const cells = TRACK_ORDER.map((k) => tracks[k]);
+  const summary = cells.map((c, i) => `${l(TRACK_LABELS[TRACK_ORDER[i]])}: ${l(c.label)}`).join('; ');
+  // The route is "sailed" up to the last consecutive settled station.
+  let reached = -1;
+  for (let i = 0; i < n; i++) {
+    if (cells[i].state === 'done' || cells[i].state === 'na') reached = i;
+    else break;
+  }
+  return (
+    <div className={cx('inline-flex flex-col', className)}>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={summary} className="shrink-0 overflow-visible">
+        <title>{summary}</title>
+        <line x1={pad} y1={cy} x2={pad + gap * (n - 1)} y2={cy} stroke="var(--color-line-strong)" strokeWidth={size === 'lg' ? 2 : 1.5} strokeDasharray={size === 'sm' ? '2 3' : '3 4'} />
+        {reached > 0 ? <line x1={pad} y1={cy} x2={pad + gap * reached} y2={cy} stroke="var(--color-ok)" strokeWidth={size === 'lg' ? 2.5 : 2} className={animate ? 'animate-rail' : undefined} /> : null}
+        {cells.map((c, i) => {
+          const x = pad + gap * i;
+          const hollow = c.state === 'na' || c.state === 'not_started';
+          return (
+            <g key={c.key}>
+              <title>{`${l(TRACK_LABELS[c.key])} — ${l(c.label)}${c.detail ? ` (${l(c.detail)})` : ''}`}</title>
+              {c.state === 'attention' && size !== 'sm' ? <circle cx={x} cy={cy} r={r + 3} fill="var(--color-alert-soft)" /> : null}
+              <circle
+                cx={x}
+                cy={cy}
+                r={c.state === 'na' ? r * 0.55 : r}
+                fill={STATION_FILL[c.state]}
+                stroke={hollow ? 'var(--color-line-strong)' : STATION_FILL[c.state]}
+                strokeWidth={hollow ? 1.5 : 0}
+                strokeDasharray={c.state === 'na' ? '1.5 1.5' : undefined}
+              />
+              {c.state === 'progress' ? <circle cx={x} cy={cy} r={r * 0.4} fill="var(--color-surface)" /> : null}
+            </g>
+          );
+        })}
+      </svg>
+      {size === 'lg' ? (
+        <div className="relative mt-1.5 text-[11.5px]" style={{ width }}>
+          {cells.map((c, i) => (
+            <span key={c.key} className={cx('absolute -translate-x-1/2 whitespace-nowrap', c.state === 'attention' ? 'font-semibold text-alert' : c.state === 'na' ? 'text-faint' : 'text-muted')} style={{ left: pad + gap * i }}>
+              {SHORT[c.key][lang]}
+            </span>
+          ))}
+          <span className="invisible">.</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The most urgent track of a deal, for a one-line status next to the rail. */
+export function worstTrack(tracks: Record<TrackKey, TrackCell>): TrackCell {
+  const rank: Record<TrackState, number> = { attention: 0, waiting: 1, progress: 2, not_started: 3, done: 4, na: 5 };
+  return TRACK_ORDER.map((k) => tracks[k]).sort((a, b) => rank[a.state] - rank[b.state])[0];
 }
 
 // ---------------------------------------------------------------- buttons
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subtle';
 const BTN: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong shadow-sm',
-  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-sunken',
+  primary: 'bg-accent text-white hover:bg-accent-strong',
+  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-canvas',
   ghost: 'text-ink-2 hover:bg-sunken',
   danger: 'bg-alert text-white hover:brightness-95',
   subtle: 'bg-accent-soft text-accent hover:bg-accent/15',
@@ -93,8 +196,8 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-7 px-2.5 text-[12.5px]' : 'h-9 px-3.5 text-[13.5px]',
+        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45',
+        size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-4 text-[14px]',
         BTN[variant],
         className,
       )}
@@ -106,7 +209,7 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
 }
 
 export function ButtonLink({ href, variant = 'secondary', size = 'md', className, icon, children, external }: { href: string; variant?: ButtonVariant; size?: 'sm' | 'md'; className?: string; icon?: ReactNode; children: ReactNode; external?: boolean }) {
-  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors', size === 'sm' ? 'h-7 px-2.5 text-[12.5px]' : 'h-9 px-3.5 text-[13.5px]', BTN[variant], className);
+  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] font-medium transition-colors', size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-4 text-[14px]', BTN[variant], className);
   if (external)
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -124,25 +227,45 @@ export function ButtonLink({ href, variant = 'secondary', size = 'md', className
 
 // ---------------------------------------------------------------- layout
 
+/** Page title. `eyebrow` is kept for compatibility and shown as a quiet line above, never in capitals. */
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <div className="mb-1 text-[12px] font-medium uppercase tracking-wide text-muted">{eyebrow}</div> : null}
-        <h1 className="truncate text-[21px] font-semibold tracking-tight text-ink">{title}</h1>
-        {subtitle ? <p className="mt-0.5 text-[13.5px] text-muted">{subtitle}</p> : null}
+        {eyebrow ? <div className="mb-1 text-[13px] text-muted">{eyebrow}</div> : null}
+        <h1 className="text-title font-semibold tracking-[-0.01em] text-ink">{title}</h1>
+        {subtitle ? <p className="mt-1 max-w-[70ch] text-[14px] text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }
 
+/** A titled region without a box: spacing does the separating. */
+export function Section({ title, action, children, className, id, description }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; id?: string; description?: ReactNode }) {
+  return (
+    <section id={id} className={cx('min-w-0', className)}>
+      {title || action ? (
+        <header className="mb-3 flex items-baseline justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-heading font-semibold text-ink">{title}</h2>
+            {description ? <p className="mt-0.5 text-[13px] text-muted">{description}</p> : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </header>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+/** A surface for interactive groups (lists you act on, forms). Use Section for plain content. */
 export function Card({ title, action, children, className, padded = true, id }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; padded?: boolean; id?: string }) {
   return (
-    <section id={id} className={cx('rounded-[var(--radius-card)] border border-line bg-surface shadow-[0_1px_0_rgba(16,37,31,0.03)]', className)}>
+    <section id={id} className={cx('rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]', className)}>
       {title || action ? (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-          <h2 className="text-[13.5px] font-semibold text-ink">{title}</h2>
+        <header className="flex items-center justify-between gap-3 px-4 pb-1 pt-3.5">
+          <h2 className="text-heading font-semibold text-ink">{title}</h2>
           {action}
         </header>
       ) : null}
@@ -155,23 +278,42 @@ export function EmptyState({ title, children, icon, action }: { title: ReactNode
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
       {icon ? <div className="text-faint">{icon}</div> : null}
-      <div className="text-[14px] font-medium text-ink-2">{title}</div>
-      {children ? <div className="max-w-md text-[13px] text-muted">{children}</div> : null}
-      {action}
+      <div className="text-[15px] font-medium text-ink-2">{title}</div>
+      {children ? <div className="max-w-md text-[13.5px] text-muted">{children}</div> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
 
+/** A headline figure: a number with its meaning, set on the page rather than in a box. */
+export function Figure({ value, label, tone = 'neutral', href, hint }: { value: ReactNode; label: ReactNode; tone?: Tone; href?: string; hint?: ReactNode }) {
+  const body = (
+    <div className="group flex min-w-0 flex-col">
+      <span className={cx('text-display font-semibold tracking-[-0.02em] font-tabular', tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
+      <span className="text-[13.5px] text-ink-2 group-hover:text-accent">{label}</span>
+      {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
+    </div>
+  );
+  return href ? (
+    <Link href={href} className="block min-w-0 rounded-md focus-visible:outline-offset-4">
+      {body}
+    </Link>
+  ) : (
+    body
+  );
+}
+
+/** Kept for screens not yet redesigned: a quieter tile. */
 export function KpiTile({ label, value, hint, tone = 'neutral', href, icon }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: Tone; href?: string; icon?: ReactNode }) {
   const body = (
-    <div className={cx('group flex h-full flex-col justify-between gap-2 rounded-[var(--radius-card)] border border-line bg-surface px-3.5 py-3 transition-colors', href && 'hover:border-line-strong hover:bg-[#fbfcfa]')}>
-      <div className="flex items-center justify-between gap-2 text-[12.5px] text-muted">
-        <span className="truncate">{label}</span>
-        {icon ? <span className={cx('shrink-0', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : tone === 'ok' ? 'text-ok' : tone === 'info' ? 'text-info' : 'text-faint')}>{icon}</span> : null}
+    <div className={cx('flex h-full flex-col justify-between gap-1.5 rounded-[var(--radius-card)] bg-surface px-4 py-3 shadow-[0_0_0_1px_rgba(19,38,42,0.06)] transition-colors', href && 'hover:shadow-[0_0_0_1px_rgba(23,105,94,0.35)]')}>
+      <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
+        <span className="min-w-0">{label}</span>
+        {icon ? <span className={cx('shrink-0', tone === 'neutral' ? 'text-faint' : TONE_TEXT[tone])}>{icon}</span> : null}
       </div>
-      <div className="flex items-baseline gap-2">
-        <span className={cx('font-tabular text-[24px] font-semibold leading-none tracking-tight', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
-        {hint ? <span className="truncate text-[12px] text-muted">{hint}</span> : null}
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className={cx('font-tabular text-[24px] font-semibold leading-tight tracking-[-0.01em]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
+        {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
       </div>
     </div>
   );
@@ -186,7 +328,7 @@ export function KpiTile({ label, value, hint, tone = 'neutral', href, icon }: { 
 
 export function Tabs<K extends string>({ tabs, value, onChange, className }: { tabs: { key: K; label: ReactNode; count?: number }[]; value: K; onChange: (k: K) => void; className?: string }) {
   return (
-    <div role="tablist" className={cx('scroll-thin -mx-1 flex gap-0.5 overflow-x-auto border-b border-line px-1', className)}>
+    <div role="tablist" className={cx('scroll-thin -mx-1 flex gap-1 overflow-x-auto border-b border-line px-1', className)}>
       {tabs.map((t) => (
         <button
           key={t.key}
@@ -194,10 +336,10 @@ export function Tabs<K extends string>({ tabs, value, onChange, className }: { t
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors', value === t.key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink-2')}
+          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] transition-colors', value === t.key ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink-2')}
         >
           {t.label}
-          {t.count !== undefined ? <span className={cx('rounded px-1 text-[11px] font-tabular', value === t.key ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted')}>{t.count}</span> : null}
+          {t.count !== undefined && t.count > 0 ? <span className={cx('rounded-full px-1.5 text-[11.5px] font-tabular', value === t.key ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted')}>{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -206,14 +348,14 @@ export function Tabs<K extends string>({ tabs, value, onChange, className }: { t
 
 export function Segmented<K extends string>({ options, value, onChange, size = 'md' }: { options: { key: K; label: ReactNode; icon?: ReactNode }[]; value: K; onChange: (k: K) => void; size?: 'sm' | 'md' }) {
   return (
-    <div className="inline-flex rounded-lg bg-sunken p-0.5 ring-1 ring-inset ring-line">
+    <div className="inline-flex rounded-[var(--radius-control)] bg-sunken p-0.5">
       {options.map((o) => (
         <button
           key={o.key}
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={cx('inline-flex items-center gap-1.5 rounded-md font-medium transition-colors', size === 'sm' ? 'px-2 py-1 text-[12px]' : 'px-2.5 py-1.5 text-[12.5px]', value === o.key ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink-2')}
+          className={cx('inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-colors', size === 'sm' ? 'px-2 py-1 text-[12.5px]' : 'px-3 py-1.5 text-[13px]', value === o.key ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink-2')}
         >
           {o.icon}
           {o.label}
@@ -223,27 +365,28 @@ export function Segmented<K extends string>({ options, value, onChange, size = '
   );
 }
 
-/** Two-column definition list for record details. */
+/** Label / value pairs for record details. */
 export function DetailList({ items, columns = 2 }: { items: { label: ReactNode; value: ReactNode; wide?: boolean }[]; columns?: 1 | 2 | 3 }) {
   return (
-    <dl className={cx('grid gap-x-6 gap-y-3', columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')}>
+    <dl className={cx('grid gap-x-8 gap-y-3.5', columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')}>
       {items.map((it, i) => (
         <div key={i} className={cx('min-w-0', it.wide && 'sm:col-span-full')}>
-          <dt className="text-[12px] text-muted">{it.label}</dt>
-          <dd className="mt-0.5 break-words text-[13.5px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
+          <dt className="text-[12.5px] text-muted">{it.label}</dt>
+          <dd className="mt-0.5 break-words text-[14px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** Codes that must be read character by character (containers, IMO). References use the body face. */
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx('font-mono text-[12.5px] tracking-tight', className)}>{children}</span>;
+  return <span className={cx('font-mono text-[12.5px]', className)}>{children}</span>;
 }
 
 export function Notice({ tone = 'info', title, children, action }: { tone?: Tone; title?: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className={cx('flex flex-col gap-2 rounded-lg px-3.5 py-2.5 text-[13px] ring-1 ring-inset sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
+    <div className={cx('flex flex-col gap-2 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
       <div className="min-w-0">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className="text-ink-2">{children}</div> : null}
@@ -257,10 +400,11 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('animate-pulse rounded-md bg-sunken', className)} />;
 }
 
+/** Sub-heading inside a region. Sentence case, never capitals. */
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-1 flex items-center justify-between">
-      <h3 className="text-[12px] font-semibold uppercase tracking-wide text-muted">{children}</h3>
+      <h3 className="text-[13.5px] font-semibold text-ink-2">{children}</h3>
       {action}
     </div>
   );

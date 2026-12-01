@@ -23,14 +23,14 @@ export function Modal({ open, onClose, title, children, footer, width = 'md' }: 
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-0 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         className={cx(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-surface shadow-2xl outline-none sm:rounded-xl',
+          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl outline-none sm:rounded-2xl',
           width === 'sm' ? 'sm:max-w-md' : width === 'md' ? 'sm:max-w-xl' : width === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-5xl',
         )}
       >

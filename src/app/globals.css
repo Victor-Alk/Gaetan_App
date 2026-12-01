@@ -1,44 +1,98 @@
 @import 'tailwindcss';
 
 /*
- * TradeDesk design tokens. Neutral canvas, dark green sidebar, restrained status colours.
- * Status colours: green = done, amber = waiting, red = needs attention, grey = n/a, blue = in progress.
+ * TradeDesk design tokens — "calm, clear, alive". See docs/DESIGN.md.
+ * Chart-paper neutral ground, harbour sidebar, lagoon accent, restrained state colours.
+ * Status: green = done, amber = waiting, red = needs attention, grey = n/a, blue = in progress.
  */
 @theme {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #f5f6f3;
+  /* Ground and surfaces */
+  --color-canvas: #eef1f0;
   --color-surface: #ffffff;
-  --color-sunken: #eef0ec;
-  --color-line: #e1e4de;
-  --color-line-strong: #cdd2ca;
-  --color-ink: #17201c;
-  --color-ink-2: #3a4540;
-  --color-muted: #66716b;
-  --color-faint: #98a19b;
+  --color-sunken: #e6eae8;
+  --color-line: #dce2df;
+  --color-line-strong: #c5cec9;
 
-  --color-sidebar: #10251f;
-  --color-sidebar-2: #173329;
-  --color-sidebar-ink: #d7e2dc;
-  --color-sidebar-muted: #8da297;
+  /* Ink */
+  --color-ink: #13262a;
+  --color-ink-2: #34484b;
+  --color-muted: #5f716d;
+  --color-faint: #93a29e;
 
-  --color-accent: #1f6b4f;
-  --color-accent-strong: #165540;
-  --color-accent-soft: #e3f0ea;
+  /* Harbour sidebar */
+  --color-sidebar: #0f2629;
+  --color-sidebar-2: #193a3d;
+  --color-sidebar-ink: #d3e1de;
+  --color-sidebar-muted: #84a09a;
 
-  --color-ok: #2a7a4b;
-  --color-ok-soft: #e4f2e8;
-  --color-wait: #a0610a;
-  --color-wait-soft: #fbf0dc;
-  --color-alert: #b8352a;
-  --color-alert-soft: #fbe8e5;
-  --color-na: #6f7873;
-  --color-na-soft: #eceeeb;
-  --color-info: #2b5f9e;
-  --color-info-soft: #e6eef8;
+  /* Lagoon accent */
+  --color-accent: #17695e;
+  --color-accent-strong: #10544b;
+  --color-accent-soft: #dcece8;
 
-  --radius-card: 10px;
+  /* States */
+  --color-ok: #2e7a50;
+  --color-ok-soft: #e1f0e6;
+  --color-wait: #a86b12;
+  --color-wait-soft: #f7ecd6;
+  --color-alert: #bf3b2b;
+  --color-alert-soft: #f8e3df;
+  --color-na: #8a9692;
+  --color-na-soft: #e8ecea;
+  --color-info: #2c6797;
+  --color-info-soft: #e1ebf4;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  /* Type scale (14 px body). */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.2rem;
+  --text-title: 1.3rem;
+  --text-title--line-height: 1.75rem;
+  --text-heading: 0.98rem;
+  --text-heading--line-height: 1.4rem;
+
+  --animate-rail: rail-fill 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-done: done-out 420ms ease-out both;
+}
+
+@keyframes rail-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes done-out {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes ship-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 
 html,
@@ -50,7 +104,7 @@ body {
 body {
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1;
 }
@@ -64,10 +118,29 @@ body {
   outline-offset: 2px;
 }
 
-/* Thin scrollbars inside dense tables. */
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.ship-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ship-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .ship-pulse {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 @media print {

@@ -102,14 +102,14 @@ export function DataTable<R>({
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const current = Math.min(page, pages - 1);
   const slice = sorted.slice(current * pageSize, current * pageSize + pageSize);
-  const pad = density === 'compact' ? 'px-2.5 py-1.5' : 'px-3 py-2.5';
+  const pad = density === 'compact' ? 'px-3 py-2.5' : 'px-4 py-3.5';
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-1 flex-wrap items-center gap-2">{toolbar}</div>
         <div className="relative">
-          <button type="button" onClick={() => setMenu((m) => !m)} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted ring-1 ring-inset ring-line hover:bg-sunken hover:text-ink" aria-expanded={menu}>
+          <button type="button" onClick={() => setMenu((m) => !m)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted hover:bg-sunken hover:text-ink" aria-expanded={menu}>
             <Columns3 size={14} /> {t('Columns', 'Colonnes')}
           </button>
           {menu ? (
@@ -126,16 +126,16 @@ export function DataTable<R>({
           ) : null}
         </div>
       </div>
-      <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-        <table className="w-full border-collapse text-[13px]">
+      <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+        <table className="w-full border-collapse text-[13.5px]">
           <thead>
-            <tr className="border-b border-line bg-canvas/70 text-left">
+            <tr className="border-b border-line text-left">
               {visible.map((c, i) => (
                 <th
                   key={c.key}
                   scope="col"
                   style={c.width ? { minWidth: c.width } : undefined}
-                  className={cx(pad, 'whitespace-nowrap text-[12px] font-medium text-muted', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-10 bg-[#f8f9f7]')}
+                  className={cx(pad, 'whitespace-nowrap text-[12.5px] font-medium text-muted', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-10 bg-surface')}
                 >
                   {c.sort ? (
                     <button
@@ -164,9 +164,9 @@ export function DataTable<R>({
               slice.map((r) => {
                 const href = rowHref?.(r) ?? null;
                 return (
-                  <tr key={rowKey(r)} onClick={onRowClick ? () => onRowClick(r) : undefined} className={cx('group border-b border-line last:border-0 hover:bg-[#f8faf7]', (href || onRowClick) && 'cursor-pointer', rowClassName?.(r))}>
+                  <tr key={rowKey(r)} onClick={onRowClick ? () => onRowClick(r) : undefined} className={cx('group border-b border-line last:border-0 hover:bg-canvas/50', (href || onRowClick) && 'cursor-pointer', rowClassName?.(r))}>
                     {visible.map((c, i) => (
-                      <td key={c.key} className={cx(pad, 'align-middle', c.align === 'right' && 'text-right font-tabular', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-[1] bg-surface group-hover:bg-[#f8faf7]')}>
+                      <td key={c.key} className={cx(pad, 'align-middle', c.align === 'right' && 'text-right font-tabular', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-[1] bg-surface group-hover:bg-canvas/50')}>
                         {i === 0 && href ? (
                           <Link href={href} className="font-medium text-ink hover:text-accent hover:underline">
                             {c.cell(r)}
