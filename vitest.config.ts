@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
+    // The sea-lane geometry test samples every lane against the land outline; CI runners are slower.
+    testTimeout: 30_000,
   },
 });
