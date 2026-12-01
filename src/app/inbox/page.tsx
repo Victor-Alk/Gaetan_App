@@ -196,10 +196,10 @@ function Inbox() {
                 const doc = r.document_id ? index.documents.get(r.document_id) : null;
                 const dealRef = r.proposed_deal_id ? index.deals.get(r.proposed_deal_id)?.deal_reference : null;
                 return (
-                  <li key={r.extraction_id}>
-                    <Link href={routes.review(r.extraction_id)} className="flex flex-col gap-1.5 px-4 py-3 hover:bg-[#fbfcfa] sm:flex-row sm:items-center sm:gap-3">
+                  <li key={r.extraction_id} className="@container">
+                    <Link href={routes.review(r.extraction_id)} className="flex flex-col gap-1.5 px-4 py-3 hover:bg-[#fbfcfa] @[34rem]:flex-row @[34rem]:items-center @[34rem]:gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13.5px] font-medium text-ink">{doc?.original_filename ?? t('Message', 'Message')}</div>
+                        <div className="break-words text-[13.5px] font-medium text-ink">{doc?.original_filename ?? t('Message', 'Message')}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
                           <span>{label(DocumentType, r.document_type, lang)}</span>
                           {r.commercial_event && EVENT_LABELS[r.commercial_event] ? <span>· {EVENT_LABELS[r.commercial_event][lang]}</span> : null}
@@ -221,7 +221,7 @@ function Inbox() {
                         ) : null}
                         <MatchBadge level={r.match_level} />
                         {dealRef ? <Badge tone="neutral">{dealRef}</Badge> : r.candidate_deal_ids.length > 1 && r.match_level === 'multiple' ? <Badge tone="neutral">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} affaires`)}</Badge> : null}
-                        <ArrowRight size={15} className="hidden text-faint sm:block" />
+                        <ArrowRight size={15} className="hidden text-faint @[34rem]:block" />
                       </div>
                     </Link>
                   </li>
@@ -258,7 +258,7 @@ function Inbox() {
                     <li key={r.extraction_id} className="flex items-center gap-2 px-4 py-2.5">
                       <FileCheck2 size={15} className="shrink-0 text-ok" />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] text-ink">{doc?.original_filename ?? label(DocumentType, r.document_type, lang)}</div>
+                        <div className="break-words text-[13px] text-ink">{doc?.original_filename ?? label(DocumentType, r.document_type, lang)}</div>
                         <div className="text-[11.5px] text-muted">
                           {label(DocumentType, r.document_type, lang)} · {fmtDate(r.reviewed_at, lang)}
                         </div>
@@ -290,7 +290,7 @@ function Inbox() {
               <li key={`${s.order}-${s.file}`} className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center">
                 <span className="w-6 shrink-0 text-[12px] font-semibold text-faint">{s.order}.</span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-mono text-[12px] text-ink-2">{s.file}</div>
+                  <div className="break-all font-mono text-[12px] text-ink-2">{s.file}</div>
                   <div className="text-[12.5px] text-muted">{s.scenario[lang]}</div>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
@@ -325,7 +325,7 @@ function JobRow({ job }: { job: ProcessingJob }) {
   return (
     <li className="flex flex-col gap-1.5 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{job.filename ?? t('Message', 'Message')}</span>
+        <span className="min-w-0 flex-1 break-words text-[13.5px] font-medium text-ink">{job.filename ?? t('Message', 'Message')}</span>
         {duplicate ? <Badge tone="info">{t('Already in TradeDesk', 'Déjà dans TradeDesk')}</Badge> : <Badge tone={st.tone}>{l(st.label)}</Badge>}
       </div>
       <StepList steps={job.steps} running={running} />
@@ -390,7 +390,7 @@ function RetryRow({ job }: { job: ProcessingJob }) {
   return (
     <li className="flex flex-col gap-2 px-4 py-3">
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{job.filename}</span>
+        <span className="min-w-0 flex-1 break-words text-[13px] font-medium text-ink">{job.filename}</span>
         <Badge tone={st.tone}>{l(st.label)}</Badge>
       </div>
       {job.last_error ? <p className="text-[12.5px] text-ink-2">{translateError(job.last_error, lang)}</p> : null}
