@@ -11,11 +11,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
+    "start": "node scripts/serve-static.mjs 4173 out",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "next build && playwright test",
     "demo-docs": "node scripts/generate-demo-documents.mjs"
   },
   "dependencies": {

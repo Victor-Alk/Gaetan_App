@@ -147,9 +147,20 @@ export function dealFinance(index: DbIndex, deal: Deal): DealFinance {
   const expectedGrossProfit = revenueExpected !== null && purchaseExpected !== null ? revenueExpected - purchaseExpected - costsEstimated - costsConfirmed - otherPaymentsCost : null;
   let actualGrossProfit: number | null = null;
   let actualReason: Label | null = null;
+  // Recorded invoices must cover the contract (within the quantity tolerance) before an
+  // "actual" profit means anything; a 20 % advance is not the purchase cost.
+  const minCoverage = 1 - (deal.quantity_tolerance_pct ?? 5) / 100 - 0.01;
+  const salesCoverage = revenueInvoiced !== null && revenueExpected ? revenueInvoiced / revenueExpected : null;
+  const purchaseCoverage = purchaseInvoiced !== null && purchaseExpected ? purchaseInvoiced / purchaseExpected : null;
+  const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)} %`);
   if (revenueInvoiced === null) actualReason = L('No customer invoice recorded yet', 'Aucune facture client enregistrée');
   else if (purchaseInvoiced === null) actualReason = L('No supplier invoice recorded yet', 'Aucune facture fournisseur enregistrée');
-  else if (costLines.some((l) => l.cost.figure_status === 'estimated')) {
+  else if (!isCommission && ((salesCoverage !== null && salesCoverage < minCoverage) || (purchaseCoverage !== null && purchaseCoverage < minCoverage))) {
+    actualReason = L(
+      `Invoices recorded do not yet cover the contracts (sales ${pct(salesCoverage)}, purchase ${pct(purchaseCoverage)})`,
+      `Les factures enregistrées ne couvrent pas encore les contrats (ventes ${pct(salesCoverage)}, achats ${pct(purchaseCoverage)})`,
+    );
+  } else if (costLines.some((l) => l.cost.figure_status === 'estimated')) {
     actualGrossProfit = revenueInvoiced - purchaseInvoiced - costsConfirmed - otherPaymentsCost;
     actualReason = L('Some costs are still estimates; only confirmed costs are deducted', 'Certains coûts sont encore estimés ; seuls les coûts confirmés sont déduits');
   } else actualGrossProfit = revenueInvoiced - purchaseInvoiced - costsConfirmed - otherPaymentsCost;

@@ -22,7 +22,9 @@ export const MESSAGE_KINDS: { kind: MessageKind; en: string; fr: string }[] = [
   { kind: 'request_customer_approval', en: 'Request customer approval', fr: "Demander l'approbation du client" },
   { kind: 'request_corrected_documents', en: 'Request corrected documents', fr: 'Demander les documents corrigés' },
   { kind: 'request_final_documents', en: 'Request final documents', fr: 'Demander les documents définitifs' },
+  { kind: 'send_documents_to_bank', en: 'Originals to the bank', fr: 'Originaux à la banque' },
   { kind: 'request_payment_confirmation', en: 'Request payment confirmation', fr: 'Demander la confirmation de paiement' },
+  { kind: 'internal_signature', en: 'Internal signature reminder', fr: 'Rappel de signature interne' },
   { kind: 'general_follow_up', en: 'General follow-up', fr: 'Relance générale' },
 ];
 
@@ -159,6 +161,13 @@ export function buildDraft(args: {
       body = T(
         `Could you please confirm that the original documents have been sent to the bank, with the courier tracking number?`,
         `Pourriez-vous nous confirmer l'envoi des documents originaux à la banque, avec le numéro de suivi du courrier ?`,
+      );
+      break;
+    case 'internal_signature':
+      subject = `${T('Contract to sign', 'Contrat à signer')} — ${refLine}`;
+      body = T(
+        `Could you please review and sign ${contractRef ? `contract ${contractRef}` : 'the contract'} for ${deal?.deal_reference ?? ''}? The counterparty is waiting for it.`,
+        `Pourriez-vous relire et signer ${contractRef ? `le contrat ${contractRef}` : 'le contrat'} de l'affaire ${deal?.deal_reference ?? ''} ? La contrepartie l'attend.`,
       );
       break;
     case 'request_payment_confirmation': {

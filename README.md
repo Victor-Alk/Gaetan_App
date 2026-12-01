@@ -1,0 +1,81 @@
+# TradeDesk
+
+Commodity trade management for a physical commodity trader: deals, contracts, bookings, vessels,
+shipping documents, payments and follow-ups in one place, with automatic reminders and document
+extraction. Built first for raw cashew nuts, cashew kernels and CNSL; any commodity can be added.
+
+**Live demo:** <https://victor-alk.github.io/Gaetan_App/> — demonstration mode with fictional data
+(every company, vessel and figure is marked *Demo*).
+
+## What this first version is
+
+A complete web application that runs entirely in the browser and is published on GitHub Pages. It works
+without any credentials:
+
+* **Overview** answering "what needs my attention today", a **daily briefing** and a **calendar**.
+* **All deals** in one spreadsheet-style table with seven independent status tracks per deal (contract,
+  booking, shipment, draft documents, approval, final documents, payment), plus Kanban, calendar and
+  archive views.
+* **Deal workspace** with contracts and versions, bookings, shipments and containers, the shipping
+  document checklist, cross-document consistency checks, payments and costs, profitability,
+  correspondence, tasks and the full activity history.
+* **Vessel tracking**: world map with estimated routes and positions, ETA slippage, free-time
+  countdown, container number validation, and the live AIS position from VesselFinder for any vessel
+  with an IMO number.
+* **Document inbox**: drop PDFs, images, Word, Excel, CSV or e-mail (.eml) files. TradeDesk hashes them,
+  detects duplicates, classifies them, extracts references deterministically, matches them to the right
+  deal and proposes updates for review. With an Anthropic API key (held in memory for the session only)
+  it also uses **Claude Haiku 5.5** for structured extraction.
+* **Automatic follow-ups** from the real state of each deal, counted in working days, never duplicated
+  and closed automatically when resolved; one-click follow-up e-mails in French or English.
+* **Companies** with contacts, history and measured performance; **reports** (profitability with explicit
+  FX, position book, exposure, exports to CSV/Excel and the full Google Sheets workbook layout).
+
+The server-hosted stage (Google sign-in, Google Sheets as the live database, Google Drive filing, Gmail
+synchronisation) is designed and documented but not yet deployed: it needs a Google Cloud project and
+hosting with secrets. See [docs/FEATURES.md](docs/FEATURES.md) for exactly what is implemented,
+partial or planned.
+
+## Quick start
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # unit and integration tests
+npm run test:e2e   # builds, then runs the browser tests (Playwright)
+npm run build      # static export into out/
+```
+
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+
+## Project structure
+
+```
+src/app/               screens (one folder per route)
+src/components/        shell, UI primitives, screen components
+src/lib/domain/        entities (Zod), vocabularies, catalogue, Drive layout
+src/lib/store/         store, repository interface, persistence, workspace provider
+src/lib/engine/        workflow, reminders, checklist, finance, search, correspondence, identifiers
+src/lib/pipeline/      document processing and matching
+src/lib/ai/            Claude extraction (prompt, schema, cost control, session key)
+src/lib/tracking/      ports, sea routes, position estimates, links
+src/lib/sheets/        Google Sheets codec and sync logic
+src/lib/export/        CSV and XLSX
+src/lib/demo/          demonstration data
+public/demo-docs/      fictional sample documents for every test scenario
+tests/unit/            Vitest
+tests/e2e/             Playwright
+docs/                  architecture, setup, security, backup, schema, rules, user manuals
+```
+
+## Documentation
+
+* [Architecture](docs/ARCHITECTURE.md) · [Setup and deployment](docs/SETUP.md) (Google Cloud, OAuth, APIs, Anthropic key)
+* [Google Sheets schema](docs/SHEETS_SCHEMA.md) · [Workflow and reminder rules](docs/WORKFLOW_RULES.md) · [Extraction](docs/EXTRACTION.md)
+* [Security](docs/SECURITY.md) · [Backup and recovery](docs/BACKUP.md)
+* [Guide d'utilisation (FR)](docs/USER_MANUAL.fr.md) · [User manual (EN)](docs/USER_MANUAL.en.md)
+* [Features: implemented, partial, planned](docs/FEATURES.md) · [Prior-art check](docs/PRIOR_ART.md)
+
+## Licence
+
+Private project. All rights reserved.

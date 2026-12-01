@@ -1,8 +1,11 @@
 'use client';
-import { PageHeader } from '@/components/ui/ui';
-import { useT } from '@/lib/i18n';
+import { Suspense } from 'react';
+import { CompanyProfile } from '@/components/companies/CompanyProfile';
 
 export default function Page() {
-  const { t } = useT();
-  return <PageHeader title={t("Company", "Société")} subtitle={t('This screen is being built.', 'Cet écran est en cours de construction.')} />;
+  return (
+    <Suspense fallback={null}>
+      <CompanyProfile />
+    </Suspense>
+  );
 }

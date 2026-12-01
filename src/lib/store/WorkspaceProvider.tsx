@@ -107,15 +107,33 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [store, today]);
 
   useEffect(() => {
-    return store.subscribe(() => {
+    const save = () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        const res = saveWorkspace(wsRef.current, store.getDb(), metaRef.current, today);
-        setSaveError(res.ok ? null : (res.error ?? 'Storage unavailable'));
-      }, 250);
+      saveTimer.current = null;
+      const res = saveWorkspace(wsRef.current, store.getDb(), metaRef.current, today);
+      setSaveError(res.ok ? null : (res.error ?? 'Storage unavailable'));
+    };
+    const unsubscribe = store.subscribe(() => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(save, 150);
       if (autoTimer.current) clearTimeout(autoTimer.current);
       autoTimer.current = setTimeout(runAutomation, 400);
     });
+    // Never lose a change made just before the tab is closed, reloaded or hidden.
+    const flush = () => {
+      if (saveTimer.current) save();
+    };
+    const onVisibility = () => document.visibilityState === 'hidden' && flush();
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      flush();
+      unsubscribe();
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [store, today, runAutomation]);
 
   const load = useCallback(

@@ -3,7 +3,7 @@ export const routes = {
   overview: () => '/',
   deals: (q?: Record<string, string>) => `/deals/${q ? `?${new URLSearchParams(q)}` : ''}`,
   deal: (id: string, tab?: string) => `/deal/?id=${encodeURIComponent(id)}${tab ? `&tab=${tab}` : ''}`,
-  company: (id: string) => `/company/?id=${encodeURIComponent(id)}`,
+  company: (id: string, tab?: string) => `/company/?id=${encodeURIComponent(id)}${tab ? `&tab=${tab}` : ''}`,
   companies: (role?: string) => `/companies/${role ? `?role=${role}` : ''}`,
   review: (extractionId: string) => `/review/?id=${encodeURIComponent(extractionId)}`,
   inbox: () => '/inbox/',

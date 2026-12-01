@@ -3,7 +3,8 @@ import { FlaskConical, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { isActionableToday, isOverdue } from '@/lib/engine/reminders';
+import { actionableTasks } from '@/lib/engine/briefing';
+import { isOverdue } from '@/lib/engine/reminders';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { cx } from '../ui/ui';
@@ -11,10 +12,11 @@ import { GlobalSearch } from './GlobalSearch';
 import { MOBILE_NAV, NAV, type NavItem } from './nav';
 
 function useBadges() {
-  const { db, today } = useWorkspace();
+  const { db, index, today } = useWorkspace();
   const inbox = db.extractionReviews.filter((r) => r.review_status === 'pending' && !r.archived).length;
-  const tasks = db.tasks.filter((tk) => isActionableToday(tk, today)).length;
-  const overdue = db.tasks.filter((tk) => isOverdue(tk, today)).length;
+  const actionable = actionableTasks(index, today);
+  const tasks = actionable.length;
+  const overdue = actionable.filter((tk) => isOverdue(tk, today)).length;
   return { inbox, tasks, overdue };
 }
 
@@ -90,7 +92,7 @@ function Sidebar() {
   const { workspace } = useWorkspace();
   const { t } = useT();
   return (
-    <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col gap-5 overflow-y-auto bg-sidebar py-4 lg:flex">
+    <aside className="no-print sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col gap-5 overflow-y-auto bg-sidebar py-4 lg:flex">
       <Brand />
       <div className="flex-1 px-2">
         <Suspense>
@@ -141,7 +143,7 @@ function MobileBar() {
   const pathname = usePathname() ?? '/';
   const badges = useBadges();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       {MOBILE_NAV.map((item) => {
         const active = isActive(item, pathname, '');
         const Icon = item.icon;
@@ -172,7 +174,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
     return () => window.removeEventListener('keydown', h);
   }, []);
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur lg:px-6">
+    <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur lg:px-6">
       <button type="button" aria-label="Open menu" onClick={onMenu} className="rounded-md p-1.5 text-ink-2 hover:bg-sunken lg:hidden">
         <Menu size={20} />
       </button>
@@ -211,7 +213,7 @@ function DemoBanner() {
         </div>
       ) : null}
       {workspace === 'demo' ? (
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#ecd9a8] bg-[#fdf6e3] px-4 py-1.5 text-[12.5px] text-[#7a5a12] lg:px-6">
+        <div className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#ecd9a8] bg-[#fdf6e3] px-4 py-1.5 text-[12.5px] text-[#7a5a12] lg:px-6">
           <FlaskConical size={14} />
           <span>{t('Demonstration mode: every company, vessel and figure is fictional.', 'Mode démonstration : toutes les sociétés, navires et montants sont fictifs.')}</span>
           {meta.createdOn !== today ? (

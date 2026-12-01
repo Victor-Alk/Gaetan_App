@@ -1,0 +1,264 @@
+import { describe, expect, it } from 'vitest';
+import { buildDemoDb } from '@/lib/demo/seed';
+import { TABLES, type Db, type TableName } from '@/lib/domain/schemas';
+import { derivedDealColumns } from '@/lib/export/derived';
+import { readSettings } from '@/lib/settings';
+import { cellsToRow, decodeCell, encodeCell, guardText, rowToCells, serialToIso, unguardText } from '@/lib/sheets/codec';
+import { columnLetter, headerRow, rowRange, worksheetDef } from '@/lib/sheets/schema';
+import { backoffDelay, InMemoryTransport, runSync, storeSink, type SyncReport } from '@/lib/sheets/sync';
+import { TradeStore } from '@/lib/store/store';
+
+const TODAY = '2026-12-01';
+const NOW = `${TODAY}T10:00:00.000Z`;
+const quiet = { sleep: async () => {}, random: () => 0.5 };
+
+describe('codec', () => {
+  it('round-trips every demo row of every table through sheet cells', () => {
+    const db = buildDemoDb(TODAY);
+    for (const t of Object.keys(TABLES) as TableName[]) {
+      const header = headerRow(t);
+      for (const row of db[t] as unknown as Record<string, unknown>[]) {
+        const back = cellsToRow(t, header, rowToCells(t, row));
+        expect(back.errors, t).toEqual([]);
+        expect(back.values, `${t} ${row[TABLES[t].idField]}`).toEqual(row);
+      }
+    }
+  });
+
+  it('guards text that could become a formula and strips the guard on reading', () => {
+    const kind = { kind: 'string' as const, nullable: true };
+    for (const s of ['=IMPORTXML("http://x")', '+225 07', '-5% discount', '@SUM(A1)', "'quoted'"]) {
+      const cell = encodeCell(kind, s);
+      expect(typeof cell === 'string' && cell.startsWith("'")).toBe(true);
+      expect(decodeCell({ kind, date: null }, cell)).toEqual({ ok: true, value: s });
+    }
+    expect(guardText('Abidjan')).toBe('Abidjan');
+    expect(unguardText("'=1")).toBe('=1');
+  });
+
+  it('writes lists, JSON, booleans and numbers in the agreed formats', () => {
+    expect(encodeCell({ kind: 'list', nullable: false }, ['USD', 'XOF'])).toBe('USD; XOF');
+    expect(encodeCell({ kind: 'list', nullable: false }, [])).toBeNull();
+    // An item that itself contains ";" would be split on reading: such lists are written as JSON
+    const tricky = ['Freight total from the rate (10 × 1,850); no total stated', 'second'];
+    const cell = encodeCell({ kind: 'list', nullable: false }, tricky);
+    expect(cell).toBe(JSON.stringify(tricky));
+    expect(decodeCell({ kind: { kind: 'list', nullable: false }, date: null }, cell)).toEqual({ ok: true, value: tricky });
+    expect(encodeCell({ kind: 'boolean', nullable: false }, true)).toBe(true);
+    expect(encodeCell({ kind: 'json', nullable: false }, [{ a: 1 }])).toBe('[{"a":1}]');
+    expect(encodeCell({ kind: 'number', nullable: true }, -12.5)).toBe(-12.5);
+  });
+
+  it('reads what people type in Google Sheets, and reports what it cannot read', () => {
+    const num = { kind: { kind: 'number' as const, nullable: true }, date: null };
+    expect(decodeCell(num, '1 234,5')).toEqual({ ok: true, value: 1234.5 });
+    expect(decodeCell(num, '')).toEqual({ ok: true, value: null }); // empty = unknown, never zero
+    expect(decodeCell(num, 'abc').ok).toBe(false);
+    const bool = { kind: { kind: 'boolean' as const, nullable: false }, date: null };
+    expect(decodeCell(bool, 'VRAI')).toEqual({ ok: true, value: true });
+    expect(decodeCell(bool, 'maybe').ok).toBe(false);
+    const day = { kind: { kind: 'string' as const, nullable: true }, date: 'day' as const };
+    expect(decodeCell(day, 46357)).toEqual({ ok: true, value: '2026-12-01' }); // serial date typed in the sheet
+    expect(serialToIso(46357.5, 'datetime')).toBe('2026-12-01T12:00:00.000Z');
+    const list = { kind: { kind: 'list' as const, nullable: false }, date: null };
+    expect(decodeCell(list, ' a ;b;; c ')).toEqual({ ok: true, value: ['a', 'b', 'c'] });
+  });
+
+  it('describes worksheets from the schemas', () => {
+    const deals = worksheetDef('deals');
+    expect(deals.sheet).toBe('Deals');
+    expect(deals.columns.find((c) => c.name === 'expected_shipment_date')?.date).toBe('day');
+    expect(deals.columns.find((c) => c.name === 'estimated_gross_profit')?.system).toBe(true);
+    expect(deals.columns.find((c) => c.name === 'notes')?.system).toBe(false);
+    expect(columnLetter(0)).toBe('A');
+    expect(columnLetter(26)).toBe('AA');
+    expect(rowRange("Tracking Events", 5, 3)).toBe("'Tracking Events'!A5:C5");
+  });
+});
+
+// ---------------------------------------------------------------------------- sync
+
+function setup() {
+  const store = new TradeStore(buildDemoDb(TODAY), { now: () => new Date(NOW) });
+  const transport = new InMemoryTransport();
+  const sink = storeSink(store);
+  const settings = readSettings(store.getDb().settings, TODAY);
+  const sync = (base: Db | null, extra: Partial<Parameters<typeof runSync>[0]> = {}) =>
+    runSync({ transport, sink, base, now: NOW, derived: (db) => ({ deals: derivedDealColumns(db, TODAY, settings) }), retry: quiet, ...extra });
+  return { store, transport, sync };
+}
+
+async function initialised() {
+  const s = setup();
+  const first = await s.sync(null);
+  return { ...s, base: first.base, first };
+}
+
+const booking = (store: TradeStore, ref: string) => store.getDb().bookings.find((b) => b.booking_reference === ref)!;
+
+describe('sync', () => {
+  it('fills an empty spreadsheet: headers, then every record', async () => {
+    const { store, transport, first } = await initialised();
+    const db = store.getDb();
+    expect(first.conflicts).toEqual([]);
+    expect(first.invalid).toEqual([]);
+    for (const t of Object.keys(TABLES) as TableName[]) {
+      const grid = transport.sheets[TABLES[t].sheet];
+      expect(grid[0], t).toEqual(headerRow(t));
+      expect(grid.length - 1, t).toBe(db[t].length);
+    }
+    // One update (header) and one append per sheet, nothing more
+    const writes = transport.calls.filter((c) => c.op !== 'read');
+    expect(writes.length).toBe(Object.keys(TABLES).length * 2);
+  });
+
+  it('applies an edit made in the sheet, even after the rows were sorted', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const b = booking(store, 'DMB-260031');
+    transport.sortRows('Bookings', 'vessel_name', 'desc');
+    transport.insertRow('Bookings', {}, 1); // an empty row typed above the data
+    transport.setCell('Bookings', 'booking_id', b.booking_id, 'vessel_name', 'DEMO NEW VESSEL');
+    const report = await sync(base);
+    expect(report.conflicts).toEqual([]);
+    expect(report.applied.patched).toBe(1);
+    const after = booking(store, 'DMB-260031');
+    expect(after.vessel_name).toBe('DEMO NEW VESSEL');
+    expect(after.record_version).toBe(b.record_version + 1);
+    const log = store.getDb().activityLog.filter((l) => l.entity_id === b.booking_id && l.field === 'vessel_name');
+    expect(log.at(-1)?.actor).toBe('sheet_edit');
+    // The sheet now holds the new version number, on whatever row the booking sits
+    expect(transport.getCell('Bookings', 'booking_id', b.booking_id, 'record_version')).toBe(after.record_version);
+    // Running again changes nothing
+    const again = await sync(report.base);
+    expect(again.applied.patched).toBe(0);
+    expect(again.rowsUpdated).toBe(0);
+  });
+
+  it('reports a conflict when the same field changed on both sides, and overwrites neither', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const b = booking(store, 'DMB-260038');
+    store.update('bookings', b.booking_id, { notes: 'Changed in TradeDesk' }, { actor: 'user', source: 'test' });
+    transport.setCell('Bookings', 'booking_id', b.booking_id, 'notes', 'Changed in the sheet');
+    const report = await sync(base);
+    expect(report.conflicts).toHaveLength(1);
+    const c = report.conflicts[0];
+    expect(c).toMatchObject({ table: 'bookings', id: b.booking_id, field: 'notes', sheetValue: 'Changed in the sheet', localValue: 'Changed in TradeDesk', baseValue: null, reason: 'both_changed' });
+    expect(c.localVersion).toBe(b.record_version + 1);
+    expect(c.baseVersion).toBe(b.record_version);
+    expect(booking(store, 'DMB-260038').notes).toBe('Changed in TradeDesk');
+    expect(transport.getCell('Bookings', 'booking_id', b.booking_id, 'notes')).toBe('Changed in the sheet');
+    // Still a conflict on the next run, until someone decides
+    const again = await sync(report.base);
+    expect(again.conflicts.map((x) => x.field)).toEqual(['notes']);
+  });
+
+  it('merges different fields changed on each side', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const b = booking(store, 'DMB-260044');
+    store.update('bookings', b.booking_id, { notes: 'Local note' }, { actor: 'user', source: 'test' });
+    transport.setCell('Bookings', 'booking_id', b.booking_id, 'voyage_number', '044W');
+    const report = await sync(base);
+    expect(report.conflicts).toEqual([]);
+    expect(booking(store, 'DMB-260044')).toMatchObject({ notes: 'Local note', voyage_number: '044W' });
+    expect(transport.getCell('Bookings', 'booking_id', b.booking_id, 'notes')).toBe('Local note');
+  });
+
+  it('never takes system columns from the sheet', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const deal = store.getDb().deals.find((d) => d.deal_reference === 'DEMO-2026-0031')!;
+    const expectedGp = transport.getCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit');
+    expect(expectedGp).toBe(41100);
+    transport.setCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit', 999999);
+    transport.setCell('Deals', 'deal_id', deal.deal_id, 'record_version', 77);
+    transport.setCell('Deals', 'deal_id', deal.deal_id, 'created_at', '2020-01-01T00:00:00.000Z');
+    const report = await sync(base);
+    expect(report.applied.patched).toBe(0);
+    const after = store.getDb().deals.find((d) => d.deal_id === deal.deal_id)!;
+    expect(after.record_version).toBe(deal.record_version);
+    expect(after.created_at).toBe(deal.created_at);
+    expect(transport.getCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit')).toBe(41100);
+    expect(transport.getCell('Deals', 'deal_id', deal.deal_id, 'record_version')).toBe(deal.record_version);
+    expect(report.notes.some((n) => n.kind === 'system_column_ignored' && n.detail.includes('created_at'))).toBe(true);
+  });
+
+  it('reports invalid rows with their row number and leaves them untouched', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const [d1, d2] = store.getDb().deals;
+    transport.setCell('Deals', 'deal_id', d1.deal_id, 'contracted_purchase_quantity', 'about 500');
+    transport.setCell('Deals', 'deal_id', d2.deal_id, 'priority', 'super urgent');
+    transport.insertRow('Contacts', { full_name: 'Person without id' });
+    const report = await sync(base);
+    const bad = report.invalid.map((i) => ({ sheet: i.sheet, id: i.id, row: i.rowNumber, msg: i.messages.join(' ') }));
+    expect(bad).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sheet: 'Deals', id: d1.deal_id, msg: expect.stringContaining('contracted_purchase_quantity') }),
+        expect.objectContaining({ sheet: 'Deals', id: d2.deal_id, msg: expect.stringContaining('priority') }),
+        expect.objectContaining({ sheet: 'Contacts', id: null, row: 2 }),
+      ]),
+    );
+    expect(bad.every((b) => b.row >= 2)).toBe(true);
+    // Local records unchanged; the typed values stay in the sheet for the person to fix
+    expect(store.getDb().deals.find((d) => d.deal_id === d1.deal_id)!.contracted_purchase_quantity).toBe(d1.contracted_purchase_quantity);
+    expect(transport.getCell('Deals', 'deal_id', d1.deal_id, 'contracted_purchase_quantity')).toBe('about 500');
+    expect(transport.getCell('Deals', 'deal_id', d2.deal_id, 'priority')).toBe('super urgent');
+  });
+
+  it('never replaces a value with an emptied cell', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const c = store.getDb().companies.find((x) => x.city === 'Korhogo')!;
+    transport.setCell('Companies', 'company_id', c.company_id, 'city', '');
+    const report = await sync(base);
+    expect(report.conflicts).toEqual([expect.objectContaining({ id: c.company_id, field: 'city', reason: 'cleared_in_sheet', localValue: 'Korhogo' })]);
+    expect(store.getDb().companies.find((x) => x.company_id === c.company_id)!.city).toBe('Korhogo');
+  });
+
+  it('imports a valid row typed in the sheet, and writes back a deleted row', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const company = store.getDb().companies[0];
+    transport.insertRow('Contacts', { contact_id: 'PC-SHEET-1', company_id: company.company_id, full_name: 'Typed In Sheet (Demo)', email: 'typed@example.com', archived: false });
+    const victim = store.getDb().contacts[0];
+    transport.deleteRow('Contacts', 'contact_id', victim.contact_id);
+    const report: SyncReport = await sync(base);
+    const imported = store.getDb().contacts.find((x) => x.contact_id === 'PC-SHEET-1');
+    expect(imported).toMatchObject({ full_name: 'Typed In Sheet (Demo)', record_version: 1, alternative_emails: [] });
+    expect(report.notes.some((n) => n.kind === 'row_restored' && n.id === victim.contact_id)).toBe(true);
+    expect(transport.getCell('Contacts', 'contact_id', victim.contact_id, 'full_name')).toBe(victim.full_name);
+    expect(transport.getCell('Contacts', 'contact_id', 'PC-SHEET-1', 'created_at')).toBe(NOW);
+  });
+
+  it('writes formula-like text with a guard and reads it back unchanged', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const c = store.getDb().companies[1];
+    store.update('companies', c.company_id, { notes: '=HYPERLINK("http://evil.example","click")' }, { actor: 'user', source: 'test' });
+    const r1 = await sync(base);
+    expect(transport.getCell('Companies', 'company_id', c.company_id, 'notes')).toBe(`'=HYPERLINK("http://evil.example","click")`);
+    const r2 = await sync(r1.base);
+    expect(r2.conflicts).toEqual([]);
+    expect(r2.applied.patched).toBe(0);
+  });
+
+  it('retries quota and server errors with exponential backoff and jitter', async () => {
+    const { transport, sync } = setup();
+    transport.failNext(429, 503, 500);
+    const delays: number[] = [];
+    const report = await sync(null, { retry: { ...quiet, onRetry: (_a, ms) => delays.push(ms) } });
+    expect(report.invalid).toEqual([]);
+    expect(delays).toEqual([250, 500, 1000]); // random 0.5 × 500 ms × 2^attempt
+    expect(backoffDelay(10, { baseMs: 500, maxMs: 30_000, random: () => 1 })).toBe(30_000);
+    const t2 = new InMemoryTransport();
+    t2.failNext(403);
+    await expect(runSync({ transport: t2, sink: storeSink(new TradeStore(buildDemoDb(TODAY))), base: null, now: NOW, retry: quiet })).rejects.toThrow(/403/);
+  });
+
+  it('reports duplicated ids instead of guessing which row is right', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const c = store.getDb().companies[2];
+    const grid = transport.sheets.Companies;
+    const header = grid[0].map(String);
+    const row = grid.find((r) => r[header.indexOf('company_id')] === c.company_id)!;
+    grid.push([...row]);
+    const report = await sync(base);
+    expect(report.notes.some((n) => n.kind === 'duplicate_id' && n.id === c.company_id)).toBe(true);
+    expect(report.invalid.some((i) => i.id === c.company_id)).toBe(true);
+  });
+});
