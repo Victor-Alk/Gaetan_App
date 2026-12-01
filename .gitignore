@@ -1,0 +1,22 @@
+# dependencies (marked with the com.apple.fileprovider.ignore#P attribute so iCloud does not sync it)
+node_modules
+
+# build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# tests
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store

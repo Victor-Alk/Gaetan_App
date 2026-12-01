@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/*
+ * TradeDesk design tokens. Neutral canvas, dark green sidebar, restrained status colours.
+ * Status colours: green = done, amber = waiting, red = needs attention, grey = n/a, blue = in progress.
+ */
+@theme {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f5f6f3;
+  --color-surface: #ffffff;
+  --color-sunken: #eef0ec;
+  --color-line: #e1e4de;
+  --color-line-strong: #cdd2ca;
+  --color-ink: #17201c;
+  --color-ink-2: #3a4540;
+  --color-muted: #66716b;
+  --color-faint: #98a19b;
+
+  --color-sidebar: #10251f;
+  --color-sidebar-2: #173329;
+  --color-sidebar-ink: #d7e2dc;
+  --color-sidebar-muted: #8da297;
+
+  --color-accent: #1f6b4f;
+  --color-accent-strong: #165540;
+  --color-accent-soft: #e3f0ea;
+
+  --color-ok: #2a7a4b;
+  --color-ok-soft: #e4f2e8;
+  --color-wait: #a0610a;
+  --color-wait-soft: #fbf0dc;
+  --color-alert: #b8352a;
+  --color-alert-soft: #fbe8e5;
+  --color-na: #6f7873;
+  --color-na-soft: #eceeeb;
+  --color-info: #2b5f9e;
+  --color-info-soft: #e6eef8;
+
+  --radius-card: 10px;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbars inside dense tables. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}

@@ -1,0 +1,21 @@
+/** Links between screens. Static hosting: record ids travel in the query string. */
+export const routes = {
+  overview: () => '/',
+  deals: (q?: Record<string, string>) => `/deals/${q ? `?${new URLSearchParams(q)}` : ''}`,
+  deal: (id: string, tab?: string) => `/deal/?id=${encodeURIComponent(id)}${tab ? `&tab=${tab}` : ''}`,
+  company: (id: string) => `/company/?id=${encodeURIComponent(id)}`,
+  companies: (role?: string) => `/companies/${role ? `?role=${role}` : ''}`,
+  review: (extractionId: string) => `/review/?id=${encodeURIComponent(extractionId)}`,
+  inbox: () => '/inbox/',
+  tasks: (filter?: string) => `/tasks/${filter ? `?filter=${filter}` : ''}`,
+  tracking: (shipmentId?: string) => `/tracking/${shipmentId ? `?shipment=${encodeURIComponent(shipmentId)}` : ''}`,
+  documents: (filter?: string) => `/documents/${filter ? `?filter=${filter}` : ''}`,
+  payments: (filter?: string) => `/payments/${filter ? `?filter=${filter}` : ''}`,
+  contracts: (filter?: string) => `/contracts/${filter ? `?filter=${filter}` : ''}`,
+  bookings: (filter?: string) => `/bookings/${filter ? `?filter=${filter}` : ''}`,
+  shipments: (filter?: string) => `/shipments/${filter ? `?filter=${filter}` : ''}`,
+  calendar: () => '/calendar/',
+  briefing: () => '/briefing/',
+  reports: (tab?: string) => `/reports/${tab ? `?tab=${tab}` : ''}`,
+  settings: (tab?: string) => `/settings/${tab ? `?tab=${tab}` : ''}`,
+};
