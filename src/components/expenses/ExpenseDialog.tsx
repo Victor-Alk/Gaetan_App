@@ -344,7 +344,7 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
           placeholder={t('Choose', 'Choisir')}
         />
         <TextField label={t('Town', 'Ville')} value={draft.place} onChange={(v) => set('place', v)} hint={hint('place')} />
-        <SelectField label={t('Deal (optional)', 'Affaire (facultatif)')} value={draft.deal_id} onChange={(v) => set('deal_id', v)} options={deals} placeholder={t('No deal', 'Sans affaire')} className="sm:col-span-2" />
+        <SelectField label={t('Deal (optional)', 'Contrat (facultatif)')} value={draft.deal_id} onChange={(v) => set('deal_id', v)} options={deals} placeholder={t('No deal', 'Sans contrat')} className="sm:col-span-2" />
         <TextArea label={t('Note', 'Note')} value={draft.notes} onChange={(v) => set('notes', v)} rows={2} className="sm:col-span-2" />
       </div>
       {receipt?.text.trim() ? (

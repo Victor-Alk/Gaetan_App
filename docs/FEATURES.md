@@ -1,5 +1,24 @@
 # Features: implemented, partial, planned
 
+## Version 0.5.0, 2 December 2026: "Ce qui manque"
+
+From Gaetan's feedback: too much information, and above all "what is missing where" for each contract.
+
+| Area | What changed | Tested |
+|---|---|---|
+| Opening screen | **Ce qui manque**: one line per contract (or per lot) with what is missing, with whom, since when and one button. Filters: Moi, Fournisseur, Client, Transitaire, Banque. Wording never cut. Greeting, figures, prices, map, bank alert and expenses left this screen | Unit + browser: the three examples he gave are on the first laptop screen and within two phone screens |
+| The engine behind it | `src/lib/engine/missing.ts` works from the records, never from the reminder tasks. New steps that nobody followed: drafts to send to the customer, originals the bank has not confirmed, payment due once the bank has the documents, departure date passed without confirmation, contracts and shipping date of a new contract. Waits are counted from the real event. Rules in `docs/WORKFLOW_RULES.md` | Unit, one test per fault found in the review |
+| A chase does not hide anything | "Relancer" keeps the line ("relancé aujourd'hui"). "Fait" on a reminder no longer closes it for good: it comes back after its interval until the document, approval or payment arrives | Unit + browser |
+| Arrived, not checked | A received document waiting for his check replaces the line it would close ("Booking reçu, à vérifier"): nobody is chased for something that has arrived | Unit + browser |
+| "…" on each line | Received another way (contract signed, booking, documents without a file, approval, originals, payment), remind me on a day, no longer needed (with a reason). Each one writes the records, so every screen agrees | Unit: the first answer of every demo line closes it |
+| Menu | Five places (Ce qui manque, Contrats, Documents reçus, Navires, Partenaires), then "Plus", closed (Argent, Prix, Stock, Frais, Relances), and Paramètres. One red number: the lines of the opening screen. Screens that left the menu keep their address and are found by name in the search | Browser |
+| Contracts | "Affaires" is called "Contrats" in the everyday screens. The list and the contract page say what is missing in the same words as the opening screen | Unit + browser |
+| Messages | A signature reminder is addressed to his manager (before, it was prepared for the supplier). New messages: drafts to the customer, "has the bank received the originals?" | Unit + browser |
+| Several devices | Chases noted on the phone and on the laptop are put together when they synchronise, without a question | Unit |
+
+Not done yet: reading his mailbox safely (approvals, attachments that follow their e-mail, "BL"), which comes
+before connecting it. The check screen, the spreadsheet import and the reports still say "affaire".
+
 ## Version 0.4.1, 2 December 2026
 
 | Area | What changed | Tested |

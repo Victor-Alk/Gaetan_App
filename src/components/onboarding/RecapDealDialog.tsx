@@ -4,7 +4,7 @@
  *  1. paste the message;
  *  2. check what TradeDesk understood, field by field, with the words each value comes from;
  *     decide the companies (link a known one, choose a similar one, or create a new one); every
- *     value stays editable. "Créer l'affaire" creates the companies and the deal together, then
+ *     value stays editable. "Créer le contrat" creates the companies and the deal together, then
  *     opens the deal.
  * The parsing is deterministic (src/lib/engine/recap.ts): nothing is sent anywhere.
  */
@@ -31,7 +31,7 @@ const EXAMPLE_FR = 'Confirmé : 300 MT RCN Côte d’Ivoire, KOR 47, à 1,190 US
 const EXAMPLE_EN = 'Confirmed: 300 MT RCN Ivory Coast, KOR 47, at 1,190 USD/MT FOB Abidjan, seller Bandama Noix, shipment December, payment 30% advance balance CAD';
 
 const LABELS: Record<RecapFieldKey, { en: string; fr: string }> = {
-  deal_type: { en: 'Type of deal', fr: 'Type d’affaire' },
+  deal_type: { en: 'Type of deal', fr: 'Type de contrat' },
   commercial_status: { en: 'Commercial status', fr: 'Statut commercial' },
   commodity_id: { en: 'Commodity', fr: 'Marchandise' },
   product_description: { en: 'Product description', fr: 'Description du produit' },
@@ -104,7 +104,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
     if (blocked) return;
     try {
       const deal = createDealFromRecap(store, form, { today, prefix: settings.reference_prefix, source: 'recap', lang });
-      toast(t(`Deal ${deal.deal_reference} created`, `Affaire ${deal.deal_reference} créée`));
+      toast(t(`Deal ${deal.deal_reference} created`, `Contrat ${deal.deal_reference} créé`));
       onCreated?.(deal);
       onClose();
       router.push(routes.deal(deal.deal_id));
@@ -119,7 +119,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
       open={open}
       onClose={onClose}
       width="xl"
-      title={t('Create a deal from a message', 'Créer une affaire depuis un message')}
+      title={t('Create a deal from a message', 'Créer un contrat depuis un message')}
       footer={
         reviewing ? (
           <>
@@ -128,7 +128,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
             </Button>
             {tried && blocked ? <span className="text-[13.5px] text-alert">{t('Some choices are missing above.', 'Des choix manquent ci-dessus.')}</span> : null}
             <Button variant="primary" onClick={create}>
-              {t('Create the deal', 'Créer l’affaire')}
+              {t('Create the deal', 'Créer le contrat')}
             </Button>
           </>
         ) : (
@@ -150,7 +150,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
           <p className="max-w-[68ch] text-[15px] text-ink-2">
             {t(
               'Paste the recap you received on WhatsApp or by e-mail. TradeDesk picks out the deal details and shows you where each one comes from; you check everything before the deal is created.',
-              'Collez le récapitulatif reçu sur WhatsApp ou par e-mail. TradeDesk en tire les informations de l’affaire et montre d’où vient chacune ; vous vérifiez tout avant la création.',
+              'Collez le récapitulatif reçu sur WhatsApp ou par e-mail. TradeDesk en tire les informations du contrat et montre d’où vient chacune ; vous vérifiez tout avant la création.',
             )}
           </p>
           <TextArea
@@ -217,9 +217,9 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
           <p className="text-[15px] text-ink-2">
             {understood
               ? understood === 1
-                ? t('TradeDesk understood 1 detail. Check it, fill in the rest, then create the deal.', 'TradeDesk a compris 1 information. Vérifiez-la, complétez le reste, puis créez l’affaire.')
-                : t(`TradeDesk understood ${understood} details. Check them, fill in the rest, then create the deal.`, `TradeDesk a compris ${understood} informations. Vérifiez-les, complétez le reste, puis créez l’affaire.`)
-              : t('TradeDesk did not recognise deal details in this message. Fill in the deal below, or go back and paste the full recap.', 'TradeDesk n’a pas reconnu d’informations d’affaire dans ce message. Remplissez l’affaire ci-dessous, ou revenez coller le récapitulatif complet.')}
+                ? t('TradeDesk understood 1 detail. Check it, fill in the rest, then create the deal.', 'TradeDesk a compris 1 information. Vérifiez-la, complétez le reste, puis créez le contrat.')
+                : t(`TradeDesk understood ${understood} details. Check them, fill in the rest, then create the deal.`, `TradeDesk a compris ${understood} informations. Vérifiez-les, complétez le reste, puis créez le contrat.`)
+              : t('TradeDesk did not recognise deal details in this message. Fill in the deal below, or go back and paste the full recap.', 'TradeDesk n’a pas reconnu d’informations de contrat dans ce message. Remplissez le contrat ci-dessous, ou revenez coller le récapitulatif complet.')}
           </p>
           {p.ambiguities.length ? (
             <Notice tone="wait" title={t('To check', 'À vérifier')}>
@@ -231,13 +231,13 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
             </Notice>
           ) : null}
           {failure ? (
-            <Notice tone="alert" title={t('The deal could not be created', 'L’affaire n’a pas pu être créée')}>
+            <Notice tone="alert" title={t('The deal could not be created', 'Le contrat n’a pas pu être créé')}>
               {failure}
             </Notice>
           ) : null}
         </div>
 
-        <Group title={t('The deal', 'L’affaire')}>
+        <Group title={t('The deal', 'Le contrat')}>
           <SelectField
             label={l(LABELS.deal_type)}
             value={type}
@@ -299,7 +299,7 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
               ))}
             </ul>
           ) : null}
-          <TextArea label={t('Notes kept on the deal', 'Notes gardées sur l’affaire')} value={v.notes ?? null} onChange={(x) => set('notes', x)} rows={5} hint={kept.length ? t('The details above have no field of their own: they are written here.', 'Les détails ci-dessus n’ont pas de champ propre : ils sont écrits ici.') : undefined} />
+          <TextArea label={t('Notes kept on the deal', 'Notes gardées sur le contrat')} value={v.notes ?? null} onChange={(x) => set('notes', x)} rows={5} hint={kept.length ? t('The details above have no field of their own: they are written here.', 'Les détails ci-dessus n’ont pas de champ propre : ils sont écrits ici.') : undefined} />
           <TextField label={l(LABELS.responsible_person)} value={v.responsible_person ?? null} onChange={(x) => set('responsible_person', x)} className="sm:max-w-xs" />
         </Group>
       </div>

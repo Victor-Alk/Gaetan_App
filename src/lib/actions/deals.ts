@@ -535,9 +535,10 @@ export function addRequirement(
  * Draft contracts for a deal created from a confirmation (a pasted recap or an accepted quote):
  * one per leg the deal has (purchase from the supplier, sale to the customer), "being prepared",
  * filled from the deal's terms. The reminder engine then asks the trader to finish and send them:
- * he checks and approves, nothing is sent by TradeDesk. Legs without a counterparty are skipped.
+ * he checks and approves, nothing is sent by TradeDesk. Legs without a counterparty are skipped
+ * unless `always` (a contract he says is already signed); `directions` limits it to one side.
  */
-export function draftContractsForDeal(store: TradeStore, deal: Deal, opts: WriteOpts & { today: string; origin: string }): Contract[] {
+export function draftContractsForDeal(store: TradeStore, deal: Deal, opts: WriteOpts & { today: string; origin: string; directions?: ContractDirection[]; always?: boolean }): Contract[] {
   const out: Contract[] = [];
   const short = deal.deal_reference.replace(/-\d{4}-/, '-');
   const legs: { dir: ContractDirection; party: string | null; qty: number | null; price: number | null; inc: string | null; place: string | null }[] = [
@@ -546,7 +547,8 @@ export function draftContractsForDeal(store: TradeStore, deal: Deal, opts: Write
   ];
   for (const leg of legs) {
     const hasLeg = leg.dir === 'purchase' ? deal.deal_type !== 'sale' : deal.deal_type !== 'purchase';
-    if (!hasLeg || !leg.party || deal.deal_type === 'intermediary') continue;
+    if (opts.directions && !opts.directions.includes(leg.dir)) continue;
+    if (!hasLeg || (!leg.party && !opts.always) || deal.deal_type === 'intermediary') continue;
     out.push(
       saveContract(
         store,

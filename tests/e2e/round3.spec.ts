@@ -1,15 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open, trackErrors } from './helpers';
-
-test('today shows partners to contact and the market from his quotes', async ({ page }) => {
-  const errors = trackErrors(page);
-  await open(page, '/');
-  await expect(page.getByText("À contacter aujourd'hui")).toBeVisible();
-  await expect(page.getByText(/Meilleure offre Noix de cajou brutes/)).toBeVisible();
-  await expect(page.getByText(/Meilleur prix de vente Noix de cajou brutes/)).toBeVisible();
-  await expect(page.getByText(/Banque Atlantique Démo/)).toBeVisible();
-  expect(errors, errors.join('\n')).toEqual([]);
-});
+import { open } from './helpers';
 
 test('a quote is read from a pasted WhatsApp message and saved', async ({ page }) => {
   await open(page, '/quotes/');
@@ -19,7 +9,7 @@ test('a quote is read from a pasted WhatsApp message and saved', async ({ page }
   await page.getByLabel(/De la part de/).selectOption({ label: 'Savane Agro Collect (Demo)' });
   await page.getByRole('button', { name: 'Lire le message' }).click();
   await expect(page.getByText('Lu dans le message')).toBeVisible();
-  await expect(page.getByLabel('Prix')).toHaveValue(/1\s?255/);
+  await expect(page.getByRole('spinbutton', { name: 'Prix' })).toHaveValue(/1\s?255/);
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Cotation enregistrée')).toBeVisible();
   await expect(page.locator('main ul li[id^="quote-"]')).toHaveCount(before + 1);

@@ -29,6 +29,7 @@
  */
 import { blankRow } from '../domain/fields';
 import { TABLES, emptyDb, type Db, type RowOf, type TableName, type VersionedTable } from '../domain/schemas';
+import { mergeLineNotes } from '../engine/lineNotes';
 import type { TradeStore } from '../store/store';
 import { cellsToRow, encodeCell, type CellValue } from './codec';
 import { headerRow, worksheetDef, worksheetDefs, type WorksheetDef } from './schema';
@@ -264,6 +265,14 @@ export function planSync(input: PlanInput): SyncPlan {
         const s = rec.values[c.name];
         const lv = l[c.name];
         if (sameValue(s, lv)) continue;
+        // Notes on the lines of "Ce qui manque" are written on every device: put together, never a question.
+        if (def.table === 'settings' && rec.id === 'line_notes' && c.name === 'value') {
+          const merged = mergeLineNotes(lv, s, b?.[c.name]);
+          if (merged !== null) {
+            if (!sameValue(merged, lv)) patch[c.name] = merged;
+            continue;
+          }
+        }
         const conflict = (reason: ConflictReason, baseValue: unknown) =>
           plan.conflicts.push({ table: def.table, sheet: def.sheet, id: rec.id, field: c.name, sheetValue: s, localValue: lv, baseValue, sheetVersion: versionOf(rec.values), localVersion: versionOf(l), baseVersion: versionOf(b), reason });
         if (b) {

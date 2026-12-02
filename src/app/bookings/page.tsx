@@ -57,7 +57,7 @@ function BookingsContent() {
         </span>
       ),
     },
-    { key: 'deal', header: t('Deal', 'Affaire'), sort: (b) => index.deals.get(b.deal_id ?? '')?.deal_reference ?? '', cell: (b) => <DealRef id={b.deal_id} tab="booking" /> },
+    { key: 'deal', header: t('Deal', 'Contrat'), sort: (b) => index.deals.get(b.deal_id ?? '')?.deal_reference ?? '', cell: (b) => <DealRef id={b.deal_id} tab="booking" /> },
     { key: 'shipment', header: t('Shipment', 'Expédition'), defaultHidden: true, cell: (b) => (b.shipment_id ? (index.shipments.get(b.shipment_id)?.shipment_reference ?? '—') : '—') },
     { key: 'fwd', header: t('Forwarder', 'Transitaire'), defaultHidden: true, sort: (b) => companyName(index, b.freight_forwarder_id), cell: (b) => <CompanyLink id={b.freight_forwarder_id} /> },
     {
@@ -136,7 +136,7 @@ function BookingsContent() {
         storageKey="bookings.v2"
         toolbar={
           <>
-            <ListSearch value={q} onChange={setQ} placeholder={t('Booking, deal, vessel, forwarder…', 'Réservation, affaire, navire, transitaire…')} />
+            <ListSearch value={q} onChange={setQ} placeholder={t('Booking, deal, vessel, forwarder…', 'Réservation, contrat, navire, transitaire…')} />
             <CountLine shown={shown.length} total={rows.length} noun={t('bookings', 'réservations')} />
           </>
         }

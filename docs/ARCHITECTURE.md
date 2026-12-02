@@ -23,6 +23,8 @@ src/lib/store       TradeStore: repository operations, optimistic versions, acti
                     WorkspaceProvider: demo vs own workspace, persistence, automation loop
 src/lib/engine      Pure business logic, no AI:
                       workflow.ts      7 independent tracks per deal + derived stage
+                      missing.ts       what is missing on each contract, with whom, since when (opening screen)
+                      lineNotes.ts     chased / put aside / not needed, kept per line in the settings
                       reminders.ts     follow-up rules, deduplicated, auto-closed when resolved
                       checklist.ts     required documents vs received versions
                       finance.ts       profitability, FX conversion, position book, exposure
@@ -59,6 +61,14 @@ track is green (done), blue (in progress), amber (waiting), red (needs attention
 applicable). The overall stage is the first track that still needs work; goods already at sea do not
 hold the stage back. A stage override is possible but requires a written reason, and a deal cannot be
 completed while any applicable track or task is outstanding unless each blocker is waived with a reason.
+
+### What is missing
+
+`missing.ts` answers the app's main question from the records alone: contracts, bookings, lots, document
+checklists, payments and documents waiting for a check. It never reads the reminder tasks, because a task can be
+ticked off and a missing B/L cannot. `actions/missing.ts` holds what he can do on a line; "it arrived" and "it is
+done" write the records themselves. The notes he leaves on a line (chased, put aside, not needed) are kept in the
+`line_notes` setting, so his other devices see them, and are merged when two devices wrote some.
 
 ### Reminder engine
 

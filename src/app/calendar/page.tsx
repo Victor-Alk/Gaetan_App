@@ -129,7 +129,7 @@ function CalendarContent() {
     <div>
       <PageHeader
         title={t('Calendar', 'Calendrier')}
-        subtitle={t('Every date comes from a deal, booking, shipment, payment or follow-up. Estimated dates show until the actual date is recorded.', 'Chaque date vient d’une affaire, d’une réservation, d’une expédition, d’un paiement ou d’une relance. Les dates estimées restent affichées tant que la date réelle n’est pas enregistrée.')}
+        subtitle={t('Every date comes from a deal, booking, shipment, payment or follow-up. Estimated dates show until the actual date is recorded.', 'Chaque date vient d’un contrat, d’une réservation, d’une expédition, d’un paiement ou d’une relance. Les dates estimées restent affichées tant que la date réelle n’est pas enregistrée.')}
         actions={
           <>
             <button
@@ -160,7 +160,7 @@ function CalendarContent() {
             <SelectField label={t('Customer', 'Client')} value={customerId} onChange={setCustomerId} options={customerOptions} placeholder={t('All', 'Tous')} />
             <SelectField label={t('Supplier', 'Fournisseur')} value={supplierId} onChange={setSupplierId} options={supplierOptions} placeholder={t('All', 'Tous')} />
             <SelectField label={t('Commodity', 'Marchandise')} value={commodityId} onChange={setCommodityId} options={commodityOptions} placeholder={t('All', 'Toutes')} />
-            <SelectField label={t('Deal', 'Affaire')} value={dealId} onChange={setDealId} options={dealOptions} placeholder={t('All', 'Toutes')} />
+            <SelectField label={t('Deal', 'Contrat')} value={dealId} onChange={setDealId} options={dealOptions} placeholder={t('All', 'Tous')} />
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('Event types', "Types d'événement")}>
             {EVENT_TYPES.map((et) => {

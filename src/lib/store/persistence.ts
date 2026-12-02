@@ -25,7 +25,7 @@ export const SCHEMA_VERSION = 1;
  * older version is rebuilt on the next visit. Never applies to "Mon espace", whose data is the
  * trader's own (new columns are filled in as empty by normaliseDb instead).
  */
-export const DEMO_VERSION = 3;
+export const DEMO_VERSION = 4;
 const KEY = (ws: WorkspaceKind) => `tradedesk.v1.${ws}.db`;
 const META_KEY = (ws: WorkspaceKind) => `tradedesk.v1.${ws}.meta`;
 const BACKUP_KEY = (ws: WorkspaceKind, date: string) => `tradedesk.v1.${ws}.backup.${date}`;

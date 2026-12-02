@@ -92,7 +92,7 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                         <PriorityBadge priority={v.deal.priority} />
                       </div>
                       <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-2.5" />
-                      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap className="mt-2.5" />
+                      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} className="mt-2.5" />
                       {v.stageIsOverride ? (
                         <div className="mt-2.5 rounded-lg bg-wait-soft px-2.5 py-1.5 text-[13px] text-ink-2">
                           <div className="line-clamp-2" title={v.deal.stage_override_reason ?? undefined}>
@@ -110,7 +110,7 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                       ) : null}
                     </article>
                   ))}
-                  {!cards.length ? <div className="px-1 py-5 text-center text-[13.5px] text-faint">{ctx.t('No deal', 'Aucune affaire')}</div> : null}
+                  {!cards.length ? <div className="px-1 py-5 text-center text-[13.5px] text-faint">{ctx.t('No deal', 'Aucun contrat')}</div> : null}
                 </div>
               </section>
             );

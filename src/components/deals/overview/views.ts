@@ -4,7 +4,6 @@
  * or write them never blocks the screen.
  */
 import type { ExecutionStage, Label, Priority } from '@/lib/domain/enums';
-import { needsAttention } from '@/lib/engine/briefing';
 import { hasDeparted } from '@/lib/engine/checklist';
 import type { DbIndex } from '@/lib/engine/dbIndex';
 import { currentContracts, type DealView } from '@/lib/engine/workflow';
@@ -15,6 +14,7 @@ export type DealFilters = {
   stage: ExecutionStage | null;
   supplier: string | null;
   customer: string | null;
+  /** Only the contracts with a line on the opening screen. */
   attention: boolean;
   priority: Priority | null;
   preset: 'transit' | 'signatures' | null;
@@ -29,8 +29,8 @@ export type SavedView = { id: string; name: string; filters: DealFilters; column
 export type BuiltInView = SavedView & { label: Label };
 
 export const BUILT_IN_VIEWS: BuiltInView[] = [
-  { id: 'builtin:all', name: 'All open deals', label: { en: 'All open', fr: 'Toutes' }, filters: EMPTY_FILTERS, columns: null, mode: 'compact' },
-  { id: 'builtin:attention', name: 'Needs attention', label: { en: 'Needs attention', fr: 'À traiter' }, filters: { ...EMPTY_FILTERS, attention: true }, columns: null, mode: 'compact' },
+  { id: 'builtin:all', name: 'All open deals', label: { en: 'All open', fr: 'Tous' }, filters: EMPTY_FILTERS, columns: null, mode: 'compact' },
+  { id: 'builtin:attention', name: 'Something missing', label: { en: 'Something missing', fr: 'Il manque quelque chose' }, filters: { ...EMPTY_FILTERS, attention: true }, columns: null, mode: 'compact' },
   { id: 'builtin:transit', name: 'In transit', label: { en: 'In transit', fr: 'En mer' }, filters: { ...EMPTY_FILTERS, preset: 'transit' }, columns: null, mode: 'compact' },
   { id: 'builtin:signatures', name: 'Awaiting signatures', label: { en: 'Awaiting signatures', fr: 'Signatures en attente' }, filters: { ...EMPTY_FILTERS, preset: 'signatures' }, columns: null, mode: 'compact' },
 ];
@@ -84,9 +84,6 @@ export function storePrefs(prefs: TablePrefs) {
 
 // ---------------------------------------------------------------- predicates
 
-/** Same definition as the overview tile: an overdue task or any track needing attention. */
-export { needsAttention };
-
 export function inTransit(v: DealView): boolean {
   return v.shipments.some((s) => hasDeparted(s) && !s.actual_arrival && s.shipment_status !== 'arrived' && s.shipment_status !== 'delivered');
 }
@@ -119,14 +116,14 @@ export function searchText(v: DealView, index: DbIndex): string {
   return norm(parts.filter(Boolean).join(' '));
 }
 
-export function matchesFilters(v: DealView, f: DealFilters, index: DbIndex): boolean {
+export function matchesFilters(v: DealView, f: DealFilters, index: DbIndex, missing: (v: DealView) => boolean): boolean {
   const d = v.deal;
   if (f.commodity && d.commodity_id !== f.commodity) return false;
   if (f.stage && v.stage !== f.stage) return false;
   if (f.supplier && d.supplier_id !== f.supplier) return false;
   if (f.customer && d.customer_id !== f.customer) return false;
   if (f.priority && d.priority !== f.priority) return false;
-  if (f.attention && !needsAttention(v)) return false;
+  if (f.attention && !missing(v)) return false;
   if (f.preset === 'transit' && !inTransit(v)) return false;
   if (f.preset === 'signatures' && !awaitingSignatures(v)) return false;
   const q = norm(f.q.trim());

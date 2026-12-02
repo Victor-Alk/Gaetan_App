@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { commodityShortName } from '@/lib/domain/catalog';
 import { ExecutionStage, Priority, label, type Label } from '@/lib/domain/enums';
 import type { DbIndex } from '@/lib/engine/dbIndex';
-import { effectiveDue, isOverdue } from '@/lib/engine/reminders';
+import { cachedOverview } from '@/lib/engine/missing';
 import { TRACK_LABELS, TRACK_ORDER, latestEtaOf, type DealView, type TrackState } from '@/lib/engine/workflow';
 import { fmtDate, fmtMoney, fmtQty, fmtRelative } from '@/lib/format';
 import { routes } from '@/lib/routes';
@@ -16,7 +16,6 @@ import { portLabel } from '@/lib/tracking/ports';
 import { Badge, Dot, TrackPill } from '../../ui/ui';
 import { CompanyLink, StageBadge, priorityTone } from '../common';
 import { NowCell, readableDates, whatMattersNow } from '../status';
-import { needsAttention } from './views';
 
 export type CellCtx = {
   index: DbIndex;
@@ -68,14 +67,15 @@ export function dealNameOf(v: DealView): string | null {
   return n;
 }
 
-/** Sort key for "what matters now": overdue first (most late first), then attention, then by due date. */
-export function urgencyKey(v: DealView, today: string): string {
-  const task = v.nextTask;
-  const due = task ? effectiveDue(task) : null;
-  if (task && isOverdue(task, today)) return `0${due ?? ''}`;
-  if (Object.values(v.tracks).some((c) => c.state === 'attention')) return `1${due ?? '9999'}`;
-  if (due) return `2${due}`;
-  return `3${STATE_RANK[worstTrackOf(v)]}`;
+/** Sort key: the order of the opening screen, then the contracts that wait for nothing. */
+export function urgencyKey(v: DealView, ctx: Pick<CellCtx, 'index' | 'today' | 'settings'>): number {
+  const at = cachedOverview(ctx.index, ctx.today, ctx.settings).lines.findIndex((l) => l.deal.deal_id === v.deal.deal_id);
+  return at < 0 ? 9999 : at;
+}
+
+/** Something is missing on this contract today (it has a line on the opening screen). */
+export function hasMissing(v: DealView, ctx: Pick<CellCtx, 'index' | 'today' | 'settings'>): boolean {
+  return cachedOverview(ctx.index, ctx.today, ctx.settings).lines.some((l) => l.deal.deal_id === v.deal.deal_id);
 }
 
 function worstTrackOf(v: DealView): TrackState {
@@ -117,7 +117,7 @@ function trackColumn(key: (typeof TRACK_ORDER)[number]): DealColumn {
 export const DEAL_COLUMNS: DealColumn[] = [
   {
     key: 'deal',
-    label: { en: 'Deal', fr: 'Affaire' },
+    label: { en: 'Deal', fr: 'Contrat' },
     width: 200,
     defaultVisible: true,
     fixed: true,
@@ -128,8 +128,8 @@ export const DEAL_COLUMNS: DealColumn[] = [
           <Link href={routes.deal(v.deal.deal_id)} className="truncate text-[14.5px] font-semibold text-ink hover:text-accent hover:underline">
             {v.deal.deal_reference}
           </Link>
-          {needsAttention(v) ? <Dot tone="alert" className="shrink-0" /> : null}
-          {needsAttention(v) ? <span className="sr-only">{ctx.t('Needs attention', 'À traiter')}</span> : null}
+          {hasMissing(v, ctx) ? <Dot tone="wait" className="shrink-0" /> : null}
+          {hasMissing(v, ctx) ? <span className="sr-only">{ctx.t('Something is missing', 'Il manque quelque chose')}</span> : null}
         </div>
         {dealNameOf(v) ? (
           <div className="truncate text-[13.5px] text-muted" title={dealNameOf(v) ?? undefined}>
@@ -183,11 +183,11 @@ export const DEAL_COLUMNS: DealColumn[] = [
   ...TRACK_ORDER.map(trackColumn),
   {
     key: 'next',
-    label: { en: 'What matters now', fr: 'Ce qui compte maintenant' },
+    label: { en: "What's missing", fr: 'Ce qui manque' },
     width: 300,
     defaultVisible: true,
-    sort: (v, ctx) => urgencyKey(v, ctx.today),
-    cell: (v, ctx) => <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap={ctx.detailed} />,
+    sort: (v, ctx) => urgencyKey(v, ctx),
+    cell: (v, ctx) => <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} />,
   },
   {
     key: 'stage',

@@ -2,23 +2,33 @@
 
 ## En un coup d'œil
 
-Ouvrez TradeDesk : la **Vue d'ensemble** vous dit combien d'affaires sont actives, lesquelles demandent
-votre attention, qui contacter aujourd'hui et pourquoi. Chaque indicateur est un lien vers la liste
-correspondante. Le **Briefing du jour** résume la même chose en une page à copier ou imprimer.
+Ouvrez TradeDesk : l'écran **Ce qui manque** donne une ligne par contrat (ou par lot) : ce qui manque, chez
+qui, depuis quand, et un bouton. Par exemple : « BL pas envoyé, Fournisseur, 5 jours, **Relancer** ».
 
-Chaque affaire a sept pastilles indépendantes : **Contrat, Réservation, Expédition, Docs provisoires,
+- En rouge : le délai est dépassé. En orange : une date limite dans les deux jours ouvrés.
+- Les filtres **Moi, Fournisseur, Client, Transitaire, Banque** montrent ce que chacun doit faire.
+- **Relancer** ouvre le message déjà écrit (e-mail ou WhatsApp) : c'est vous qui l'envoyez. La ligne reste, avec
+  « relancé aujourd'hui », jusqu'à ce que ça arrive.
+- **Vérifier** ouvre un document reçu. **Préparer** : c'est à vous de faire quelque chose.
+- Le menu **…** : *Reçu autrement* (par WhatsApp, en main propre : cochez ce que vous avez reçu),
+  *Me le rappeler le…*, *Plus nécessaire*.
+- Cliquez sur la ligne pour ouvrir le contrat au bon endroit.
+
+Le menu de gauche : **Ce qui manque, Contrats, Documents reçus, Navires, Partenaires**. Tout le reste est dans
+**Plus** (Argent, Prix, Stock, Frais, Relances). Un écran qui n'est plus dans le menu se trouve avec la recherche
+(tapez « réservations », « expéditions »…).
+
+Chaque contrat a sept étapes indépendantes : **Contrat, Réservation, Expédition, Docs provisoires,
 Approbation, Docs définitifs, Paiement**.
 Vert = terminé · bleu = en cours · orange = en attente · rouge = à traiter · gris = sans objet.
 
 ## Le travail quotidien
 
-1. **Priorités du jour** (Vue d'ensemble ou *Tâches et relances*) : pour chaque relance, cliquez
-   **Message** pour obtenir un e-mail prêt (en français ou en anglais selon le contact), puis **Copier**
-   ou **Ouvrir dans ma messagerie**. TradeDesk n'envoie pas ces messages lui-même. Cliquez **Fait** quand
-   c'est réglé, ou **Reporter**.
-2. Les relances se créent et se ferment **toutes seules** : quand la réservation est confirmée, la relance
-   au transitaire disparaît (elle reste visible dans « Terminées », avec la raison).
-3. **Ajouter un document** (*Boîte de réception*) : glissez un PDF, une photo, un fichier Word ou Excel,
+1. Commencez par **Ce qui manque**, de haut en bas : le plus pressé est en premier. Les messages sont écrits en
+   français ou en anglais selon le contact. TradeDesk n'envoie pas ces messages lui-même.
+2. Les lignes se ferment **toutes seules** : quand le booking est confirmé ou le document enregistré, la ligne
+   passe à l'étape suivante (« Documents reçus, à envoyer au client »).
+3. **Ajouter un document** (*Documents reçus*) : glissez un PDF, une photo, un fichier Word ou Excel,
    ou un e-mail enregistré (.eml). Vous pouvez aussi coller le texte d'un e-mail ou d'un message WhatsApp.
    TradeDesk reconnaît le document, retrouve l'affaire et vous propose les mises à jour.
 4. **Vérifier** : à gauche le document, à droite ce qui a été lu, avec l'extrait du document pour chaque
@@ -59,6 +69,16 @@ Sans clé, TradeDesk lit déjà le texte des PDF et des e-mails ; la clé sert s
 Le site s'ouvre en **mode démonstration** (sociétés et montants fictifs). Pour vos vraies affaires :
 *Paramètres → Espace et données → Démarrer mon propre espace*. La démo reste à part.
 Vos données restent dans ce navigateur : **téléchargez une sauvegarde régulièrement** (même écran).
+
+## Nouveautés (version 0.5)
+
+- **Ce qui manque** remplace l'écran d'accueil. Les prix, la carte, les lignes bancaires et les frais sont dans leurs
+  rubriques.
+- **Menu court** : cinq entrées, puis **Plus** et **Paramètres**. Un seul chiffre rouge : le nombre de lignes de
+  l'écran « Ce qui manque ».
+- « Affaires » s'appelle maintenant **Contrats**.
+- Cliquer **Fait** sur une relance veut dire « j'ai relancé » : elle revient tant que le document, l'accord ou le
+  paiement n'est pas arrivé.
 
 ## Nouveautés (version 0.2)
 

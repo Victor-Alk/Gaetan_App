@@ -19,10 +19,12 @@ export const MESSAGE_KINDS: { kind: MessageKind; en: string; fr: string }[] = [
   { kind: 'request_booking_confirmation', en: 'Request booking confirmation', fr: 'Demander la confirmation de réservation' },
   { kind: 'request_contract_signature', en: 'Request contract signature', fr: 'Demander la signature du contrat' },
   { kind: 'request_draft_documents', en: 'Request draft shipping documents', fr: "Demander les documents d'expédition provisoires" },
+  { kind: 'send_drafts_to_customer', en: 'Send the drafts to the customer', fr: 'Envoyer les documents provisoires au client' },
   { kind: 'request_customer_approval', en: 'Request customer approval', fr: "Demander l'approbation du client" },
   { kind: 'request_corrected_documents', en: 'Request corrected documents', fr: 'Demander les documents corrigés' },
   { kind: 'request_final_documents', en: 'Request final documents', fr: 'Demander les documents définitifs' },
   { kind: 'send_documents_to_bank', en: 'Originals to the bank', fr: 'Originaux à la banque' },
+  { kind: 'request_bank_receipt', en: 'Has the bank received the originals?', fr: 'La banque a-t-elle reçu les originaux ?' },
   { kind: 'request_payment_confirmation', en: 'Request payment confirmation', fr: 'Demander la confirmation de paiement' },
   { kind: 'internal_signature', en: 'Internal signature reminder', fr: 'Rappel de signature interne' },
   { kind: 'general_follow_up', en: 'General follow-up', fr: 'Relance générale' },
@@ -36,15 +38,22 @@ export function defaultRecipient(kind: MessageKind, deal: Deal, index: DbIndex):
       const b = (index.bookingsByDeal.get(deal.deal_id) ?? []).find((x) => !x.archived && x.freight_forwarder_id);
       return b?.freight_forwarder_id ?? null;
     }
+    case 'send_drafts_to_customer':
     case 'request_customer_approval':
     case 'request_payment_confirmation':
       return deal.customer_id;
+    case 'internal_signature': // his manager, who is not in the address book
+    case 'request_bank_receipt': // chosen in the message window
+      return null;
     case 'request_contract_signature':
       return deal.customer_id ?? deal.supplier_id;
     default:
       return deal.supplier_id;
   }
 }
+
+/** The record a message is about, when it is not prepared from a task. */
+export type DraftFocus = { shipmentId: string | null; entityType: string | null; entityId: string | null };
 
 export function buildDraft(args: {
   kind: MessageKind;
@@ -53,14 +62,17 @@ export function buildDraft(args: {
   companyId: string | null;
   contact?: Contact | null;
   task?: Task | null;
+  focus?: DraftFocus | null;
   settings: AppSettings;
   today: string;
 }): Draft {
   const { kind, index, deal, settings, today } = args;
-  const companyId = args.companyId ?? (deal ? defaultRecipient(kind, deal, index) : null);
-  const contact = args.contact ?? primaryContact(index, companyId);
+  const focus: DraftFocus = args.focus ?? { shipmentId: args.task?.shipment_id ?? null, entityType: args.task?.related_entity_type ?? null, entityId: args.task?.related_entity_id ?? null };
+  const toManager = kind === 'internal_signature';
+  const companyId = toManager ? null : (args.companyId ?? (deal ? defaultRecipient(kind, deal, index) : null));
+  const contact = toManager ? null : (args.contact ?? primaryContact(index, companyId));
   const company = companyName(index, companyId);
-  const lang: 'fr' | 'en' = contact?.preferred_language ?? index.companies.get(companyId ?? '')?.preferred_language ?? settings.language;
+  const lang: 'fr' | 'en' = toManager ? settings.expenses.manager_language : contact?.preferred_language ?? index.companies.get(companyId ?? '')?.preferred_language ?? settings.language;
   const fr = lang === 'fr';
   const T = (en: string, frText: string) => (fr ? frText : en);
   const d = (iso: string | null | undefined) => (iso ? formatDate(iso, lang) : '');
@@ -69,10 +81,12 @@ export function buildDraft(args: {
   const contracts = deal ? (index.contractsByDeal.get(deal.deal_id) ?? []).filter((c) => !c.archived && c.contract_status !== 'superseded') : [];
   const sale = contracts.find((c) => c.contract_direction === 'sale');
   const purchase = contracts.find((c) => c.contract_direction === 'purchase');
-  const theirContract = companyId && companyId === deal?.customer_id ? sale : companyId && companyId === deal?.supplier_id ? purchase : (sale ?? purchase);
+  const focused = focus.entityType === 'contracts' ? contracts.find((c) => c.contract_id === focus.entityId) : undefined;
+  const theirContract = focused ? focused : companyId && companyId === deal?.customer_id ? sale : companyId && companyId === deal?.supplier_id ? purchase : (sale ?? purchase);
   const contractRef = theirContract?.contract_reference ?? null;
-  const shipment = deal ? ((args.task?.shipment_id && index.shipments.get(args.task.shipment_id)) || (index.shipmentsByDeal.get(deal.deal_id) ?? []).find((s) => !s.archived) || null) : null;
-  const booking = shipment?.booking_id ? index.bookings.get(shipment.booking_id) : deal ? (index.bookingsByDeal.get(deal.deal_id) ?? []).find((b) => !b.archived) : undefined;
+  const shipment = deal ? ((focus.shipmentId && index.shipments.get(focus.shipmentId)) || (index.shipmentsByDeal.get(deal.deal_id) ?? []).find((s) => !s.archived) || null) : null;
+  const focusedBooking = focus.entityType === 'bookings' && focus.entityId ? index.bookings.get(focus.entityId) : undefined;
+  const booking = focusedBooking ? focusedBooking : shipment?.booking_id ? index.bookings.get(shipment.booking_id) : deal ? (index.bookingsByDeal.get(deal.deal_id) ?? []).find((b) => !b.archived) : undefined;
   const refLine = [deal?.deal_reference, contractRef].filter(Boolean).join(' / ');
   if (deal) facts.push(`${T('Deal', 'Affaire')}: ${deal.deal_reference}`);
   if (contractRef) facts.push(`${T('Contract', 'Contrat')}: ${contractRef}`);
@@ -80,7 +94,8 @@ export function buildDraft(args: {
   if (shipment?.vessel_name) facts.push(`${T('Vessel', 'Navire')}: ${shipment.vessel_name}${shipment.voyage_number ? ` / ${shipment.voyage_number}` : ''}`);
   if (shipment?.bill_of_lading_reference) facts.push(`B/L: ${shipment.bill_of_lading_reference}`);
 
-  const greeting = contact?.full_name ? `${T('Dear', 'Bonjour')} ${contact.full_name.replace(/\s*\(Demo\)\s*/i, '').split(' ')[0]},` : T('Dear Sir or Madam,', 'Madame, Monsieur,');
+  const manager = settings.manager_name.replace(/\s*\([^)]*\)/g, '').trim();
+  const greeting = toManager ? `${T('Hello', 'Bonjour')}${manager && !/^manager$/i.test(manager) ? ` ${manager.split(' ')[0]}` : ''},` : contact?.full_name ? `${T('Dear', 'Bonjour')} ${contact.full_name.replace(/\s*\(Demo\)\s*/i, '').split(' ')[0]},` : T('Dear Sir or Madam,', 'Madame, Monsieur,');
   const sign = `${T('Best regards,', 'Bien cordialement,')}\n\n${settings.user_name}${settings.company.name ? `\n${settings.company.name}` : ''}`;
   const qty = deal?.contracted_sales_quantity ?? deal?.contracted_purchase_quantity;
   const product = deal?.product_description ?? '';
@@ -131,6 +146,16 @@ export function buildDraft(args: {
       );
       break;
     }
+    case 'send_drafts_to_customer': {
+      const cl = deal ? shipmentChecklists(index, deal.deal_id).find((c) => !shipment || c.shipment?.shipment_id === shipment.shipment_id) : undefined;
+      const ready = (cl?.items ?? []).filter((i) => i.status === 'draft_received').map((i) => label(DocumentType, i.type, lang));
+      subject = `${T('Draft shipping documents for your approval', "Documents d'expédition provisoires pour approbation")} — ${refLine}`;
+      body = T(
+        `Please find attached the draft shipping documents${shipment?.vessel_name ? ` for the shipment on ${shipment.vessel_name}` : ''}${shipment?.bill_of_lading_reference ? ` (B/L ${shipment.bill_of_lading_reference})` : ''}:${ready.length ? `\n\n${ready.map((m) => `- ${m}`).join('\n')}` : ''}\n\nCould you please confirm that they are approved, or let us know the corrections required, so that the originals can be issued?`,
+        `Veuillez trouver ci-joint les documents d'expédition provisoires${shipment?.vessel_name ? ` pour l'expédition sur ${shipment.vessel_name}` : ''}${shipment?.bill_of_lading_reference ? ` (B/L ${shipment.bill_of_lading_reference})` : ''} :${ready.length ? `\n\n${ready.map((m) => `- ${m}`).join('\n')}` : ''}\n\nPourriez-vous nous confirmer qu'ils sont approuvés, ou nous indiquer les corrections nécessaires, afin que les originaux puissent être émis ?`,
+      );
+      break;
+    }
     case 'request_customer_approval':
       subject = `${T('Draft documents for your approval', 'Documents provisoires pour approbation')} — ${refLine}`;
       body = T(
@@ -139,7 +164,7 @@ export function buildDraft(args: {
       );
       break;
     case 'request_corrected_documents': {
-      const doc = args.task?.related_entity_type === 'documents' ? index.documents.get(args.task.related_entity_id ?? '') : undefined;
+      const doc = focus.entityType === 'documents' ? index.documents.get(focus.entityId ?? '') : undefined;
       subject = `${T('Corrections required', 'Corrections demandées')} — ${refLine}`;
       body = T(
         `Our customer has asked for corrections to the ${doc ? label(DocumentType, doc.document_type, 'en').toLowerCase() : 'draft documents'}${doc?.document_reference ? ` ${doc.document_reference}` : ''}:\n\n${doc?.correction_details ?? '[corrections]'}\n\nCould you please send the corrected version as soon as possible?`,
@@ -163,6 +188,15 @@ export function buildDraft(args: {
         `Pourriez-vous nous confirmer l'envoi des documents originaux à la banque, avec le numéro de suivi du courrier ?`,
       );
       break;
+    case 'request_bank_receipt': {
+      const sent = (index.documentsByDeal.get(deal?.deal_id ?? '') ?? []).filter((x) => !x.archived && x.sent_to_bank_date && (!shipment || !x.shipment_id || x.shipment_id === shipment.shipment_id)).map((x) => x.sent_to_bank_date!).sort().pop();
+      subject = `${T('Original documents: receipt', 'Documents originaux : réception')} — ${refLine}`;
+      body = T(
+        `Could you please confirm that the original documents${shipment?.bill_of_lading_reference ? ` (B/L ${shipment.bill_of_lading_reference})` : ''}${sent ? `, sent on ${d(sent)},` : ''} have been received, and when they will be presented for payment?`,
+        `Pourriez-vous nous confirmer la bonne réception des documents originaux${shipment?.bill_of_lading_reference ? ` (B/L ${shipment.bill_of_lading_reference})` : ''}${sent ? `, envoyés le ${d(sent)},` : ''} et la date de leur présentation au paiement ?`,
+      );
+      break;
+    }
     case 'internal_signature':
       subject = `${T('Contract to sign', 'Contrat à signer')} — ${refLine}`;
       body = T(
@@ -171,7 +205,7 @@ export function buildDraft(args: {
       );
       break;
     case 'request_payment_confirmation': {
-      const p = args.task?.related_entity_type === 'payments' ? index.payments.get(args.task.related_entity_id ?? '') : (index.paymentsByDeal.get(deal?.deal_id ?? '') ?? []).find((x) => x.payment_direction === 'incoming' && x.payment_status !== 'paid');
+      const p = focus.entityType === 'payments' ? index.payments.get(focus.entityId ?? '') : (index.paymentsByDeal.get(deal?.deal_id ?? '') ?? []).find((x) => x.payment_direction === 'incoming' && x.payment_status !== 'paid');
       const amount = p ? `${p.currency ?? ''} ${(p.amount_due ?? 0) - (p.amount_paid ?? 0)}` : '';
       subject = `${T('Payment', 'Paiement')} — ${refLine}`;
       body = T(
@@ -185,7 +219,7 @@ export function buildDraft(args: {
       body = T(`I am following up on ${args.task?.description ? args.task.description.charAt(0).toLowerCase() + args.task.description.slice(1) : 'our recent exchange'}. Could you please let me know where things stand?`, `Je reviens vers vous au sujet de ${args.task?.description ? args.task.description.charAt(0).toLowerCase() + args.task.description.slice(1) : 'notre dernier échange'}. Pourriez-vous me dire où en sont les choses ?`);
   }
 
-  return { to: contact?.email ?? null, contactName: contact?.full_name ?? company ?? null, subject, body: `${greeting}\n\n${body}\n\n${sign}`, lang, facts };
+  return { to: toManager ? settings.expenses.manager_email || null : (contact?.email ?? null), contactName: toManager ? settings.manager_name || null : (contact?.full_name ?? company ?? null), subject, body: `${greeting}\n\n${body}\n\n${sign}`, lang, facts };
 }
 
 /** mailto: link (opens the user's own mail program; nothing is sent by TradeDesk). */

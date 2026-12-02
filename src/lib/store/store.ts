@@ -272,7 +272,8 @@ export class TradeStore {
     };
   }
 
-  setSetting(key: string, value: string, ctx: WriteContext): void {
+  /** `logAs`: what the history says instead of the whole value (a long list that changes often). */
+  setSetting(key: string, value: string, ctx: WriteContext, logAs?: string): void {
     const existing = this.db.settings.find((s) => s.key === key);
     if (existing?.value === value) return;
     const rows = existing
@@ -286,8 +287,8 @@ export class TradeStore {
       entity_id: key,
       deal_id: null,
       field: key,
-      previous_value: existing?.value ?? null,
-      new_value: value,
+      previous_value: logAs === undefined ? (existing?.value ?? null) : null,
+      new_value: logAs ?? value,
       source: ctx.source,
       notes: null,
     });

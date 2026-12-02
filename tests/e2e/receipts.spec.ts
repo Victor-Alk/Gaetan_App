@@ -67,7 +67,9 @@ async function laptopAndPhone(browser: Browser, world: World) {
   await phone.page.getByRole('button', { name: 'Connecter Google' }).first().click();
   await expect(phone.page.getByText('gaetan.fictif@example.com').first()).toBeVisible();
   await pass(phone.page, 1);
-  await phone.page.evaluate(() => document.querySelector<HTMLAnchorElement>('a[href$="/expenses/"], a[href$="/expenses"]')!.click());
+  // As on the phone: Plus in the bottom bar, then Frais (the page is not reloaded, Google stays connected).
+  await phone.page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Plus' }).click();
+  await phone.page.getByRole('link', { name: /^Frais/ }).filter({ visible: true }).click();
   await expect(phone.page.getByRole('region', { name: 'Réglages' }).getByText(BOSS)).toBeVisible();
   return { laptop, phone };
 }

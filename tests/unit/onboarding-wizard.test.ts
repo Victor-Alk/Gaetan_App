@@ -108,7 +108,7 @@ describe.each(['fr', 'en'] as const)('wizard renders (%s)', (lang) => {
     });
     const last = renderToString(createElement(mod.Wizard, { onDismiss: () => {}, initialStep: 3 }));
     expect(last).toContain(lang === 'fr' ? 'Connecter Google' : 'Connect Google');
-    expect(last).toContain(lang === 'fr' ? 'Créer ma première affaire depuis un message' : 'Create my first deal from a message');
+    expect(last).toContain(lang === 'fr' ? 'Créer mon premier contrat depuis un message' : 'Create my first deal from a message');
     expect(last).toContain(lang === 'fr' ? 'Commencer vide' : 'Start empty');
     const commodities = renderToString(createElement(mod.Wizard, { onDismiss: () => {}, initialStep: 2 }));
     expect(commodities).toContain(lang === 'fr' ? 'Noix de cajou brutes' : 'Raw cashew nuts');

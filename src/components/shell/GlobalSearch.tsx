@@ -1,13 +1,18 @@
 'use client';
-import { Anchor, Box, Briefcase, Building2, FileSignature, FileText, Package, ScanLine, Search, UserRound } from 'lucide-react';
+import { Anchor, Box, Briefcase, Building2, FileSignature, FileText, LayoutGrid, Package, ScanLine, Search, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { search, type SearchHit } from '@/lib/engine/search';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { cx } from '../ui/ui';
+import { ALL_PAGES } from './nav';
 
-const ICONS: Record<SearchHit['kind'], typeof Search> = {
+/** Records, and the screens of the app by name (some are not in the menu). */
+type Hit = Omit<SearchHit, 'kind' | 'score'> & { kind: SearchHit['kind'] | 'page' };
+
+const ICONS: Record<Hit['kind'], typeof Search> = {
+  page: LayoutGrid,
   deal: Briefcase,
   contract: FileSignature,
   booking: Anchor,
@@ -27,7 +32,17 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
   const router = useRouter();
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
-  const hits = useMemo(() => search(index, q, lang), [index, q, lang]);
+  const hits = useMemo<Hit[]>(() => {
+    const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const needle = plain(q.trim());
+    const pages: Hit[] =
+      needle.length < 3
+        ? []
+        : ALL_PAGES.filter((p, i) => plain(p[lang]).includes(needle) && ALL_PAGES.findIndex((x) => x.href === p.href) === i)
+            .slice(0, 4)
+            .map((p) => ({ kind: 'page', title: p[lang], subtitle: lang === 'fr' ? 'Écran' : 'Screen', href: p.href, dealReference: null }));
+    return [...pages, ...search(index, q, lang)];
+  }, [index, q, lang]);
 
   useEffect(() => {
     if (!open) setQ('');
@@ -36,7 +51,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => setActive(0), [q]);
 
   if (!open) return null;
-  const go = (h: SearchHit) => {
+  const go = (h: Hit) => {
     onClose();
     router.push(h.href);
   };
@@ -61,7 +76,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
               }
               if (e.key === 'Enter' && hits[active]) go(hits[active]);
             }}
-            placeholder={t('Deal, contract, booking, B/L, container, invoice, company, contact…', 'Affaire, contrat, réservation, B/L, conteneur, facture, société, contact…')}
+            placeholder={t('Contract, booking, B/L, container, invoice, company, contact…', 'Contrat, réservation, B/L, conteneur, facture, société, contact…')}
             className="h-12 flex-1 bg-transparent text-[16px] outline-none placeholder:text-faint"
           />
           <kbd className="rounded border border-line px-1.5 text-[12px] text-muted">Esc</kbd>

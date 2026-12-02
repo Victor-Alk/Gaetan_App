@@ -1,6 +1,12 @@
-import { Briefcase, CandlestickChart, FileStack, Landmark, Receipt, Settings, Ship, Sun, Users, Warehouse, type LucideIcon } from 'lucide-react';
+/**
+ * The menu. Five everyday places, then "Plus" (closed until he opens it) and the settings. Screens
+ * that are not in the menu keep their address and are found with the search (⌘K): nothing was
+ * removed, it is only out of the way (Gaetan, 2 December 2026: "trop d'infos tue l'info").
+ */
+import { Bell, CandlestickChart, CircleAlert, FileStack, FileText, Landmark, Receipt, Settings, Ship, Users, Warehouse, type LucideIcon } from 'lucide-react';
 
-export type BadgeKey = 'inbox' | 'tasks' | 'overdue' | 'expenses' | 'quotes';
+/** `missing` is the only red number of the app: the lines of the opening screen. */
+export type BadgeKey = 'missing' | 'inbox' | 'expenses' | 'quotes';
 
 /** A page inside a section, shown as a tab at the top of the section. */
 export type NavPage = { href: string; en: string; fr: string; badge?: BadgeKey };
@@ -14,59 +20,47 @@ export type NavSection = {
   icon: LucideIcon;
   badge?: BadgeKey;
   pages: NavPage[];
-  /** Other paths that belong to this section without being a tab (e.g. a record page). */
+  /** Other paths that belong to this section without being a tab (a record page, a hidden list). */
   also?: string[];
-  /** Drawn after a small gap in the sidebar (money and admin sections). */
-  group?: 'work' | 'money' | 'admin';
+  /** main: always shown; more: under "Plus"; admin: at the bottom. */
+  group: 'main' | 'more' | 'admin';
 };
 
-/** Sections of the sidebar; older screens live on as tabs inside them, at the same URLs. */
 export const SECTIONS: NavSection[] = [
   {
-    key: 'today',
+    key: 'missing',
     href: '/',
-    en: 'Today',
-    fr: "Aujourd'hui",
-    icon: Sun,
-    badge: 'overdue',
-    group: 'work',
-    pages: [
-      { href: '/', en: 'Today', fr: "Aujourd'hui" },
-      { href: '/tasks/', en: 'Follow-ups', fr: 'Relances', badge: 'tasks' },
-      { href: '/calendar/', en: 'Calendar', fr: 'Calendrier' },
-      { href: '/briefing/', en: 'Briefing', fr: 'Briefing' },
-    ],
+    en: "What's missing",
+    fr: 'Ce qui manque',
+    icon: CircleAlert,
+    badge: 'missing',
+    group: 'main',
+    pages: [{ href: '/', en: "What's missing", fr: 'Ce qui manque' }],
   },
   {
-    key: 'deals',
+    key: 'contracts',
     href: '/deals/',
-    en: 'Deals',
-    fr: 'Affaires',
-    icon: Briefcase,
-    group: 'work',
+    en: 'Contracts',
+    fr: 'Contrats',
+    icon: FileText,
+    group: 'main',
     pages: [
-      { href: '/deals/', en: 'Deals', fr: 'Affaires' },
-      { href: '/contracts/', en: 'Contracts', fr: 'Contrats' },
-      { href: '/bookings/', en: 'Bookings', fr: 'Réservations' },
-      { href: '/shipments/', en: 'Shipments', fr: 'Expéditions' },
-      { href: '/payments/', en: 'Payments', fr: 'Paiements' },
+      { href: '/deals/', en: 'Contracts', fr: 'Contrats' },
+      { href: '/documents/', en: 'Shipping documents', fr: "Documents d'expédition" },
+      { href: '/calendar/', en: 'Calendar', fr: 'Calendrier' },
     ],
-    also: ['/deal/', '/import/'],
+    also: ['/deal/', '/import/', '/contracts/', '/bookings/', '/shipments/'],
   },
   {
-    key: 'market',
-    href: '/quotes/',
-    en: 'Market',
-    fr: 'Marché',
-    icon: CandlestickChart,
-    badge: 'quotes',
-    group: 'work',
-    pages: [
-      { href: '/quotes/', en: 'Quotes', fr: 'Cotations', badge: 'quotes' },
-      { href: '/quotes/?side=freight', en: 'Freight', fr: 'Fret' },
-      { href: '/market/', en: 'Reference prices', fr: 'Prix de référence' },
-      { href: '/positions/', en: 'Positions', fr: 'Positions' },
-    ],
+    key: 'documents',
+    href: '/inbox/',
+    en: 'Received documents',
+    fr: 'Documents reçus',
+    icon: FileStack,
+    badge: 'inbox',
+    group: 'main',
+    pages: [{ href: '/inbox/', en: 'Received documents', fr: 'Documents reçus', badge: 'inbox' }],
+    also: ['/review/'],
   },
   {
     key: 'vessels',
@@ -74,31 +68,8 @@ export const SECTIONS: NavSection[] = [
     en: 'Vessels',
     fr: 'Navires',
     icon: Ship,
-    group: 'work',
+    group: 'main',
     pages: [{ href: '/tracking/', en: 'Vessels', fr: 'Navires' }],
-  },
-  {
-    key: 'stock',
-    href: '/stock/',
-    en: 'Stock',
-    fr: 'Stock',
-    icon: Warehouse,
-    group: 'work',
-    pages: [{ href: '/stock/', en: 'Stock', fr: 'Stock' }],
-  },
-  {
-    key: 'documents',
-    href: '/inbox/',
-    en: 'Documents',
-    fr: 'Documents',
-    icon: FileStack,
-    badge: 'inbox',
-    group: 'work',
-    pages: [
-      { href: '/inbox/', en: 'Inbox', fr: 'À traiter', badge: 'inbox' },
-      { href: '/documents/', en: 'Shipping documents', fr: "Documents d'expédition" },
-    ],
-    also: ['/review/'],
   },
   {
     key: 'partners',
@@ -106,7 +77,7 @@ export const SECTIONS: NavSection[] = [
     en: 'Partners',
     fr: 'Partenaires',
     icon: Users,
-    group: 'work',
+    group: 'main',
     pages: [
       { href: '/companies/?role=customer', en: 'Customers', fr: 'Clients' },
       { href: '/companies/?role=supplier', en: 'Suppliers', fr: 'Fournisseurs' },
@@ -116,17 +87,42 @@ export const SECTIONS: NavSection[] = [
     also: ['/company/'],
   },
   {
-    key: 'finance',
-    href: '/finance/',
-    en: 'Finance',
-    fr: 'Finance',
+    key: 'money',
+    href: '/payments/',
+    en: 'Money',
+    fr: 'Argent',
     icon: Landmark,
-    group: 'money',
+    group: 'more',
     pages: [
+      { href: '/payments/', en: 'Payments', fr: 'Paiements' },
       { href: '/finance/', en: 'Cash forecast', fr: 'Trésorerie' },
       { href: '/finance/?tab=lines', en: 'Bank lines', fr: 'Lignes bancaires' },
       { href: '/reports/', en: 'Reports', fr: 'Rapports' },
     ],
+  },
+  {
+    key: 'prices',
+    href: '/quotes/',
+    en: 'Prices',
+    fr: 'Prix',
+    icon: CandlestickChart,
+    badge: 'quotes',
+    group: 'more',
+    pages: [
+      { href: '/quotes/', en: 'Quotes', fr: 'Cotations', badge: 'quotes' },
+      { href: '/quotes/?side=freight', en: 'Freight', fr: 'Fret' },
+      { href: '/market/', en: 'Reference prices', fr: 'Prix de référence' },
+      { href: '/positions/', en: 'Positions', fr: 'Positions' },
+    ],
+  },
+  {
+    key: 'stock',
+    href: '/stock/',
+    en: 'Stock',
+    fr: 'Stock',
+    icon: Warehouse,
+    group: 'more',
+    pages: [{ href: '/stock/', en: 'Stock', fr: 'Stock' }],
   },
   {
     key: 'expenses',
@@ -135,10 +131,22 @@ export const SECTIONS: NavSection[] = [
     fr: 'Frais',
     icon: Receipt,
     badge: 'expenses',
-    group: 'money',
+    group: 'more',
     pages: [
       { href: '/expenses/', en: 'Expenses', fr: 'Dépenses' },
       { href: '/expenses/?tab=claims', en: 'Reimbursement requests', fr: 'Demandes de remboursement' },
+    ],
+  },
+  {
+    key: 'reminders',
+    href: '/tasks/',
+    en: 'Follow-ups',
+    fr: 'Relances',
+    icon: Bell,
+    group: 'more',
+    pages: [
+      { href: '/tasks/', en: 'Follow-ups', fr: 'Relances' },
+      { href: '/briefing/', en: 'Briefing', fr: 'Briefing' },
     ],
   },
   {
@@ -151,6 +159,17 @@ export const SECTIONS: NavSection[] = [
     pages: [{ href: '/settings/', en: 'Settings', fr: 'Paramètres' }],
   },
 ];
+
+/** Screens reached from the search only: the lists behind the contracts. */
+export const HIDDEN_PAGES: NavPage[] = [
+  { href: '/contracts/', en: 'Purchase and sales contracts', fr: "Contrats d'achat et de vente" },
+  { href: '/bookings/', en: 'Bookings', fr: 'Réservations (bookings)' },
+  { href: '/shipments/', en: 'Shipments', fr: 'Expéditions' },
+  { href: '/import/', en: 'Import a spreadsheet', fr: 'Importer un tableur' },
+];
+
+/** Every screen, for the search. */
+export const ALL_PAGES: NavPage[] = [...SECTIONS.flatMap((s) => s.pages), ...HIDDEN_PAGES];
 
 const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
@@ -177,5 +196,5 @@ export function activeSection(pathname: string, search: string): NavSection | nu
   return null;
 }
 
-/** Mobile bottom bar: today, deals, add a document, vessels, and the full menu. */
-export const MOBILE_BAR = ['today', 'deals', 'documents', 'vessels'] as const;
+/** Mobile bottom bar: what is missing, contracts, add a document, vessels, and the full menu. */
+export const MOBILE_BAR = ['missing', 'contracts', 'documents', 'vessels'] as const;

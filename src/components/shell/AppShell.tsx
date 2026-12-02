@@ -1,11 +1,11 @@
 'use client';
-import { FlaskConical, Menu, Moon, Plus, Search, SunMedium, X } from 'lucide-react';
+import { ChevronDown, FlaskConical, Menu, Moon, MoreHorizontal, Plus, Search, SunMedium, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { actionableTasks } from '@/lib/engine/briefing';
+import { cachedOverview } from '@/lib/engine/missing';
 import { expiringQuotes } from '@/lib/engine/quotes';
-import { isOverdue } from '@/lib/engine/reminders';
 import { useT } from '@/lib/i18n';
 import { useDailyFx } from '@/lib/market/useDailyFx';
 import { useTheme } from '@/lib/theme';
@@ -22,15 +22,11 @@ type Badges = Record<BadgeKey, number>;
 const isExpenseTask = (rule: string | null) => rule === 'expense_reimbursement' || rule === 'expenses_to_claim';
 
 function useBadges(): Badges {
-  const { db, index, today } = useWorkspace();
-  const inbox = db.extractionReviews.filter((r) => r.review_status === 'pending' && !r.archived).length;
-  const actionable = actionableTasks(index, today);
-  const followUps = actionable.filter((tk) => !isExpenseTask(tk.rule_id));
+  const { db, index, settings, today } = useWorkspace();
   return {
-    inbox,
-    tasks: followUps.length,
-    overdue: followUps.filter((tk) => isOverdue(tk, today)).length,
-    expenses: actionable.length - followUps.length,
+    missing: cachedOverview(index, today, settings).lines.length,
+    inbox: db.extractionReviews.filter((r) => r.review_status === 'pending' && !r.archived).length,
+    expenses: actionableTasks(index, today).filter((tk) => isExpenseTask(tk.rule_id)).length,
     quotes: expiringQuotes(db.quotes, today).length,
   };
 }
@@ -48,37 +44,63 @@ function Count({ n, tone }: { n: number; tone: 'alert' | 'quiet' | 'light' }) {
   );
 }
 
-function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
+function SectionLink({ section: s, active, count, onNavigate }: { section: NavSection; active: boolean; count: number; onNavigate?: () => void }) {
+  const { t } = useT();
+  const Icon = s.icon;
+  return (
+    <Link
+      href={s.href}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={cx(
+        'group relative flex items-center gap-3 rounded-[12px] px-3 py-2 text-[15px] transition-colors',
+        active ? 'bg-sidebar-2 text-sidebar-ink ring-1 ring-inset ring-line' : 'text-sidebar-muted hover:bg-sidebar-2/60 hover:text-sidebar-ink',
+      )}
+    >
+      {active ? <span aria-hidden className="bg-lagoon absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full" /> : null}
+      <Icon size={18} strokeWidth={1.7} className={active ? 'text-accent' : 'text-sidebar-muted group-hover:text-sidebar-ink'} />
+      <span className="flex-1">{t(s.en, s.fr)}</span>
+      <Count n={count} tone={s.badge === 'missing' ? 'alert' : 'light'} />
+    </Link>
+  );
+}
+
+/** Five everyday places, "Plus" (closed until opened, or when he is on one of its screens), settings. */
+function SidebarLinks({ onNavigate, expanded = false }: { onNavigate?: () => void; expanded?: boolean }) {
   const { t } = useT();
   const { pathname, search } = useLocation();
   const badges = useBadges();
   const current = activeSection(pathname, search);
+  const [open, setOpen] = useState(false);
+  const inside = current?.group === 'more';
+  const shown = open || inside || expanded;
+  const link = (s: NavSection) => (
+    <li key={s.key}>
+      <SectionLink section={s} active={current?.key === s.key} count={s.badge ? badges[s.badge] : 0} onNavigate={onNavigate} />
+    </li>
+  );
+  const more = SECTIONS.filter((s) => s.group === 'more');
   return (
     <ul className="flex flex-col gap-0.5">
-      {SECTIONS.map((s, i) => {
-        const active = current?.key === s.key;
-        const Icon = s.icon;
-        const n = s.badge ? badges[s.badge] : 0;
-        const gap = i > 0 && SECTIONS[i - 1].group !== s.group;
-        return (
-          <li key={s.key} className={gap ? 'mt-4' : undefined}>
-            <Link
-              href={s.href}
-              onClick={onNavigate}
-              aria-current={active ? 'page' : undefined}
-              className={cx(
-                'group relative flex items-center gap-3 rounded-[12px] px-3 py-2 text-[15px] transition-colors',
-                active ? 'bg-sidebar-2 text-sidebar-ink ring-1 ring-inset ring-line' : 'text-sidebar-muted hover:bg-sidebar-2/60 hover:text-sidebar-ink',
-              )}
-            >
-              {active ? <span aria-hidden className="bg-lagoon absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full" /> : null}
-              <Icon size={18} strokeWidth={1.7} className={active ? 'text-accent' : 'text-sidebar-muted group-hover:text-sidebar-ink'} />
-              <span className="flex-1">{t(s.en, s.fr)}</span>
-              <Count n={n} tone={s.badge === 'overdue' ? 'alert' : 'light'} />
-            </Link>
-          </li>
-        );
-      })}
+      {SECTIONS.filter((s) => s.group === 'main').map(link)}
+      <li className="mt-4 border-t border-line pt-4">
+        {expanded ? null : (
+          <button
+            type="button"
+            aria-expanded={shown}
+            disabled={inside}
+            onClick={() => setOpen((o) => !o)}
+            className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-left text-[15px] text-sidebar-muted transition-colors enabled:hover:bg-sidebar-2/60 enabled:hover:text-sidebar-ink"
+          >
+            <MoreHorizontal size={18} strokeWidth={1.7} />
+            <span className="flex-1">{t('More', 'Plus')}</span>
+            {shown ? null : <Count n={badges.expenses} tone="light" />}
+            <ChevronDown size={15} className={cx('transition-transform', shown && 'rotate-180')} />
+          </button>
+        )}
+        {shown ? <ul className="mt-0.5 flex flex-col gap-0.5">{more.map(link)}</ul> : null}
+      </li>
+      {SECTIONS.filter((s) => s.group === 'admin').map(link)}
     </ul>
   );
 }
@@ -195,7 +217,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <nav className="px-3">
           <Suspense>
-            <SidebarLinks onNavigate={onClose} />
+            <SidebarLinks onNavigate={onClose} expanded />
           </Suspense>
         </nav>
         <InstallEntry />
@@ -213,16 +235,16 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
   const current = activeSection(pathname, search);
   const items = MOBILE_BAR.map((k) => SECTIONS.find((s) => s.key === k)!);
   return (
-    <nav className="glass no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navigation">
+    <nav className="glass no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1.35fr_1fr_1fr_1fr_0.9fr] border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navigation">
       {items.map((s) => {
         const Icon = s.key === 'documents' ? Plus : s.icon;
         const active = current?.key === s.key;
-        const n = s.badge ? badges[s.badge] : 0;
+        const n = s.badge === 'missing' ? badges.missing : 0; // one number only, the red one
         return (
-          <Link key={s.key} href={s.href} aria-current={active ? 'page' : undefined} className={cx('relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[12.5px]', active ? 'text-accent' : 'text-muted')}>
+          <Link key={s.key} href={s.href} aria-current={active ? 'page' : undefined} className={cx('relative flex flex-col items-center gap-0.5 whitespace-nowrap pb-1.5 pt-2 text-[12.5px]', active ? 'text-accent' : 'text-muted')}>
             <Icon size={21} strokeWidth={active ? 2.1 : 1.8} />
             {s.key === 'documents' ? t('Add', 'Ajouter') : t(s.en, s.fr)}
-            {n ? <span className={cx('absolute right-[18%] top-1 min-w-[18px] rounded-full px-1 text-center text-[12px] font-semibold leading-[18px] text-on-solid', s.badge === 'overdue' ? 'bg-alert' : 'bg-accent')}>{n}</span> : null}
+            {n ? <span className="absolute right-[18%] top-1 min-w-[18px] rounded-full bg-alert px-1 text-center text-[12px] font-semibold leading-[18px] text-on-solid">{n}</span> : null}
           </Link>
         );
       })}
@@ -234,7 +256,7 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
-/** Tabs at the top of a section (e.g. Affaires · Contrats · Réservations…). Links, so URLs stay shareable. */
+/** Tabs at the top of a section (e.g. Contrats, Documents d'expédition, Calendrier). Links, so URLs stay shareable. */
 function SectionTabs() {
   const { t } = useT();
   const { pathname, search } = useLocation();
@@ -289,7 +311,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         aria-label={t('Search', 'Rechercher')}
       >
         <Search size={16} className="shrink-0 text-muted" />
-        <span className="truncate">{t('Search a deal, a B/L, a container, a company…', 'Chercher une affaire, un B/L, un conteneur, une société…')}</span>
+        <span className="truncate">{t('Search a deal, a B/L, a container, a company…', 'Chercher un contrat, un B/L, un conteneur, une société…')}</span>
         <kbd className="ml-auto hidden rounded-md bg-sunken px-1.5 text-[12px] text-muted sm:inline">⌘K</kbd>
       </button>
       <div className="ml-auto flex items-center gap-2">

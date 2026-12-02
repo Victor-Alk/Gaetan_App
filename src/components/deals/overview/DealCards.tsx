@@ -1,7 +1,6 @@
 'use client';
 /**
- * Deals as cards (phones): reference, counterparties, the voyage rail and the one thing that
- * matters now. The whole card opens the deal.
+ * Deals as cards (phones): reference, counterparties, the voyage rail and what is missing. The whole card opens the deal.
  */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -25,7 +24,7 @@ export function DealCard({ v, ctx, animate = false }: { v: DealView; ctx: CellCt
         <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} links={false} />
       </div>
       <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-3" />
-      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap className="mt-3 border-t border-line pt-3" />
+      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} className="mt-3 border-t border-line pt-3" />
     </article>
   );
 }

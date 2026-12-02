@@ -80,7 +80,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
         </Button>
         {info.deal ? (
           <ButtonLink size="sm" href={routes.deal(info.deal.deal_id, 'shipments')}>
-            {t('Deal', 'Affaire')} {info.deal.deal_reference}
+            {t('Deal', 'Contrat')} {info.deal.deal_reference}
           </ButtonLink>
         ) : null}
       </div>
@@ -521,7 +521,7 @@ function LogTab({ info, onAddUpdate }: { info: VoyageInfo; onAddUpdate: () => vo
       )}
       {info.deal ? (
         <Link href={routes.deal(info.deal.deal_id, 'shipments')} className="text-[13.5px] text-accent hover:underline">
-          {t('Open the shipment in its deal', "Ouvrir l'expédition dans son affaire")}
+          {t('Open the shipment in its deal', "Ouvrir l'expédition dans son contrat")}
         </Link>
       ) : null}
     </div>

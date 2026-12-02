@@ -1,6 +1,6 @@
 'use client';
 /**
- * The task row (docs/DESIGN.md, "Task row pattern"), shared by "Aujourd'hui" and "Relances".
+ * The task row of "Relances" and of "Mes rappels" on the opening screen.
  *  line 1: verb + what;  line 2: deal reference and when (red "en retard de 4 j" when overdue);
  *  right:  one primary action (Message), a quiet "Fait", and a menu (Reporter, Pourquoi ?, Annuler).
  * On a phone the row becomes a card with 44 px buttons; on touch screens a swipe left marks it

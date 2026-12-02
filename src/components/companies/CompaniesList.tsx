@@ -98,11 +98,11 @@ function Row({ s, tab }: { s: CompanySummary; tab: RoleTab }) {
         <div className="col-start-2 text-[14px] md:col-start-auto">
           {s.activeDeals ? (
             <div className="text-ink-2">
-              {t(`${s.activeDeals} open deal${s.activeDeals > 1 ? 's' : ''}`, `${s.activeDeals} affaire${s.activeDeals > 1 ? 's' : ''} en cours`)}
+              {t(`${s.activeDeals} open deal${s.activeDeals > 1 ? 's' : ''}`, `${s.activeDeals} contrat${s.activeDeals > 1 ? 's' : ''} en cours`)}
               {s.totalDeals > s.activeDeals ? <span className="text-faint"> {t(`of ${s.totalDeals}`, `sur ${s.totalDeals}`)}</span> : null}
             </div>
           ) : (
-            <div className="text-faint">{s.totalDeals ? t(`No open deal, ${s.totalDeals} in the past`, `Aucune affaire en cours, ${s.totalDeals} passée${s.totalDeals > 1 ? 's' : ''}`) : t('No deal yet', 'Aucune affaire pour l’instant')}</div>
+            <div className="text-faint">{s.totalDeals ? t(`No open deal, ${s.totalDeals} in the past`, `Aucun contrat en cours, ${s.totalDeals} passé${s.totalDeals > 1 ? 's' : ''}`) : t('No deal yet', 'Aucun contrat pour l’instant')}</div>
           )}
           {s.overdueTasks ? (
             <div className="flex items-center gap-1.5 font-medium text-alert">
@@ -191,7 +191,7 @@ export function CompaniesList() {
   const busy = live.filter((s) => s.activeDeals > 0).length;
   const late = live.filter((s) => s.overdueTasks > 0).length;
   const fem = tab === 'all';
-  const busyFr = n === 1 ? (busy ? 'avec une affaire en cours' : 'sans affaire en cours') : `${busy === n ? (fem ? 'toutes' : 'tous') : busy === 0 ? (fem ? 'aucune' : 'aucun') : `dont ${busy}`} avec une affaire en cours`;
+  const busyFr = n === 1 ? (busy ? 'avec un contrat en cours' : 'sans contrat en cours') : `${busy === n ? (fem ? 'toutes' : 'tous') : busy === 0 ? (fem ? 'aucune' : 'aucun') : `dont ${busy}`} avec un contrat en cours`;
   const busyEn = n === 1 ? (busy ? 'with a deal in progress' : 'no deal in progress') : `${busy === n ? 'all' : busy === 0 ? 'none' : busy} with a deal in progress`;
   const lateFr = late ? (n === 1 ? '. Relances en retard.' : `. Relances en retard chez ${late} d’entre ${fem ? 'elles' : 'eux'}.`) : '.';
   const lateEn = late ? (n === 1 ? '. Follow-ups are overdue.' : `. Follow-ups are overdue with ${late} of them.`) : '.';
@@ -276,7 +276,7 @@ export function CompaniesList() {
               </Button>
             }
           >
-            {t('Add the companies you buy from, sell to and ship with. TradeDesk then links their deals, documents and e-mails.', 'Ajoutez les sociétés auprès de qui vous achetez, à qui vous vendez et avec qui vous expédiez. TradeDesk relie ensuite leurs affaires, documents et e-mails.')}
+            {t('Add the companies you buy from, sell to and ship with. TradeDesk then links their deals, documents and e-mails.', 'Ajoutez les sociétés auprès de qui vous achetez, à qui vous vendez et avec qui vous expédiez. TradeDesk relie ensuite leurs contrats, documents et e-mails.')}
           </EmptyState>
         </Card>
       )}

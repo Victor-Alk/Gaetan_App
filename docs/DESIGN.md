@@ -1,8 +1,10 @@
 # TradeDesk design guide
 
-Version 0.3.1. TradeDesk is used every day by one trader moving cashew and CNSL from West
-Africa to Asia and Europe. The screen's job: **who do I contact today, where does each deal and ship
-stand, and what is the market doing**.
+Version 0.5.0. TradeDesk is used every day by one trader moving cashew and CNSL from West
+Africa to Asia and Europe. The app's job: **for each contract, what is missing, with whom, since when**.
+
+Gaetan's own words after trying it (2 December 2026): "trop d'infos tue l'info". Before adding anything to a
+screen, remove or fold something. Figures, prices, maps and money have their own sections.
 
 The look takes after modern trading platforms (panels, large figures, one gradient accent), on a
 **light ground**: the first version of round 3 was near-black with small grey text and the user could
@@ -29,7 +31,10 @@ not read it (2 December 2026). Readability comes before atmosphere.
    body text 15 px, secondary text 13.5 to 14 px; numbers always tabular.
 7. **Say it once, in plain French.** Sentence case, verbs, no ALL CAPS, no "A · B · C" strings, no
    "→" on links. A company, reference or date appears once per row.
-8. **Calm motion.** One entrance per screen at most (`animate-rise` on the header), the voyage rail
+8. **Name the missing thing, not the chore.** "BL pas envoyé", not "Demander à Lagune les documents
+   provisoires". His words: BL, booking, originaux. About six words, wrapped if needed, never cut.
+9. **One red number in the whole app**: the lines of the opening screen. Other counts are grey.
+10. **Calm motion.** One entrance per screen at most (`animate-rise` on the header), the voyage rail
    fills once, a done follow-up slides away. `prefers-reduced-motion` is respected.
 
 ## Tokens (src/app/globals.css)
@@ -67,15 +72,19 @@ Type: Geist (UI) and Geist Mono (container and IMO numbers only).
 
 ## Layouts
 
-- **Aujourd'hui**: greeting and one sentence; "À contacter aujourd'hui" avatars; four figures (overdue
-  follow-ups, ships at sea, best purchase offer and best selling price from his own quotes, with
-  trend lines); a bank-line alert when one nears its limit; follow-ups grouped by partner (left);
-  map, quotes about to expire and documents to check (right).
+- **Ce qui manque** (opening screen, `components/missing/`): title, one sentence, when his mail was read,
+  five filters, then the list. Columns: contract, what is missing (bold), with whom, since when, one button
+  and a "…" menu. A filled button is something he does himself (Vérifier, Préparer), an outlined one asks
+  somebody else (Relancer). Red = past the limit; amber = fixed deadline within two working days. On a phone:
+  contract in small grey, the missing thing in bold, "Fournisseur, 5 jours", button on the right. Nothing else
+  goes on this screen.
+- **Menu**: five places, "Plus" (closed), Paramètres (`components/shell/nav.ts`). A new screen goes under "Plus"
+  or is found by the search.
 - **Lists**: a panel with rows separated by hairlines; avatar + name on the left, the one thing that
   matters on the right. Tables keep tabular numbers right-aligned.
-- **Record pages** (deal, company): header with avatar(s), the voyage rail for deals, a "next
-  action" panel, then tabs.
-- **Phone**: one column, follow-ups as cards (swipe to mark done), glass bottom bar, 44 px targets.
+- **Record pages** (contract, company): header with avatar(s); for a contract, "Ce qui manque" (the same rows
+  as the opening screen, one per missing thing) beside the voyage rail, above it on a phone; then tabs.
+- **Phone**: one column, one line per missing thing, reminders as cards (swipe to mark done), glass bottom bar, 44 px targets.
 
 ## Don't
 

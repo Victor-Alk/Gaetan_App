@@ -2,22 +2,33 @@
 
 ## At a glance
 
-Open TradeDesk: the **Overview** tells you how many deals are active, which need your attention, whom to
-contact today and why. Every indicator links to the matching list. The **Daily briefing** sums it up on
-one page you can copy or print.
+Open TradeDesk: the **What's missing** screen has one line per contract (or per lot): what is missing, with
+whom, since when, and one button. For example: "B/L not sent, Supplier, 5 days, **Chase**".
 
-Each deal has seven independent status pills: **Contract, Booking, Shipment, Draft docs, Approval,
+- Red: the limit has passed. Amber: a fixed deadline within two working days.
+- The filters **Me, Supplier, Customer, Forwarder, Bank** show what each one has to do.
+- **Chase** opens the message, already written (e-mail or WhatsApp): you send it. The line stays, with "chased
+  today", until the thing arrives.
+- **Check** opens a received document. **Prepare**: you have something to do.
+- The **…** menu: *Received another way* (by WhatsApp, by hand: tick what you received), *Remind me on…*,
+  *No longer needed*.
+- Click the line to open the contract at the right place.
+
+The menu: **What's missing, Contracts, Received documents, Vessels, Partners**. Everything else is under **More**
+(Money, Prices, Stock, Expenses, Follow-ups). A screen that left the menu is found with the search (type
+"bookings", "shipments"…).
+
+Each contract has seven independent steps: **Contract, Booking, Shipment, Draft docs, Approval,
 Final docs, Payment**.
 Green = done · blue = in progress · amber = waiting · red = needs attention · grey = not applicable.
 
 ## Daily work
 
-1. **Today's priorities** (Overview or *Tasks & follow-ups*): for each follow-up, click **Message** to get
-   a ready e-mail (French or English depending on the contact), then **Copy** or **Open in my mail
-   program**. TradeDesk does not send these messages itself. Click **Done** when settled, or **Snooze**.
-2. Follow-ups **create and close themselves**: once the booking is confirmed, the forwarder follow-up
-   disappears (it stays visible under "Completed", with the reason).
-3. **Add a document** (*Document inbox*): drop a PDF, a photo, a Word or Excel file, or a saved e-mail
+1. Start with **What's missing**, from the top: the most pressing comes first. Messages are written in French or
+   English depending on the contact. TradeDesk does not send these messages itself.
+2. Lines **close themselves**: once the booking is confirmed or the document recorded, the line moves to the next
+   step ("Documents received, to send to the customer").
+3. **Add a document** (*Received documents*): drop a PDF, a photo, a Word or Excel file, or a saved e-mail
    (.eml). You can also paste the text of an e-mail or WhatsApp message. TradeDesk recognises the
    document, finds the deal and proposes the updates.
 4. **Review**: the document on the left, what was read on the right, with the excerpt behind each value.
@@ -57,6 +68,13 @@ PDFs and e-mails; the key mainly helps with scanned documents.
 The site opens in **demonstration mode** (fictional companies and figures). For your real deals:
 *Settings → Workspace & data → Start my own workspace*. The demo stays separate. Your data stays in this
 browser: **download a backup regularly** (same screen).
+
+## New in version 0.5
+
+- **What's missing** replaces the home screen. Prices, the map, bank lines and expenses are in their own sections.
+- **Short menu**: five entries, then **More** and **Settings**. One red number: the lines of "What's missing".
+- "Deals" is now called **Contracts**.
+- **Done** on a follow-up means "I asked again": it comes back until the document, approval or payment arrives.
 
 ## New in version 0.2
 

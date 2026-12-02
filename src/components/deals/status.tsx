@@ -1,18 +1,17 @@
 'use client';
 /**
- * "What matters now" for a deal: the one piece of state text that sits next to the voyage rail.
- * An overdue task wins, then a track that needs attention, then the next task, then the least
- * advanced track. Dates inside track labels are written the way people read them.
+ * "Ce qui manque" for one deal in the lists, next to the voyage rail: the same words as its line on
+ * the opening screen, never cut. Also the readable wording of tracks and task dates.
  */
 import { diffDays } from '@/lib/dates';
 import type { Task } from '@/lib/domain/schemas';
 import type { DbIndex } from '@/lib/engine/dbIndex';
-import { describeTask } from '@/lib/engine/developments';
+import { cachedOverview, dealInProgress, HOLDER_LABELS, waitText } from '@/lib/engine/missing';
 import { effectiveDue, isOverdue } from '@/lib/engine/reminders';
 import { TRACK_LABELS, type DealView, type TrackCell } from '@/lib/engine/workflow';
 import { fmtDate, fmtRelative } from '@/lib/format';
 import type { AppSettings } from '@/lib/settings';
-import { Dot, cx, trackTone, worstTrack, type Tone } from '../ui/ui';
+import { Dot, cx, type Tone } from '../ui/ui';
 
 type Lang = 'en' | 'fr';
 
@@ -44,37 +43,37 @@ export function dueWords(task: Task, today: string, lang: Lang): { text: string;
   return { text: T(`due ${fmtDate(due, lang, { withYear: due.slice(0, 4) !== today.slice(0, 4) })}, ${fmtRelative(due, today, lang)}`, `échéance ${fmtDate(due, lang, { withYear: due.slice(0, 4) !== today.slice(0, 4) })}, ${fmtRelative(due, today, lang)}`), tone: 'neutral', late: false };
 }
 
-export type NowInfo = { kind: 'task' | 'track' | 'clear'; tone: Tone; text: string; sub: string | null; subTone: Tone; task: Task | null; cell: TrackCell | null };
+export type NowInfo = { kind: 'missing' | 'clear'; tone: Tone; text: string; sub: string | null; subTone: Tone };
 
+/** The first line of the contract on the opening screen, word for word. */
 export function whatMattersNow(v: DealView, index: DbIndex, settings: AppSettings, today: string, lang: Lang): NowInfo {
-  const task = v.nextTask;
-  const worst = worstTrack(v.tracks);
-  const fromTask = (tk: Task): NowInfo => {
-    const due = dueWords(tk, today, lang);
-    return { kind: 'task', tone: due?.late ? 'alert' : due?.tone === 'wait' ? 'wait' : 'info', text: describeTask(tk, index, settings, lang), sub: due?.text ?? null, subTone: due?.late ? 'alert' : due?.tone === 'wait' ? 'wait' : 'neutral', task: tk, cell: null };
+  const line = cachedOverview(index, today, settings).lines.find((l) => l.deal.deal_id === v.deal.deal_id);
+  if (!line) {
+    const closed = !dealInProgress(v.deal);
+    return { kind: 'clear', tone: closed ? 'na' : 'ok', text: closed ? (lang === 'fr' ? 'Clos' : 'Closed') : lang === 'fr' ? 'On n’attend rien' : 'Nothing awaited', sub: null, subTone: 'neutral' };
+  }
+  const i = line.items[0];
+  const red = i.late && !i.chaseFresh;
+  const more = line.items.length - 1;
+  return {
+    kind: 'missing',
+    tone: red ? 'alert' : i.soon || i.kind === 'received' ? 'wait' : 'info',
+    text: `${i.what[lang]}${line.lot ? `, ${line.lot[lang]}` : ''}`,
+    sub: [HOLDER_LABELS[i.holder][lang], waitText(i, today, lang), more ? (lang === 'fr' ? `et ${more} autre${more > 1 ? 's' : ''}` : `and ${more} more`) : null].filter(Boolean).join(', '),
+    subTone: red ? 'alert' : i.soon ? 'wait' : 'neutral',
   };
-  const fromTrack = (cell: TrackCell): NowInfo => {
-    const s = trackSentence(cell, lang, today);
-    const when = cell.date ? fmtRelative(cell.date, today, lang) : null;
-    return { kind: 'track', tone: trackTone(cell.state), text: `${s.title}${lang === 'fr' ? ' : ' : ': '}${s.state}`, sub: s.detail ?? when, subTone: cell.state === 'attention' && !s.detail ? 'alert' : 'neutral', task: null, cell };
-  };
-  if (task && isOverdue(task, today)) return fromTask(task);
-  if (worst.state === 'attention') return fromTrack(worst);
-  if (task) return fromTask(task);
-  if (worst.state !== 'done' && worst.state !== 'na') return fromTrack(worst);
-  return { kind: 'clear', tone: 'ok', text: lang === 'fr' ? 'Rien en attente' : 'Nothing waiting', sub: null, subTone: 'neutral', task: null, cell: null };
 }
 
 /** The "what matters now" cell: a dot in the state colour, one line of text, one line of timing. */
-export function NowCell({ info, className, wrap = false }: { info: NowInfo; className?: string; wrap?: boolean }) {
+export function NowCell({ info, className }: { info: NowInfo; className?: string }) {
   return (
     <div className={cx('flex min-w-0 items-start gap-2.5', className)}>
       <Dot tone={info.tone} className="mt-[7px]" />
       <div className="min-w-0 flex-1">
-        <div className={cx('text-[14.5px] leading-snug', info.kind === 'clear' ? 'text-muted' : 'text-ink', wrap ? 'line-clamp-2' : 'truncate')} title={info.text}>
+        <div className={cx('text-[14.5px] leading-snug', info.kind === 'clear' ? 'text-muted' : 'font-medium text-ink')}>
           {info.text}
         </div>
-        {info.sub ? <div className={cx('mt-0.5 truncate text-[13.5px]', info.subTone === 'alert' ? 'font-medium text-alert' : info.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{info.sub}</div> : null}
+        {info.sub ? <div className={cx('mt-0.5 text-[13.5px]', info.subTone === 'alert' ? 'font-medium text-alert' : info.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{info.sub}</div> : null}
       </div>
     </div>
   );

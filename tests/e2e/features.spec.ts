@@ -39,10 +39,14 @@ test('first use: the wizard guides an empty workspace to its first deal from a m
   await page.getByRole('button', { name: /Lire le message/ }).click();
   // What was understood is shown; what the message does not say (buy or sell?) must be chosen, never guessed.
   await expect(page.getByRole('combobox', { name: 'Marchandise' })).toHaveValue(/.+/);
-  await page.getByRole('combobox', { name: 'Type d’affaire' }).selectOption({ label: 'Achat seul' });
-  await page.getByRole('button', { name: /Créer l’affaire/ }).first().click();
+  await page.getByRole('combobox', { name: 'Type de contrat' }).selectOption({ label: 'Achat seul' });
+  await page.getByRole('button', { name: /Créer le contrat/ }).first().click();
   await expect(page).toHaveURL(/\/deal\/\?id=/, { timeout: 15_000 });
   await expect(page.getByText(/TD-\d{4}-0001/).filter({ visible: true }).first()).toBeVisible();
+  // A new contract is never silent: the opening screen says at once what is missing on it.
+  await open(page, '/');
+  await expect(page.getByText('1 contrat en cours. Il manque quelque chose sur 1.')).toBeVisible();
+  await expect(page.locator('li[data-missing]')).toContainText("Contrat d'achat à");
   expect(errors).toEqual([]);
 });
 
@@ -66,7 +70,7 @@ test('spreadsheet import: a fictional tracking sheet becomes deals, the original
   await page.getByRole('button', { name: /^Importer \d+ affaire/ }).click();
   await expect(page.getByText('Import terminé')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('link', { name: 'Voir mes affaires' }).first().click();
-  await expect(page.getByText(/\d+ affaire\(s\)/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/\d+ contrat\(s\)/).filter({ visible: true }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -75,7 +79,7 @@ test('deals page offers a deal from a message and the spreadsheet import', async
   await expect(page.getByRole('button', { name: 'Depuis un message' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Importer un tableur' })).toBeVisible();
   await page.getByRole('button', { name: 'Depuis un message' }).click();
-  await expect(page.getByText('Créer une affaire depuis un message')).toBeVisible();
+  await expect(page.getByText('Créer un contrat depuis un message')).toBeVisible();
 });
 
 test('Google connection: the settings explain each state without a client ID', async ({ page }) => {

@@ -30,9 +30,9 @@ export function MoneyTab(props: TabProps) {
 
   return (
     <div className="flex flex-col gap-12">
-      <Section title={t('Profitability', 'Rentabilité')} description={cur ? t(`In ${cur}, the deal currency.`, `En ${cur}, la devise de l'affaire.`) : undefined}>
+      <Section title={t('Profitability', 'Rentabilité')} description={cur ? t(`In ${cur}, the deal currency.`, `En ${cur}, la devise du contrat.`) : undefined}>
         {!cur ? (
-          <Notice tone="wait">{t('No deal currency is set, so figures cannot be put together. Set it in Edit.', "Aucune devise n'est définie pour l'affaire : les montants ne peuvent pas être rapprochés. Définissez-la dans Modifier.")}</Notice>
+          <Notice tone="wait">{t('No deal currency is set, so figures cannot be put together. Set it in Edit.', "Aucune devise n'est définie pour le contrat : les montants ne peuvent pas être rapprochés. Définissez-la dans Modifier.")}</Notice>
         ) : (
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">

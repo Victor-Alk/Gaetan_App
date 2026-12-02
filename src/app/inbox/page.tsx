@@ -268,19 +268,19 @@ function DropZone({ busy, phone, onFiles, onPaste, presetDeal, dealRef }: { busy
         {drag ? t('Let go to add the files', 'Relâchez pour ajouter les fichiers') : t('Drop a contract, a booking, a bill of lading or an e-mail', 'Déposez un contrat, une réservation, un connaissement ou un e-mail')}
       </h1>
       <p className="mt-2 max-w-[56ch] text-[15px] text-muted">
-        {t('TradeDesk reads it, finds the deal and prepares the updates for you to check.', 'TradeDesk le lit, retrouve l’affaire et prépare les mises à jour que vous vérifiez.')}
+        {t('TradeDesk reads it, finds the deal and prepares the updates for you to check.', 'TradeDesk le lit, retrouve le contrat et prépare les mises à jour que vous vérifiez.')}
       </p>
 
       {presetDeal ? (
         dealRef ? (
           <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-accent-soft px-4 py-1.5 text-[14px] text-accent">
-            <span>{t(`Files dropped here will be linked to deal ${dealRef}`, `Les fichiers déposés ici seront rattachés à l’affaire ${dealRef}`)}</span>
+            <span>{t(`Files dropped here will be linked to deal ${dealRef}`, `Les fichiers déposés ici seront rattachés au contrat ${dealRef}`)}</span>
             <Link href={routes.inbox()} className="font-semibold underline-offset-2 hover:underline">
               {t('Do not pre-assign', 'Ne pas pré-affecter')}
             </Link>
           </div>
         ) : (
-          <div className="mt-4 rounded-full bg-wait-soft px-4 py-1.5 text-[14px] text-wait">{t('The deal in the link was not found; files will be matched automatically.', 'L’affaire du lien est introuvable ; les fichiers seront rattachés automatiquement.')}</div>
+          <div className="mt-4 rounded-full bg-wait-soft px-4 py-1.5 text-[14px] text-wait">{t('The deal in the link was not found; files will be matched automatically.', 'Le contrat du lien est introuvable ; les fichiers seront rattachés automatiquement.')}</div>
         )
       ) : null}
 
@@ -341,7 +341,7 @@ function ReviewRow({ review: r }: { review: ExtractionReview }) {
         <ChevronRight size={18} aria-hidden className="col-start-3 row-start-1 mt-2 text-faint sm:hidden" />
         <div className="col-span-2 col-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex-nowrap sm:justify-end">
           <MatchBadge level={r.match_level} />
-          {dealRef ? <span className="whitespace-nowrap text-[14px] font-medium text-ink-2">{dealRef}</span> : r.match_level === 'multiple' && r.candidate_deal_ids.length > 1 ? <span className="whitespace-nowrap text-[14px] text-muted">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} affaires`)}</span> : null}
+          {dealRef ? <span className="whitespace-nowrap text-[14px] font-medium text-ink-2">{dealRef}</span> : r.match_level === 'multiple' && r.candidate_deal_ids.length > 1 ? <span className="whitespace-nowrap text-[14px] text-muted">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} contrats`)}</span> : null}
           <span className="sr-only sm:hidden">{t('Review', 'Vérifier')}</span>
           <span className="ml-2 hidden h-8 items-center rounded-[var(--radius-control)] bg-accent-soft px-3 text-[14px] font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-on-solid sm:inline-flex">
             {t('Review', 'Vérifier')}
@@ -395,7 +395,7 @@ function ActivityRow({ job }: { job: ProcessingJob }) {
               {t('Nothing was created. ', 'Rien n’a été créé. ')}
               {doc?.deal_id ? (
                 <Link href={routes.deal(doc.deal_id, 'documents')} className="font-medium text-accent hover:underline">
-                  {t(`See it in ${dealRef ?? 'the deal'}`, `Le voir dans ${dealRef ?? 'l’affaire'}`)}
+                  {t(`See it in ${dealRef ?? 'the deal'}`, `Le voir dans ${dealRef ?? 'le contrat'}`)}
                 </Link>
               ) : doc ? (
                 (() => {

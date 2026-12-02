@@ -1,7 +1,7 @@
 'use client';
 /**
  * The default view of all deals: calm rows. Reference with the counterparties under it, product
- * and quantity, the voyage rail, and the one thing that matters now. The whole row opens the deal.
+ * and quantity, the voyage rail, and what is missing. The whole row opens the deal.
  */
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ export const LIST_SORTS: Record<string, (v: DealView, ctx: CellCtx) => string | 
   deal: (v) => v.deal.deal_reference,
   product: (v) => quantityOf(v),
   progress: (v) => progressKey(v),
-  now: (v, ctx) => urgencyKey(v, ctx.today),
+  now: (v, ctx) => urgencyKey(v, ctx),
 };
 
 const GRID = 'grid grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1.5fr)] gap-x-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.42fr)_auto_minmax(0,1.6fr)]';
@@ -42,7 +42,7 @@ export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: De
     <div className="overflow-hidden rounded-[var(--radius-card)] panel">
       <div className={cx(GRID, 'items-center border-b border-line px-5 py-2.5 text-[13.5px] text-muted')}>
         <SortButton k="deal" sort={sort} onSort={onSort}>
-          {ctx.t('Deal', 'Affaire')}
+          {ctx.t('Contract', 'Contrat')}
         </SortButton>
         <SortButton k="product" sort={sort} onSort={onSort} className="hidden lg:inline-flex">
           {ctx.t('Product', 'Produit')}
@@ -51,7 +51,7 @@ export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: De
           {ctx.t('Progress', 'Avancement')}
         </SortButton>
         <SortButton k="now" sort={sort} onSort={onSort}>
-          {ctx.t('What matters now', 'Ce qui compte maintenant')}
+          {ctx.t("What's missing", 'Ce qui manque')}
         </SortButton>
       </div>
       {rows.length === 0 ? (

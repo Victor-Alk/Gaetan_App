@@ -55,7 +55,7 @@ function ShipmentsContent() {
         </span>
       ),
     },
-    { key: 'deal', header: t('Deal', 'Affaire'), defaultHidden: true, sort: (s) => index.deals.get(s.deal_id ?? '')?.deal_reference ?? '', cell: (s) => <DealRef id={s.deal_id} tab="shipments" /> },
+    { key: 'deal', header: t('Deal', 'Contrat'), defaultHidden: true, sort: (s) => index.deals.get(s.deal_id ?? '')?.deal_reference ?? '', cell: (s) => <DealRef id={s.deal_id} tab="shipments" /> },
     {
       key: 'status',
       header: t('Status', 'Statut'),
@@ -140,7 +140,7 @@ function ShipmentsContent() {
         storageKey="shipments.v2"
         toolbar={
           <>
-            <ListSearch value={q} onChange={setQ} placeholder={t('Shipment, deal, vessel, B/L…', 'Expédition, affaire, navire, B/L…')} />
+            <ListSearch value={q} onChange={setQ} placeholder={t('Shipment, deal, vessel, B/L…', 'Expédition, contrat, navire, B/L…')} />
             <CountLine shown={shown.length} total={rows.length} noun={t('shipments', 'expéditions')} />
           </>
         }

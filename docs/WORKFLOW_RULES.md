@@ -1,5 +1,46 @@
 # Workflow and reminder rules
 
+## What is missing (the opening screen)
+
+Source of truth: `src/lib/engine/missing.ts`. Worked out from the records each time something changes, never
+from the reminder tasks. A line appears as soon as somebody has to do something; it is red once the interval
+has passed. "bd" = working days. The intervals are those of **Settings → Reminders**.
+
+| Line | Appears | With | Counted from | Red after |
+|---|---|---|---|---|
+| Booking, B/L, contract… received, to check | a received document waits for his check; it replaces the line it would close | me | day received | never |
+| Contract(s) to prepare | deal agreed, no contract recorded, nothing loaded | me | agreement | 1 bd |
+| Contract to send / received, to sign | contract being prepared / received | me | change of status | 1 bd |
+| Contract not signed | waiting for the manager's signature | me | change of status | 2 bd |
+| Contract not signed | sent to the supplier or the customer | them | sent date | 2 bd |
+| Shipping date to set | booking needed and no date at all (first lot waiting) | me | creation | 2 bd |
+| Booking to request | 21 days before the planned shipment | me | that day | 1 bd |
+| Waiting for the booking | requested, not confirmed | forwarder | request | 1 bd |
+| Loading not confirmed | 3 days before loading, or 2 days before the cargo cut-off | supplier | the date, once passed | the date |
+| Instructions and VGM to send | 2 days before the documentation cut-off | me | (deadline) | the date |
+| Vessel gone? To confirm | planned departure passed, not recorded | me | planned departure | 1 bd |
+| B/L (or another document) not sent | the vessel left, or its planned departure has passed | supplier | departure | 2 bd |
+| Corrected document not sent | the customer asked for corrections | supplier | request | 1 bd |
+| Documents received, to send to the customer | the set of drafts is complete | me | last one received | 1 bd |
+| Customer has not approved the documents | sent, not approved | customer | sent date | 1 bd |
+| Originals not sent | everything approved, originals not received | supplier | approval | 2 bd |
+| Originals to send to the bank / customer | originals received | me | received | 1 bd |
+| Bank has not confirmed the originals | sent to the bank (CAD, collection, L/C) | bank | sent date | 5 bd |
+| Payment not received | the due date has come; or, without a due date, the bank has the originals of one more lot than was paid | customer | due date / bank receipt | due date / 5 bd |
+| Payment to make | 3 days before the due date | me | the date, once passed | the date |
+| His own reminder | its date has come | me | its date | its date |
+
+* **One line per contract**, or per lot when a contract has several. In bold: what arrived, then what is late or has a
+  deadline within two working days, then the rest; in each group, what blocks the other steps. The others are listed below it.
+* **Order of the lines**: arrived and to check; fixed deadline within two working days; past the limit, longest wait first;
+  the rest; then what was chased recently, until it is time to chase again.
+* **A line leaves** when its record changes, or with "no longer needed" (a reason is asked; documents are taken off the
+  checklist). "Remind me on…" hides it until that day. A note (chased, aside, not needed) counts only for the wait it was
+  written in.
+* Not shown: deals still being negotiated (except his own reminders), cancelled, completed or archived ones.
+
+# Tracks and reminder tasks
+
 Source of truth: `src/lib/engine/workflow.ts` and `src/lib/engine/reminders.ts`. Intervals are editable in
 **Settings → Reminders**. "bd" = working days (weekends and configured holidays skipped; Côte d'Ivoire
 fixed and Easter-based holidays are pre-filled; Islamic holidays must be added once announced).
@@ -43,5 +84,6 @@ applicable track or task is outstanding unless each blocker is waived with a rea
 Each rule task has a dedupe key, so it is created once. When the condition disappears (booking
 confirmed, document received, payment recorded) the task is closed automatically with the reason
 "Closed automatically: the condition that created this task no longer applies", and the history is kept.
-A task you complete yourself is not recreated for the same condition; marking a booking follow-up as
-done restarts the interval from today.
+Marking a follow-up as done means "I asked again": for a booking, a signature, drafts, an approval, corrections,
+originals or a customer payment, the interval restarts from that day and the task comes back until the thing arrives.
+Other tasks you complete yourself are not recreated for the same condition.

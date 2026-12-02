@@ -5,15 +5,20 @@ import { addBusinessDays } from '../dates';
 import { blankRow } from '../domain/fields';
 import type { Priority, TaskType } from '../domain/enums';
 import type { Task } from '../domain/schemas';
+import { chaseKeyOfTask } from '../engine/lineNotes';
 import type { AppSettings } from '../settings';
 import { workCalendar } from '../settings';
 import type { TradeStore } from '../store/store';
+import { noteLine } from './missing';
 
 const ui = { actor: 'user' as const, source: 'ui' };
 
 export function completeTask(store: TradeStore, task: Task, today: string, note?: string) {
   store.update('tasks', task.task_id, { status: 'done', completion_date: today, closed_reason: 'completed', notes: note ?? task.notes }, ui);
-  // Record that we followed up, so the next reminder counts from today.
+  // Record that we followed up, so the next reminder counts from today: a missing document, an
+  // approval or a payment stays missing until its record says otherwise.
+  const line = chaseKeyOfTask(task);
+  if (line) noteLine(store, line, { chased: today }, today);
   if (task.related_entity_type === 'bookings' && task.related_entity_id && task.rule_id === 'booking_follow_up') {
     const b = store.get('bookings', task.related_entity_id);
     if (b) store.update('bookings', b.booking_id, { last_follow_up_date: today }, ui);

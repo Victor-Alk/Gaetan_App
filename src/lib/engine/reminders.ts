@@ -4,7 +4,10 @@
  *  - a task is created once per condition (dedupe key), never duplicated;
  *  - when the condition disappears (the booking is confirmed, the document arrives, the payment
  *    is recorded) the task is closed automatically, with the reason kept in the history;
- *  - a task you complete yourself is not recreated for the same condition.
+ *  - a follow-up you mark as done was a chase, not the arrival of the thing: it comes back after its
+ *    interval until the record says it arrived (the chase is kept in the line notes, lineNotes.ts);
+ *  - the other tasks you complete yourself are not recreated for the same condition.
+ * What is missing on each contract is worked out from the records in missing.ts, not from these tasks.
  * Intervals come from Settings → Reminders and count working days (weekends and holidays skipped).
  */
 import { addBusinessDays, addDays, diffDays, maxDate } from '../dates';
@@ -16,6 +19,7 @@ import { workCalendar } from '../settings';
 import type { TradeStore } from '../store/store';
 import { hasDeparted, isLoaded, shipmentChecklists } from './checklist';
 import { buildIndex, companyName, fieldSince, primaryContact, type DbIndex } from './dbIndex';
+import { chasedSince } from './lineNotes';
 
 export type TrackKey = 'contract' | 'booking' | 'shipment' | 'drafts' | 'approval' | 'finals' | 'payment';
 
@@ -27,10 +31,12 @@ export type MessageKind =
   | 'request_booking_confirmation'
   | 'supplier_loading_update'
   | 'request_draft_documents'
+  | 'send_drafts_to_customer'
   | 'request_customer_approval'
   | 'request_corrected_documents'
   | 'request_final_documents'
   | 'send_documents_to_bank'
+  | 'request_bank_receipt'
   | 'request_payment_confirmation'
   | 'supplier_payment'
   | 'general_follow_up';
@@ -112,6 +118,13 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
   const out: DesiredTask[] = [];
   const name = (id: string | null | undefined) => companyName(index, id) || 'the counterparty';
   const contactOf = (companyId: string | null) => primaryContact(index, companyId)?.contact_id ?? null;
+  /** A chase restarts the interval: the key carries its date, so the task he ticked closes and the next one waits. */
+  const chase = (rule: string, entityId: string, since: string, interval: number, anchored = false) => {
+    const chased = chasedSince(settings, `${rule}:${entityId}`, since);
+    const from = chased ?? since;
+    const name = rule === 'approval' ? 'customer_approval' : rule;
+    return { key: [name, entityId, ...(anchored ? [since] : []), ...(chased ? [chased] : [])].join(':'), due: addBusinessDays(from, interval, cal) };
+  };
 
   for (const deal of index.db.deals) {
     if (!OPEN_DEAL(deal)) continue;
@@ -132,14 +145,14 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
         out.push(task(deal, c, 'review_received_contract', `review_received_contract:${c.contract_id}`, 'review', `Review contract ${cref} received from ${name(cp)} and get it signed`, due, 'normal', null, null, today));
       }
       if (c.contract_status === 'awaiting_internal_approval' || c.contract_status === 'awaiting_manager_signature' || (c.internal_signature_status === 'pending' && c.contract_status !== 'being_prepared' && c.contract_status !== 'required')) {
-        const due = addBusinessDays(since, r.contract_signature_bd, cal);
+        const { key, due } = chase('internal_signature', c.contract_id, since, r.contract_signature_bd);
         const who = settings.manager_name || 'your manager';
-        out.push(task(deal, c, 'internal_signature', `internal_signature:${c.contract_id}`, 'internal', `Get ${who} to approve and sign ${cref}`, due, 'normal', null, 'internal_signature', today));
+        out.push(task(deal, c, 'internal_signature', key, 'internal', `Get ${who} to approve and sign ${cref}`, due, 'normal', null, 'internal_signature', today));
       }
       if (c.contract_status === 'sent_to_counterparty' || c.contract_status === 'awaiting_counterparty_signature') {
         const anchor = c.sent_date ?? since;
-        const due = addBusinessDays(anchor, r.contract_signature_bd, cal);
-        out.push(task(deal, c, 'counterparty_signature', `counterparty_signature:${c.contract_id}:${anchor}`, c.contract_direction === 'purchase' ? 'follow_up_supplier' : 'follow_up_customer', `Ask ${name(cp)} for the signed contract ${cref}`, due, 'normal', cp, 'request_contract_signature', today));
+        const { key, due } = chase('counterparty_signature', c.contract_id, anchor, r.contract_signature_bd, true);
+        out.push(task(deal, c, 'counterparty_signature', key, c.contract_direction === 'purchase' ? 'follow_up_supplier' : 'follow_up_customer', `Ask ${name(cp)} for the signed contract ${cref}`, due, 'normal', cp, 'request_contract_signature', today));
       }
     }
 
@@ -204,29 +217,31 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
 
       const missing = items.filter((i) => !i.latestDraft && !i.latestFinal).map((i) => i.type);
       if (hasDeparted(s) && missing.length) {
-        const departed = s.actual_departure ?? s.estimated_departure ?? today;
-        const due = addBusinessDays(departed, r.drafts_missing_bd_after_departure, cal);
-        out.push(task(deal, s, 'drafts_missing', `drafts_missing:${s.shipment_id}`, 'follow_up_supplier', `Request missing draft documents for ${sref} from ${name(supplier)}: ${docNames(missing)}`, due, 'high', supplier, 'request_draft_documents', today, s.shipment_id));
+        const departed = s.actual_departure ?? s.estimated_departure ?? fieldSince(index, s.shipment_id, 'shipment_status', s.created_at);
+        const { key, due } = chase('drafts_missing', s.shipment_id, departed, r.drafts_missing_bd_after_departure);
+        out.push(task(deal, s, 'drafts_missing', key, 'follow_up_supplier', `Request missing draft documents for ${sref} from ${name(supplier)}: ${docNames(missing)}`, due, 'high', supplier, 'request_draft_documents', today, s.shipment_id));
       }
       if (!hasCustomer) continue;
 
       const awaiting = items.filter((i) => i.status === 'sent_to_customer');
       if (awaiting.length) {
         const anchor = maxDate(...awaiting.map((i) => i.latestDraft?.sent_to_customer_date)) ?? today;
-        const due = addBusinessDays(anchor, r.customer_approval_bd, cal);
-        out.push(task(deal, s, 'customer_approval', `customer_approval:${s.shipment_id}:${anchor}`, 'follow_up_customer', `Ask ${name(deal.customer_id)} to approve the draft documents for ${sref} (${awaiting.length} awaiting)`, due, 'normal', deal.customer_id, 'request_customer_approval', today, s.shipment_id));
+        const { key, due } = chase('approval', s.shipment_id, anchor, r.customer_approval_bd, true);
+        out.push(task(deal, s, 'customer_approval', key, 'follow_up_customer', `Ask ${name(deal.customer_id)} to approve the draft documents for ${sref} (${awaiting.length} awaiting)`, due, 'normal', deal.customer_id, 'request_customer_approval', today, s.shipment_id));
       }
       for (const i of items.filter((x) => x.status === 'corrections_requested')) {
         const d = i.latestDraft!;
-        const due = addBusinessDays(d.corrections_requested_date ?? today, r.corrections_bd, cal);
-        out.push(task(deal, d, 'corrections', `corrections:${d.document_id}`, 'follow_up_supplier', `Request a corrected ${docNames([i.type])} for ${sref} from ${name(supplier)}${d.correction_details ? `: ${d.correction_details}` : ''}`, due, 'high', supplier, 'request_corrected_documents', today, s.shipment_id));
+        const asked = d.corrections_requested_date ?? today;
+        const chased = chasedSince(settings, `corrections:${s.shipment_id}`, asked);
+        const due = addBusinessDays(chased ?? asked, r.corrections_bd, cal);
+        out.push(task(deal, d, 'corrections', `corrections:${d.document_id}${chased ? `:${chased}` : ''}`, 'follow_up_supplier', `Request a corrected ${docNames([i.type])} for ${sref} from ${name(supplier)}${d.correction_details ? `: ${d.correction_details}` : ''}`, due, 'high', supplier, 'request_corrected_documents', today, s.shipment_id));
       }
       const allApproved = items.every((i) => i.status === 'approved' || !!i.latestFinal);
       const finalsMissing = items.filter((i) => !i.latestFinal).map((i) => i.type);
       if (allApproved && finalsMissing.length && items.some((i) => i.status === 'approved')) {
         const anchor = maxDate(...items.map((i) => i.latestDraft?.customer_approval_date)) ?? today;
-        const due = addBusinessDays(anchor, r.finals_missing_bd_after_approval, cal);
-        out.push(task(deal, s, 'finals_missing', `finals_missing:${s.shipment_id}`, 'follow_up_supplier', `Request the final documents for ${sref} from ${name(supplier)}: ${docNames(finalsMissing)}`, due, 'high', supplier, 'request_final_documents', today, s.shipment_id));
+        const { key, due } = chase('finals_missing', s.shipment_id, anchor, r.finals_missing_bd_after_approval);
+        out.push(task(deal, s, 'finals_missing', key, 'follow_up_supplier', `Request the final documents for ${sref} from ${name(supplier)}: ${docNames(finalsMissing)}`, due, 'high', supplier, 'request_final_documents', today, s.shipment_id));
       }
       const finals = items.map((i) => i.latestFinal);
       if (finals.every(Boolean) && finals.some((f) => !f!.sent_to_bank_date)) {
@@ -240,8 +255,10 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
     // ---------------------------------------------------------------- payments
     for (const p of (index.paymentsByDeal.get(deal.deal_id) ?? []).filter((x) => !x.archived)) {
       if (p.payment_status === 'paid' || p.payment_status === 'cancelled' || !p.due_date) continue;
-      const remindFrom = addDays(p.due_date, -r.payment_days_before);
       const overdue = p.due_date < today;
+      const chased = p.payment_direction === 'incoming' ? chasedSince(settings, `payment_in:${p.payment_id}`, p.due_date) : null;
+      const due = chased ? addBusinessDays(chased, Math.max(1, r.payment_days_before), cal) : p.due_date;
+      const remindFrom = chased ? due : addDays(p.due_date, -r.payment_days_before);
       const onDay = p.due_date === today;
       const amount = p.amount_due !== null ? `${p.currency ?? ''} ${formatAmount(outstanding(p))}` : 'the amount';
       const desc =
@@ -252,7 +269,7 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
           : overdue
             ? `Overdue: ${amount} to ${name(p.counterparty_id)} was due ${p.due_date} (${ref})`
             : `Pay ${amount} to ${name(p.counterparty_id)} by ${p.due_date} (${ref})`;
-      out.push(task(deal, p, 'payment_due', `payment:${p.payment_id}:${p.due_date}`, 'payment', desc, p.due_date, overdue ? 'urgent' : onDay ? 'high' : 'normal', p.counterparty_id, p.payment_direction === 'incoming' ? 'request_payment_confirmation' : 'supplier_payment', today, null, remindFrom));
+      out.push(task(deal, p, 'payment_due', `payment:${p.payment_id}:${p.due_date}${chased ? `:${chased}` : ''}`, 'payment', desc, due, overdue ? 'urgent' : onDay ? 'high' : 'normal', p.counterparty_id, p.payment_direction === 'incoming' ? 'request_payment_confirmation' : 'supplier_payment', today, null, remindFrom));
     }
   }
 

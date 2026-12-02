@@ -2,7 +2,7 @@
 import { RecapDealDialog } from '@/components/onboarding/RecapDealDialog';
 /**
  * All deals. Calm rows by default (reference and counterparties, product, the voyage rail and the
- * one thing that matters now); a detailed table with one column per track and a column picker;
+ * what is missing); a detailed table with one column per track and a column picker;
  * deals by stage; a calendar of key dates; archived deals. One search field, a "Filtrer" popover
  * and the saved views keep the toolbar quiet.
  */
@@ -21,7 +21,7 @@ import { Modal } from '../../ui/overlay';
 import { Button, ButtonLink, EmptyState, PageHeader, Segmented, cx } from '../../ui/ui';
 import { DealParties, StageBadge, useQuickAction } from '../common';
 import { DealForm } from '../DealForm';
-import { DEAL_COLUMNS, DEFAULT_VISIBLE, productLine, type CellCtx } from './columns';
+import { DEAL_COLUMNS, DEFAULT_VISIBLE, hasMissing, productLine, type CellCtx } from './columns';
 import { DealCards } from './DealCards';
 import { DealList, LIST_SORTS } from './DealList';
 import { DealsCalendar } from './DealsCalendar';
@@ -37,7 +37,6 @@ import {
   loadPrefs,
   loadSavedViews,
   matchesFilters,
-  needsAttention,
   sameFilters,
   storePrefs,
   storeSavedViews,
@@ -52,12 +51,12 @@ const PRESET_FACTOR: Record<WidthPreset, number> = { narrow: 0.82, normal: 1, wi
 const SURFACE = 'rounded-[var(--radius-card)] panel';
 
 /** A saved-view chip: quiet text, soft accent when chosen. */
-function ViewChip({ active, onClick, children, count, countTone, onRemove, removeLabel }: { active?: boolean; onClick: () => void; children: ReactNode; count?: number; countTone?: 'alert'; onRemove?: () => void; removeLabel?: string }) {
+function ViewChip({ active, onClick, children, count, onRemove, removeLabel }: { active?: boolean; onClick: () => void; children: ReactNode; count?: number; onRemove?: () => void; removeLabel?: string }) {
   return (
     <span className={cx('inline-flex h-8 shrink-0 items-center rounded-full text-[14px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}>
       <button type="button" aria-pressed={!!active} onClick={onClick} className="inline-flex h-full items-center gap-1.5 px-3">
         {children}
-        {count !== undefined ? <span className={cx('font-tabular text-[13px]', active ? 'text-accent/80' : count && countTone === 'alert' ? 'font-medium text-alert' : 'text-muted')}>{count}</span> : null}
+        {count !== undefined ? <span className={cx('font-tabular text-[13px]', active ? 'text-accent/80' : 'text-muted')}>{count}</span> : null}
       </button>
       {onRemove ? (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="-ml-1.5 mr-1 rounded-full p-1 text-muted hover:bg-line hover:text-ink">
@@ -166,7 +165,7 @@ export function DealsOverview() {
   const ctx: CellCtx = { index, settings, today, lang, t, l, detailed: mode === 'detailed' };
 
   const base = mode === 'archived' ? allViews.filter((v) => v.deal.archived) : views;
-  const filtered = useMemo(() => base.filter((v) => matchesFilters(v, filters, index)), [base, filters, index]);
+  const filtered = useMemo(() => base.filter((v) => matchesFilters(v, filters, index, (x) => hasMissing(x, { index, today, settings }))), [base, filters, index, today, settings]);
   const sorted = useMemo(() => {
     if (!sort) return filtered;
     const fn = (mode === 'detailed' ? null : LIST_SORTS[sort.key]) ?? DEAL_COLUMNS.find((c) => c.key === sort.key)?.sort ?? LIST_SORTS[sort.key];
@@ -187,7 +186,7 @@ export function DealsOverview() {
   const pageRows = sorted.slice(current * prefs.pageSize, (current + 1) * prefs.pageSize);
   const onSort = (key: string) => setSort((s) => (s?.key === key ? (s.dir === 'asc' ? { key, dir: 'desc' } : null) : { key, dir: 'asc' }));
 
-  const attentionCount = views.filter(needsAttention).length;
+  const attentionCount = views.filter((v) => hasMissing(v, ctx)).length;
   const set = (patch: Partial<DealFilters>) => {
     setFilters((f) => ({ ...f, ...patch }));
     setActiveView(null);
@@ -258,7 +257,7 @@ export function DealsOverview() {
     { key: 'detailed', label: <span className="hidden xl:inline">{t('Detailed', 'Détaillé')}</span>, icon: <Rows3 size={14} aria-label={t('Detailed', 'Détaillé')} /> },
     { key: 'kanban', label: <span className="hidden xl:inline">{t('By stage', 'Par étape')}</span>, icon: <KanbanSquare size={14} aria-label={t('By stage', 'Par étape')} /> },
     { key: 'calendar', label: <span className="hidden xl:inline">{t('Calendar', 'Calendrier')}</span>, icon: <CalendarDays size={14} aria-label={t('Calendar', 'Calendrier')} /> },
-    { key: 'archived', label: <span className="hidden xl:inline">{t('Archived', 'Archivées')}</span>, icon: <Archive size={14} aria-label={t('Archived', 'Archivées')} /> },
+    { key: 'archived', label: <span className="hidden xl:inline">{t('Archived', 'Archivés')}</span>, icon: <Archive size={14} aria-label={t('Archived', 'Archivés')} /> },
   ];
 
   const clearAll = () => {
@@ -267,7 +266,7 @@ export function DealsOverview() {
   };
   const emptyState = (
     <EmptyState
-      title={views.length || mode === 'archived' ? (mode === 'archived' && !filterCount ? t('No archived deal', 'Aucune affaire archivée') : t('No deal matches', 'Aucune affaire ne correspond')) : t('No deal yet', 'Aucune affaire pour le moment')}
+      title={views.length || mode === 'archived' ? (mode === 'archived' && !filterCount ? t('No archived contract', 'Aucun contrat archivé') : t('No contract matches', 'Aucun contrat ne correspond')) : t('No contract yet', 'Aucun contrat pour le moment')}
       action={
         filterCount ? (
           <Button size="sm" icon={<RotateCcw size={13} />} onClick={clearAll}>
@@ -275,7 +274,7 @@ export function DealsOverview() {
           </Button>
         ) : !views.length && mode !== 'archived' ? (
           <Button size="sm" variant="primary" icon={<Plus size={14} />} onClick={() => setNewDeal(true)}>
-            {t('Create a deal', 'Créer une affaire')}
+            {t('Create a contract', 'Créer un contrat')}
           </Button>
         ) : undefined
       }
@@ -287,16 +286,7 @@ export function DealsOverview() {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <PageHeader
-        title={t('Deals', 'Affaires')}
-        subtitle={
-          attentionCount ? (
-            <button type="button" className="text-left hover:text-ink" onClick={() => applyView(BUILT_IN_VIEWS[1], true)}>
-              <span className="font-medium text-alert">{t(`${attentionCount} of ${views.length}`, `${attentionCount} sur ${views.length}`)}</span> {t('need your attention.', 'demandent votre attention.')}
-            </button>
-          ) : views.length ? (
-            t('Nothing needs your attention right now.', "Rien ne demande votre attention pour l'instant.")
-          ) : null
-        }
+        title={t('Contracts', 'Contrats')}
         actions={
           <>
             <Button icon={<MessageSquareText size={15} />} onClick={() => setRecap(true)}>
@@ -306,7 +296,7 @@ export function DealsOverview() {
               {t('Import a spreadsheet', 'Importer un tableur')}
             </ButtonLink>
             <Button variant="primary" icon={<Plus size={15} />} onClick={() => setNewDeal(true)}>
-              {t('New deal', 'Nouvelle affaire')}
+              {t('New contract', 'Nouveau contrat')}
             </Button>
           </>
         }
@@ -319,7 +309,7 @@ export function DealsOverview() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="scroll-thin -mx-1 flex min-w-0 flex-1 basis-full items-center gap-0.5 overflow-x-auto px-1 md:basis-0">
             {BUILT_IN_VIEWS.map((v) => (
-              <ViewChip key={v.id} active={builtInActive === v.id} onClick={() => applyView(v, true)} count={viewCount[v.id]} countTone={v.id === 'builtin:attention' ? 'alert' : undefined}>
+              <ViewChip key={v.id} active={builtInActive === v.id} onClick={() => applyView(v, true)} count={viewCount[v.id]}>
                 {l(v.label)}
               </ViewChip>
             ))}
@@ -329,11 +319,9 @@ export function DealsOverview() {
                 {v.name}
               </ViewChip>
             ))}
-            <button type="button" onClick={() => setSaving(true)} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[14px] text-muted hover:bg-sunken hover:text-ink">
-              <Plus size={13} /> {t('Save this view', 'Enregistrer la vue')}
-            </button>
           </div>
-          <Segmented options={modeOptions} value={mode} onChange={changeMode} size="sm" />
+          {/* The calendar has its own tab; the detailed table still opens with ?view=detailed. */}
+          <Segmented options={modeOptions.filter((o) => o.key === mode || (o.key !== 'calendar' && o.key !== 'detailed'))} value={mode} onChange={changeMode} size="sm" />
         </div>
 
         {/* Search and filters */}
@@ -362,7 +350,7 @@ export function DealsOverview() {
               {popoverCount ? <span className="font-tabular">{popoverCount}</span> : null}
             </button>
             {filterOpen ? (
-              <div role="dialog" aria-label={t('Filter the deals', 'Filtrer les affaires')} className="absolute right-0 z-40 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-[var(--radius-card)] bg-surface p-4 shadow-2xl shadow-black/40 ring-1 ring-line-strong sm:left-0 sm:right-auto">
+              <div role="dialog" aria-label={t('Filter the contracts', 'Filtrer les contrats')} className="absolute right-0 z-40 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-[var(--radius-card)] bg-surface p-4 shadow-2xl shadow-black/40 ring-1 ring-line-strong sm:left-0 sm:right-auto">
                 <div className="flex flex-col gap-3">
                   <FilterSelect label={t('Commodity', 'Marchandise')} allLabel={t('All', 'Toutes')} value={filters.commodity} onChange={(v) => set({ commodity: v })} options={commodityOptions} />
                   <FilterSelect label={t('Stage', 'Étape')} allLabel={t('All', 'Toutes')} value={filters.stage} onChange={(v) => set({ stage: v as Stage | null })} options={stageOptions} />
@@ -371,13 +359,25 @@ export function DealsOverview() {
                   <FilterSelect label={t('Priority', 'Priorité')} allLabel={t('All', 'Toutes')} value={filters.priority} onChange={(v) => set({ priority: v as never })} options={priorityOptions} />
                   <label className="flex items-center gap-2 pt-1 text-[14.5px] text-ink">
                     <input type="checkbox" checked={filters.attention} onChange={(e) => set({ attention: e.target.checked })} className="size-4 accent-[var(--color-accent)]" />
-                    {t('Only deals that need attention', 'Seulement les affaires à traiter')}
+                    {t('Only contracts with something missing', 'Seulement ceux où il manque quelque chose')}
                   </label>
                 </div>
                 <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                   <Button size="sm" variant="ghost" disabled={!filterCount} icon={<RotateCcw size={13} />} onClick={clearAll}>
                     {t('Clear all', 'Tout effacer')}
                   </Button>
+                  {filterCount ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setFilterOpen(false);
+                        setSaving(true);
+                      }}
+                    >
+                      {t('Save this view', 'Enregistrer la vue')}
+                    </Button>
+                  ) : null}
                   <Button size="sm" onClick={() => setFilterOpen(false)}>
                     {t('Done', 'Terminé')}
                   </Button>
@@ -394,7 +394,7 @@ export function DealsOverview() {
             </span>
           ))}
           <div className="ml-auto flex items-center gap-3">
-            {tableModes || mode === 'archived' ? <span className="text-[14px] text-muted">{t(`${sorted.length} deal(s)`, `${sorted.length} affaire(s)`)}</span> : null}
+            {tableModes || mode === 'archived' ? <span className="text-[14px] text-muted">{t(`${sorted.length} contract(s)`, `${sorted.length} contrat(s)`)}</span> : null}
             {mode === 'detailed' ? (
               <div ref={colRef} className="relative hidden md:block">
                 <button type="button" onClick={() => setColMenu((m) => !m)} aria-expanded={colMenu} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] text-ink-2 hover:bg-sunken">

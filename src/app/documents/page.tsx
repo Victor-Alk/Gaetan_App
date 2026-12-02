@@ -173,7 +173,7 @@ function ChecklistTab() {
             { key: 'complete', label: t('All received', 'Tout reçu'), count: counts.complete, tone: 'ok' },
           ]}
         />
-        <ListSearch value={q} onChange={setQ} placeholder={t('Shipment, deal, company…', 'Expédition, affaire, société…')} />
+        <ListSearch value={q} onChange={setQ} placeholder={t('Shipment, deal, company…', 'Expédition, contrat, société…')} />
       </div>
       <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px] text-muted" aria-label={t('Legend', 'Légende')}>
         {legend.map((x) => (
@@ -363,7 +363,7 @@ function AllDocumentsTab({ filter, setFilter }: { filter: DocumentFilter; setFil
     { key: 'version', header: t('Version', 'Version'), align: 'right', sort: (r) => (r.kind === 'doc' ? r.doc.document_version : 0), cell: (r) => (r.kind === 'doc' ? <span className="text-muted">v{r.doc.document_version}</span> : <span className="text-faint">—</span>) },
     {
       key: 'deal',
-      header: t('Deal', 'Affaire'),
+      header: t('Deal', 'Contrat'),
       sort: (r) => index.deals.get(dealIdOf(r) ?? '')?.deal_reference ?? '',
       cell: (r) => {
         if (r.kind === 'doc' && !r.doc.deal_id) {
@@ -425,7 +425,7 @@ function AllDocumentsTab({ filter, setFilter }: { filter: DocumentFilter; setFil
         storageKey="documents"
         toolbar={
           <>
-            <ListSearch value={q} onChange={setQ} placeholder={t('Type, reference, deal, shipment…', 'Type, référence, affaire, expédition…')} />
+            <ListSearch value={q} onChange={setQ} placeholder={t('Type, reference, deal, shipment…', 'Type, référence, contrat, expédition…')} />
             <CountLine shown={shown.length} total={rows.length} noun={filter === 'missing' ? t('missing documents', 'documents manquants') : t('documents', 'documents')} />
           </>
         }

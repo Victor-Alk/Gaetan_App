@@ -1,5 +1,5 @@
 /**
- * The one-sentence briefing at the top of "Aujourd'hui", written from counted facts only.
+ * The one sentence at the top of the briefing, written from counted facts only.
  * Pure and deterministic: the same facts always give the same sentence, in French and English,
  * with singular and plural agreement. Nothing is said that the facts do not support.
  */
@@ -68,13 +68,6 @@ function clauses(f: DayFacts, lang: Lang): string[] {
   if (f.lateOutgoing) out.push(fr ? (f.lateOutgoing === 1 ? 'un paiement fournisseur en retard' : `${f.lateOutgoing} paiements fournisseurs en retard`) : f.lateOutgoing === 1 ? 'a supplier payment overdue' : `${f.lateOutgoing} supplier payments overdue`);
   if (f.arrivals) out.push(fr ? (f.arrivals === 1 ? 'un navire arrive dans la semaine' : `${f.arrivals} navires arrivent dans la semaine`) : f.arrivals === 1 ? 'one vessel arriving within a week' : `${f.arrivals} vessels arriving within a week`);
   return out;
-}
-
-/** Second, shorter sentence for personal admin (kept out of the follow-up count). */
-export function expenseSentence(f: DayFacts): Label | null {
-  if (!f.expenseReminders) return null;
-  const n = f.expenseReminders;
-  return { fr: n === 1 ? 'Un rappel sur vos frais.' : `${n} rappels sur vos frais.`, en: n === 1 ? 'One reminder about your expenses.' : `${n} reminders about your expenses.` };
 }
 
 function sentence(parts: string[], lang: Lang): string {

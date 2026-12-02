@@ -1,6 +1,6 @@
 'use client';
 /**
- * Deal overview: the other open tasks (the next one is in the header), key dates and facts, a
+ * Deal overview: his own reminders (what is missing is in the header), key dates and facts, a
  * money summary and the latest changes.
  */
 import { ChevronDown, Plus, RotateCcw } from 'lucide-react';
@@ -60,7 +60,8 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
   const cur = fin.currency;
   const recent = activityLines(index, deal.deal_id, lang, settings).slice(0, 6);
   const commodity = index.commodities.get(deal.commodity_id ?? '');
-  const others = view.openTasks.slice(1);
+  // What is missing is at the top of the page; here only the reminders he wrote himself.
+  const others = view.openTasks.filter((x) => x.source !== 'rule' || x.rule_id === 'communication_follow_up');
   const closed = (index.tasksByDeal.get(deal.deal_id) ?? [])
     .filter((x) => !x.archived && !isOpen(x))
     .sort((a, b) => (b.completion_date ?? b.updated_at).localeCompare(a.completion_date ?? a.updated_at));
@@ -77,10 +78,10 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
       <div className="flex min-w-0 flex-col gap-12">
         <Section
           id="deal-tasks"
-          title={view.openTasks.length ? t('Other tasks', 'Autres tâches') : t('Tasks', 'Tâches')}
+          title={t('My reminders', 'Mes rappels')}
           action={
             <Button size="sm" variant="ghost" icon={<Plus size={14} />} onClick={() => setAdding(true)}>
-              {t('Add a task', 'Ajouter une tâche')}
+              {t('Add a reminder', 'Ajouter un rappel')}
             </Button>
           }
         >
@@ -93,7 +94,7 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
               </div>
             </Card>
           ) : (
-            <p className="text-[14.5px] text-muted">{view.openTasks.length ? t('No other open task.', 'Aucune autre tâche ouverte.') : t('No open task. Reminders appear here when something needs a follow-up.', 'Aucune tâche ouverte. Les rappels apparaissent ici quand une relance est nécessaire.')}</p>
+            <p className="text-[14.5px] text-muted">{t('No reminder of your own on this contract.', 'Aucun rappel personnel sur ce contrat.')}</p>
           )}
           {closed.length ? (
             <div className="mt-3">
@@ -142,7 +143,7 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
         <Section title={t('Key facts', 'Informations clés')}>
           <FactsGrid
             items={[
-              { label: t('Type of deal', "Type d'affaire"), value: label(DealType, deal.deal_type, lang) },
+              { label: t('Type of deal', "Type de contrat"), value: label(DealType, deal.deal_type, lang) },
               { label: t('Commodity', 'Marchandise'), value: commodity ? (lang === 'fr' ? commodity.name_fr : commodity.name_en) : null },
               { label: t('Responsible', 'Responsable'), value: deal.responsible_person },
               { label: t('Product', 'Produit'), value: deal.product_description, wide: true },
@@ -160,7 +161,7 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
               { label: t('Payment terms', 'Conditions de paiement'), value: deal.payment_terms },
               { label: t('Origin', 'Origine'), value: deal.country_of_origin },
               { label: t('Destination', 'Destination'), value: deal.country_of_destination },
-              { label: t('Created', 'Créée le'), value: deal.creation_date ? fmtDate(deal.creation_date, lang) : null },
+              { label: t('Created', 'Créé le'), value: deal.creation_date ? fmtDate(deal.creation_date, lang) : null },
               ...(deal.notes ? [{ label: t('Notes', 'Notes'), value: deal.notes, wide: true }] : []),
             ]}
           />
@@ -170,7 +171,7 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
       <div className="flex min-w-0 flex-col gap-12">
         <Section title={t('Money', 'Argent')} action={<QuietLink onClick={() => goTo('money')}>{t('Payments and costs', 'Paiements et coûts')}</QuietLink>}>
           {!cur ? (
-            <Notice tone="wait">{t('No deal currency is set, so figures cannot be put together. Set it in Edit.', "Aucune devise n'est définie pour l'affaire : les montants ne peuvent pas être rapprochés. Définissez-la dans Modifier.")}</Notice>
+            <Notice tone="wait">{t('No deal currency is set, so figures cannot be put together. Set it in Edit.', "Aucune devise n'est définie pour le contrat : les montants ne peuvent pas être rapprochés. Définissez-la dans Modifier.")}</Notice>
           ) : (
             <div className="flex flex-col gap-5">
               <Figure

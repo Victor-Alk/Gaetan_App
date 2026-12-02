@@ -90,7 +90,7 @@ function NewTaskModal({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
-            label={t('Deal (optional)', 'Affaire (facultatif)')}
+            label={t('Deal (optional)', 'Contrat (facultatif)')}
             value={dealId}
             onChange={(v) => {
               setDealId(v);
@@ -98,7 +98,7 @@ function NewTaskModal({ open, onClose }: { open: boolean; onClose: () => void })
               if (d && !companyId) setCompanyId(d.supplier_id ?? d.customer_id ?? null);
             }}
             options={views.map((v) => ({ value: v.deal.deal_id, label: `${v.deal.deal_reference}${v.deal.deal_name ? ` — ${v.deal.deal_name}` : ''}` }))}
-            placeholder={t('No deal', 'Aucune affaire')}
+            placeholder={t('No deal', 'Aucun contrat')}
           />
           <SelectField label={t('Who is it about? (optional)', 'Qui est concerné ? (facultatif)')} value={companyId} onChange={setCompanyId} options={companyOptions} placeholder={t('Nobody in particular', 'Personne en particulier')} hint={companyId ? (primaryContact(index, companyId)?.full_name ?? t('No contact person recorded', 'Aucun contact enregistré')) : deal ? t('Tip: pick the supplier or customer to contact', 'Astuce : choisissez le fournisseur ou le client à contacter') : undefined} />
         </div>
@@ -230,7 +230,7 @@ function TasksContent() {
         </div>
         {moreOpen ? (
           <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
-            <SelectField label={t('Deal', 'Affaire')} value={dealFilter} onChange={setDealFilter} options={dealOptions} placeholder={t('All deals', 'Toutes')} />
+            <SelectField label={t('Deal', 'Contrat')} value={dealFilter} onChange={setDealFilter} options={dealOptions} placeholder={t('All', 'Tous')} />
             <SelectField label={t('Counterparty', 'Contrepartie')} value={companyFilter} onChange={setCompanyFilter} options={companyOptions} placeholder={t('All', 'Toutes')} />
             <SelectField label={t('Type', 'Type')} value={typeFilter} onChange={setTypeFilter} options={TaskType.values.map((v) => ({ value: v, label: label(TaskType, v, lang) }))} placeholder={t('All types', 'Tous')} />
             <SelectField label={t('Source', 'Origine')} value={sourceFilter} onChange={setSourceFilter} options={TaskSource.values.map((v) => ({ value: v, label: label(TaskSource, v, lang) }))} placeholder={t('All sources', 'Toutes')} />
@@ -264,7 +264,7 @@ function TasksContent() {
             </Button>
           }
         >
-          {t('Follow-ups are created automatically from your deals, and you can add your own.', 'Les relances sont créées automatiquement à partir de vos affaires, et vous pouvez ajouter les vôtres.')}
+          {t('Follow-ups are created automatically from your deals, and you can add your own.', 'Les relances sont créées automatiquement à partir de vos contrats, et vous pouvez ajouter les vôtres.')}
         </EmptyState>
       ) : !visible.length ? (
         <EmptyState title={filtersOn ? t('No follow-up matches these filters', 'Aucune relance ne correspond à ces filtres') : t('Nothing here', 'Rien ici')} />

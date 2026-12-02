@@ -31,6 +31,26 @@ export type ReminderSettings = {
   finals_to_bank_bd: number;
   /** Days before a payment due date for the first reminder (another is raised on the day). */
   payment_days_before: number;
+  /** Business days he may keep a complete set of drafts before sending it to the customer. */
+  drafts_to_customer_bd: number;
+  /** Business days left to the bank to confirm the originals, then to the customer to pay on them. */
+  bank_bd: number;
+};
+
+/**
+ * What he decided about one line of "Ce qui manque" (engine/missing.ts), kept by the key of the line.
+ * A note only counts for the wait it was written in: `chased` and `off` are ignored once a later wait
+ * starts (new drafts sent to the customer, for instance). It never closes a line by itself except
+ * `off` ("plus nécessaire"): only the records do.
+ */
+export type LineNote = {
+  /** Last day he chased it. */
+  chased?: string;
+  /** Hidden until this day. */
+  until?: string;
+  /** Day he said it is no longer needed, and why. */
+  off?: string;
+  why?: string;
 };
 
 export type AiPricing = {
@@ -108,6 +128,8 @@ export type AppSettings = {
     eta_slip_alert_days: number;
   };
   clause_templates: ClauseTemplate[];
+  /** Notes on the lines of "Ce qui manque", by line key. */
+  line_notes: Record<string, LineNote>;
 };
 
 export type ExpenseSettings = {
@@ -167,6 +189,8 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   finals_missing_bd_after_approval: 2,
   finals_to_bank_bd: 1,
   payment_days_before: 3,
+  drafts_to_customer_bd: 1,
+  bank_bd: 5,
 };
 
 /** Claude Haiku 5.5 list prices read from platform.claude.com/docs/en/about-claude/pricing on 2026-12-01. Editable in Settings. */
@@ -209,6 +233,7 @@ export function defaultSettings(today: string): AppSettings {
     expenses: { ...DEFAULT_EXPENSE_SETTINGS },
     tracking: { default_speed_knots: 14, eta_slip_alert_days: 2 },
     clause_templates: [],
+    line_notes: {},
   };
 }
 
@@ -228,6 +253,7 @@ const KEYS: (keyof AppSettings)[] = [
   'expenses',
   'tracking',
   'clause_templates',
+  'line_notes',
 ];
 
 /** Reads settings rows, falling back to defaults for anything missing or unreadable. */

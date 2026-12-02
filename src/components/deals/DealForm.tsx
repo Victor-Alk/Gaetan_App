@@ -120,12 +120,12 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
   const sells = type !== 'purchase';
 
   const main: FieldDef[] = [
-    { key: 'deal_type', en: 'Type of deal', fr: "Type d'affaire", kind: 'select', options: vocabOptions(DealType), required: true },
+    { key: 'deal_type', en: 'Type of deal', fr: "Type de contrat", kind: 'select', options: vocabOptions(DealType), required: true },
     { key: 'commodity_id', en: 'Commodity', fr: 'Marchandise', kind: 'select', options: commodities.map((c) => ({ value: c.commodity_id, label: { en: c.name_en, fr: c.name_fr } })), required: !deal },
     { key: 'product_description', en: 'Product description', fr: 'Description du produit', kind: 'text', wide: true, placeholder: t("e.g. Raw cashew nuts, Côte d'Ivoire origin, KOR 47 lbs", "ex. Noix de cajou brutes, origine Côte d'Ivoire, KOR 47 lbs") },
     { key: 'commercial_status', en: 'Commercial status', fr: 'Statut commercial', kind: 'select', options: vocabOptions(CommercialStatus), required: true },
     { key: 'priority', en: 'Priority', fr: 'Priorité', kind: 'select', options: vocabOptions(Priority), required: true },
-    { key: 'deal_name', en: 'Deal name', fr: "Nom de l'affaire", kind: 'text', wide: true, hint: deal ? undefined : { en: 'Left empty: reference – commodity – customer.', fr: 'Vide : référence – marchandise – client.' } },
+    { key: 'deal_name', en: 'Deal name', fr: "Nom du contrat", kind: 'text', wide: true, hint: deal ? undefined : { en: 'Left empty: reference – commodity – customer.', fr: 'Vide : référence – marchandise – client.' } },
   ];
   const units = commodity?.allowed_units?.length ? commodity.allowed_units : ['MT', 'kg'];
   const qty: FieldDef[] = [
@@ -180,7 +180,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
       });
       if (ok && created) {
         const d = created as Deal;
-        toast(t(`Deal ${d.deal_reference} created`, `Affaire ${d.deal_reference} créée`));
+        toast(t(`Deal ${d.deal_reference} created`, `Contrat ${d.deal_reference} créé`));
         onCreated?.(d);
         onClose();
       }
@@ -188,7 +188,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
       const patch: Partial<Deal> = {};
       for (const k of DEAL_KEYS) if ((clean as Record<string, unknown>)[k] !== ((deal as Record<string, unknown>)[k] ?? (k === 'booking_required' ? false : null))) (patch as Record<string, unknown>)[k] = (clean as Record<string, unknown>)[k];
       if (run(() => updateDeal(store, deal, patch, { source: 'deal-workspace', expectedVersion: version }))) {
-        toast(t('Deal saved', 'Affaire enregistrée'));
+        toast(t('Deal saved', 'Contrat enregistré'));
         onClose();
       }
     }
@@ -215,14 +215,14 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
       open
       onClose={onClose}
       width="lg"
-      title={deal ? t(`Edit deal ${deal.deal_reference}`, `Modifier l'affaire ${deal.deal_reference}`) : t('New deal', 'Nouvelle affaire')}
+      title={deal ? t(`Edit deal ${deal.deal_reference}`, `Modifier le contrat ${deal.deal_reference}`) : t('New deal', 'Nouveau contrat')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             {t('Cancel', 'Annuler')}
           </Button>
           <Button variant="primary" onClick={submit}>
-            {deal ? t('Save', 'Enregistrer') : t('Create the deal', "Créer l'affaire")}
+            {deal ? t('Save', 'Enregistrer') : t('Create the deal', "Créer le contrat")}
           </Button>
         </>
       }
@@ -232,13 +232,13 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
           <Notice tone="info">
             {t(
               `The deal gets the next reference (${settings.reference_prefix}-${today.slice(0, 4)}-…), the required documents of the commodity, and a first lot when ports or a quantity are known. Anything you do not know yet can stay empty.`,
-              `L'affaire reçoit la prochaine référence (${settings.reference_prefix}-${today.slice(0, 4)}-…), les documents requis pour la marchandise, et un premier lot si les ports ou la quantité sont connus. Ce que vous ne savez pas encore peut rester vide.`,
+              `Le contrat reçoit la prochaine référence (${settings.reference_prefix}-${today.slice(0, 4)}-…), les documents requis pour la marchandise, et un premier lot si les ports ou la quantité sont connus. Ce que vous ne savez pas encore peut rester vide.`,
             )}
             {workspace === 'demo' ? ` ${t('(Demo workspace: fictional data.)', '(Espace de démonstration : données fictives.)')}` : ''}
           </Notice>
         ) : null}
         <ErrorNotice error={error} onReload={reload} />
-        {section(t('The deal', "L'affaire"), <FieldGrid fields={main} values={values as Record<string, unknown>} onChange={set} errors={errors} />)}
+        {section(t('The deal', "Le contrat"), <FieldGrid fields={main} values={values as Record<string, unknown>} onChange={set} errors={errors} />)}
         {section(
           t('Counterparties', 'Contreparties'),
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -265,7 +265,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
         {commodity && !deal ? (
           <div className="text-[13px] text-muted">
             {t('Required documents added from the commodity defaults:', 'Documents requis ajoutés selon la marchandise :')} {commodity.default_required_documents.length}
-            {type === 'intermediary' ? `, ${t('none for a broker deal', 'aucun pour une affaire de courtage')}` : ''}
+            {type === 'intermediary' ? `, ${t('none for a broker deal', 'aucun pour un contrat de courtage')}` : ''}
           </div>
         ) : null}
       </div>

@@ -248,7 +248,7 @@ function CompanyStep({ onNext, onBack }: { onNext: () => void; onBack: () => voi
         {t('Printed on the contracts and reports TradeDesk prepares for you.', 'Imprimée sur les contrats et les rapports que TradeDesk prépare pour vous.')}
       </StepHeading>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-        <TextField label={t('Your first name', 'Votre prénom')} value={draft.user_name} onChange={set('user_name')} hint={t('Used in greetings and as the person responsible for new deals.', 'Utilisé pour vous saluer et comme responsable des nouvelles affaires.')} className="sm:col-span-2 sm:max-w-[50%] sm:pr-2.5" />
+        <TextField label={t('Your first name', 'Votre prénom')} value={draft.user_name} onChange={set('user_name')} hint={t('Used in greetings and as the person responsible for new deals.', 'Utilisé pour vous saluer et comme responsable des nouveaux contrats.')} className="sm:col-span-2 sm:max-w-[50%] sm:pr-2.5" />
         <TextField label={t('Company name', 'Nom de la société')} value={draft.name} onChange={set('name')} className="sm:col-span-2" />
         <TextField label={t('City', 'Ville')} value={draft.city} onChange={set('city')} />
         <TextField label={t('Country', 'Pays')} value={draft.country} onChange={set('country')} />
@@ -328,10 +328,10 @@ function StartStep({ onBack, onDismiss }: { onBack: () => void; onDismiss: () =>
     <>
       <StepHeading title={t('How would you like to start?', 'Comment voulez-vous commencer ?')}>{t('You can do the others later, in any order.', 'Vous pourrez faire les autres plus tard, dans n’importe quel ordre.')}</StepHeading>
       <div className="flex flex-col gap-3">
-        <StartCard icon={<FileSpreadsheet size={20} />} title={t('Import my spreadsheet', 'Importer mon tableur')} hint={t('Your Excel or CSV deal tracker becomes TradeDesk deals. Your file is never modified.', 'Votre tableau de suivi Excel ou CSV devient des affaires TradeDesk. Votre fichier n’est jamais modifié.')} onClick={() => go('/import/')} />
+        <StartCard icon={<FileSpreadsheet size={20} />} title={t('Import my spreadsheet', 'Importer mon tableur')} hint={t('Your Excel or CSV deal tracker becomes TradeDesk deals. Your file is never modified.', 'Votre tableau de suivi Excel ou CSV devient des contrats TradeDesk. Votre fichier n’est jamais modifié.')} onClick={() => go('/import/')} />
         <StartCard icon={<Plug size={20} />} title={t('Connect Google', 'Connecter Google')} hint={t('Read your trade e-mails from Gmail and file documents in your Google Drive.', 'Lire vos e-mails commerciaux dans Gmail et classer les documents dans votre Google Drive.')} onClick={() => go(routes.settings('connections'))} />
-        <StartCard icon={<MessageSquareText size={20} />} title={t('Create my first deal from a message', 'Créer ma première affaire depuis un message')} hint={t('Paste a WhatsApp or e-mail recap: TradeDesk fills in the deal for you to check.', 'Collez un récapitulatif WhatsApp ou e-mail : TradeDesk remplit l’affaire, vous vérifiez.')} onClick={() => setRecap(true)} />
-        <StartCard icon={<FilePlus2 size={20} />} title={t('Start empty', 'Commencer vide')} hint={t('Add your deals one by one as they come.', 'Ajoutez vos affaires une à une, au fil de l’eau.')} onClick={onDismiss} quiet />
+        <StartCard icon={<MessageSquareText size={20} />} title={t('Create my first deal from a message', 'Créer mon premier contrat depuis un message')} hint={t('Paste a WhatsApp or e-mail recap: TradeDesk fills in the deal for you to check.', 'Collez un récapitulatif WhatsApp ou e-mail : TradeDesk remplit le contrat, vous vérifiez.')} onClick={() => setRecap(true)} />
+        <StartCard icon={<FilePlus2 size={20} />} title={t('Start empty', 'Commencer vide')} hint={t('Add your deals one by one as they come.', 'Ajoutez vos contrats un à un, au fil de l’eau.')} onClick={onDismiss} quiet />
       </div>
       <StepActions onBack={onBack} />
       <RecapDealDialog open={recap} onClose={() => setRecap(false)} onCreated={() => onDismiss()} />

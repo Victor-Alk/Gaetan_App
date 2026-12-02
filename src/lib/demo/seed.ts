@@ -434,7 +434,7 @@ export function buildDemoDb(today: string): Db {
   cost(d5, { category: 'freight', amount: 34300, figure_status: 'confirmed', shipment_id: s5b.shipment_id, description: 'Lot B' });
   cost(d5, { category: 'freight', amount: 24500, figure_status: 'estimated', shipment_id: s5c.shipment_id, description: 'Lot C, estimate' });
   cost(d5, { category: 'inspection', amount: 3000, figure_status: 'estimated', counterparty_id: I1.company_id });
-  comm(d5, { communication_direction: 'internal', channel: 'call', timestamp: `${T(-1)}T16:00:00Z`, short_summary: 'Call with Yao: lot B bags ready at warehouse, trucks booked for loading.', company_id: S2.company_id, contact_id: kYao.contact_id, follow_up_date: T(1) });
+  comm(d5, { communication_direction: 'internal', channel: 'call', timestamp: `${T(-1)}T16:00:00Z`, short_summary: 'Call with Yao: lot B bags ready at warehouse, trucks booked for loading.', company_id: S2.company_id, contact_id: kYao.contact_id, follow_up_date: T(1), identified_action: 'Rappeler Yao au sujet des camions du lot B' });
 
   // ================================================================ D6 — customer asked for B/L corrections (0038)
   at(-24);
@@ -451,7 +451,7 @@ export function buildDemoDb(today: string): Db {
   at(-6);
   const bl6 = doc({ deal: d6, shipment: s6, type: 'bill_of_lading', stage: 'draft', status: 'sent_to_customer', reference: 'DEMOBL260038', received: T(-6), sent_to_customer: T(-5) });
   at(-2);
-  upd('documents', bl6.document_id, { document_status: 'corrections_requested', corrections_requested_date: T(-2), correction_details: "Consignee must read 'Malabar Nut Exports (Demo), Kochi, India'; notify party to add the customer's bank." }, 'user');
+  upd('documents', bl6.document_id, { document_status: 'corrections_requested', corrections_requested_date: T(-2), correction_details: 'Destinataire : Malabar Nut Exports (Demo), Kochi, Inde ; ajouter la banque du client en « notify party ».' }, 'user');
   tracking(s6, { event_type: 'departure', event_date: T(-9), location: 'CIABJ', source: 'email' });
   tracking(s6, { event_type: 'eta_update', event_date: T(-9), value: T(19), location: 'INCOK', source: 'document' });
   payment(d6, { payment_direction: 'outgoing', payment_type: 'full', counterparty_id: S1.company_id, amount_due: 355500, amount_paid: 355500, due_date: T(-12), payment_date: T(-12), payment_method: 'bank_transfer', payment_status: 'paid' });
@@ -484,7 +484,7 @@ export function buildDemoDb(today: string): Db {
   const d8 = deal({ deal_reference: ref(40), deal_type: 'back_to_back', commodity_id: RCN, product_description: "Raw cashew nuts, Côte d'Ivoire origin", supplier_id: S2.company_id, customer_id: C2.company_id, creation_date: T(-6), currency: 'USD', contracted_purchase_quantity: 250, contracted_sales_quantity: 250, purchase_price_per_unit: 1170, selling_price_per_unit: 1320, purchase_incoterm: 'FOB', purchase_named_place: 'Abidjan', sales_incoterm: 'CFR', sales_named_place: 'Tuticorin', country_of_origin: "Côte d'Ivoire", country_of_destination: 'India', port_of_loading: 'CIABJ', port_of_discharge: 'INTUT', expected_shipment_date: T(35), payment_terms: 'CAD', payment_method: 'cad', commercial_status: 'offer_sent', priority: 'normal', notes: 'Offer USD 1,350/MT CFR Tuticorin sent; buyer countered at USD 1,320/MT.' });
   at(-2);
   upd('deals', d8.deal_id, { commercial_status: 'counteroffer_received' });
-  comm(d8, { communication_direction: 'incoming', channel: 'whatsapp', timestamp: `${T(-2)}T07:45:00Z`, short_summary: 'Ravi counters at USD 1,320/MT CFR Tuticorin for 250 MT, shipment next month.', company_id: C2.company_id, contact_id: kRavi.contact_id, follow_up_date: T(0), identified_action: 'Reply to counteroffer' });
+  comm(d8, { communication_direction: 'incoming', channel: 'whatsapp', timestamp: `${T(-2)}T07:45:00Z`, short_summary: 'Ravi counters at USD 1,320/MT CFR Tuticorin for 250 MT, shipment next month.', company_id: C2.company_id, contact_id: kRavi.contact_id, follow_up_date: T(0), identified_action: 'Répondre à la contre-offre' });
 
   // ================================================================ D9 — intermediary, commission (0041)
   at(-12);

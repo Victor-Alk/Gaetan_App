@@ -90,7 +90,7 @@ export function DealsTable({
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-12 text-center text-muted">
-                {ctx.t('No deal matches these filters.', 'Aucune affaire ne correspond à ces filtres.')}
+                {ctx.t('No deal matches these filters.', 'Aucun contrat ne correspond à ces filtres.')}
               </td>
             </tr>
           ) : (

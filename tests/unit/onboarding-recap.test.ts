@@ -159,7 +159,7 @@ describe.each(['fr', 'en'] as const)('recap dialog renders (%s)', (lang) => {
     const db = store.getDb();
     state.value = { ready: true, today: TODAY, workspace: 'local', store, db, index: buildIndex(db), settings: readSettings(db.settings, TODAY), views: [], allViews: [], setLanguage: () => {}, updateSettings: () => {} };
     const html = renderToString(createElement(RecapDealDialog, { open: true, onClose: () => {}, initialText: RECAP }));
-    expect(html).toContain(lang === 'fr' ? 'Créer une affaire depuis un message' : 'Create a deal from a message');
+    expect(html).toContain(lang === 'fr' ? 'Créer un contrat depuis un message' : 'Create a deal from a message');
     expect(html).toContain('Bandama Noix');
     expect(renderToString(createElement(RecapDealDialog, { open: false, onClose: () => {} }))).toBe('');
   });

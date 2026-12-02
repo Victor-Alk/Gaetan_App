@@ -107,7 +107,7 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
   const agenda = (list: CalEvent[]) => {
     const groups = new Map<string, CalEvent[]>();
     for (const e of list) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
-    if (!groups.size) return <div className="px-4 py-8 text-center text-[14.5px] text-muted">{ctx.t('No dates this month for these deals.', 'Aucune date ce mois-ci pour ces affaires.')}</div>;
+    if (!groups.size) return <div className="px-4 py-8 text-center text-[14.5px] text-muted">{ctx.t('No dates this month for these deals.', 'Aucune date ce mois-ci pour ces contrats.')}</div>;
     return (
       <ul className="divide-y divide-line">
         {[...groups.entries()].map(([date, evs]) => (

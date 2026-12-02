@@ -79,7 +79,8 @@ export function currentContracts(contracts: Contract[]): Contract[] {
   return [...byDir.values()];
 }
 
-function neededDirections(deal: Deal, present: Contract[]): ('purchase' | 'sale')[] {
+/** Which contracts a deal needs: both sides, one, or only those present for a brokerage. */
+export function neededDirections(deal: Deal, present: Contract[]): ('purchase' | 'sale')[] {
   switch (deal.deal_type) {
     case 'back_to_back':
       return ['purchase', 'sale'];

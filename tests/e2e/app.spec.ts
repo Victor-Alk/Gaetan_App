@@ -13,29 +13,16 @@ test.describe('every screen loads in the demo workspace', () => {
   }
 });
 
-test('overview answers what needs attention today', async ({ page }) => {
-  await open(page, '/');
-  await expect(page.getByText(/Démonstration : sociétés/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: /^Bonjour/ })).toBeVisible();
-  await expect(page.getByText('À faire maintenant')).toBeVisible();
-  // Follow-ups are grouped by counterparty, with the contact and the language to write in.
-  await expect(page.getByText('Rhine Chemical Trading BV (Demo)').filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/en anglais/).filter({ visible: true }).first()).toBeVisible();
-  // The overdue customer payment of the CNSL deal is among the things to do now.
-  await expect(page.getByText(/30\s?283,20/).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText('En mer').filter({ visible: true }).first()).toBeVisible();
-});
-
 test('language switch to English', async ({ page }) => {
   await open(page, '/');
   await page.getByRole('button', { name: 'en', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Hello/ })).toBeVisible();
-  await expect(page.getByText('To do now')).toBeVisible();
+  await expect(page.getByRole('heading', { name: "What's missing" })).toBeVisible();
+  await expect(page.getByText('B/L not sent').first()).toBeVisible();
 });
 
 test('deals overview lists the 13 open demo deals with their tracks', async ({ page }) => {
   await open(page, '/deals/');
-  await expect(page.getByText('13 affaire(s)').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('13 contrat(s)').filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('a', { hasText: 'DEMO-2026-0039' }).first()).toBeVisible();
   await expect(page.locator('a', { hasText: 'DEMO-2026-0028' })).toHaveCount(0); // archived
 });
@@ -68,7 +55,7 @@ test('completing a task removes it from today and records it', async ({ page }) 
 test('global search finds a container number and links to its deal', async ({ page }) => {
   await open(page, '/');
   await page.keyboard.press('ControlOrMeta+k');
-  await page.getByPlaceholder(/Affaire, contrat/).fill('DEMOBL260031');
+  await page.getByPlaceholder(/Contrat, réservation/).fill('DEMOBL260031');
   await expect(page.getByText('DEMOBL260031').first()).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/deal\/\?id=/);
@@ -82,18 +69,27 @@ test('own workspace starts empty and the demo stays separate', async ({ page }) 
   await expect(page.locator('a', { hasText: 'DEMO-2026-0039' })).toHaveCount(0);
 });
 
-test('the section tabs group the screens under ten sections', async ({ page }) => {
-  await open(page, '/contracts/');
-  const tabs = page.getByRole('navigation', { name: 'Affaires' });
-  for (const label of ['Affaires', 'Contrats', 'Réservations', 'Expéditions', 'Paiements']) await expect(tabs.getByRole('link', { name: label })).toBeVisible();
+test('the menu is short: five places, then Plus and the settings', async ({ page }) => {
+  await open(page, '/');
   const sidebar = page.getByRole('navigation', { name: 'Sections' });
-  await expect(sidebar.getByRole('link')).toHaveCount(10);
+  await expect(sidebar.getByRole('link')).toHaveText([/^Ce qui manque/, 'Contrats', /^Documents reçus/, 'Navires', 'Partenaires', 'Paramètres']);
+  await sidebar.getByRole('button', { name: /^Plus/ }).click();
+  for (const label of ['Argent', 'Prix', 'Stock', 'Frais', 'Relances']) await expect(sidebar.getByRole('link', { name: label })).toBeVisible();
+  // On one of its screens, "Plus" is open by itself.
+  await open(page, '/stock/');
+  await expect(sidebar.getByRole('link', { name: 'Stock' })).toHaveAttribute('aria-current', 'page');
+  // Screens that left the menu are found by name with the search.
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('dialog').getByRole('textbox').fill('réservations');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/bookings\//);
 });
 
 test('a deal page shows the voyage rail and opens a station', async ({ page }) => {
   const id = await dealId(page, 'DEMO-2026-0043');
   await open(page, `/deal/?id=${id}`);
-  await expect(page.getByText('Prochaine action')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ce qui manque' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'BL pas envoyé' })).toBeVisible();
   await expect(page.getByRole('tab', { name: /Expédition et documents/ })).toBeVisible();
 });
 

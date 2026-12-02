@@ -174,12 +174,12 @@ function PaymentsContent() {
   const columns: Column<Payment>[] = [
     {
       key: 'deal',
-      header: t('Deal', 'Affaire'),
+      header: t('Deal', 'Contrat'),
       fixed: true,
       sort: (p) => index.deals.get(p.deal_id ?? '')?.deal_reference ?? '',
       cell: (p) => (
         <span className="flex flex-col">
-          <span className="font-medium">{index.deals.get(p.deal_id ?? '')?.deal_reference ?? t('No deal', 'Sans affaire')}</span>
+          <span className="font-medium">{index.deals.get(p.deal_id ?? '')?.deal_reference ?? t('No deal', 'Sans contrat')}</span>
           <span className="max-w-[240px] truncate text-[13.5px] font-normal text-muted">{companyName(index, p.counterparty_id) || '—'}</span>
         </span>
       ),
@@ -254,7 +254,7 @@ function PaymentsContent() {
         <MoneyFigure title={t('Overdue to pay', 'En retard à payer')} map={totals.lateOut} tone="alert" href="/payments/?filter=overdue&dir=outgoing" />
       </div>
       <p className="mb-6 text-[14px] text-muted">
-        {t('Outstanding on open deals.', 'Reste dû sur les affaires en cours.')}
+        {t('Outstanding on open deals.', 'Reste dû sur les contrats en cours.')}
         {totals.unknown ? ` ${t(`${totals.unknown} expected payment(s) have no confirmed amount yet and are not counted.`, `${totals.unknown} paiement(s) prévu(s) sans montant confirmé ne sont pas comptés.`)}` : ''}
       </p>
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
@@ -279,7 +279,7 @@ function PaymentsContent() {
         storageKey="payments.v2"
         toolbar={
           <>
-            <ListSearch value={q} onChange={setQ} placeholder={t('Deal, counterparty, reference…', 'Affaire, contrepartie, référence…')} />
+            <ListSearch value={q} onChange={setQ} placeholder={t('Deal, counterparty, reference…', 'Contrat, contrepartie, référence…')} />
             <CountLine shown={shown.length} total={rows.length} noun={t('payments', 'paiements')} />
           </>
         }

@@ -88,22 +88,23 @@ describe.each(['fr', 'en'] as const)('deal screens render (%s)', (lang) => {
     state.params = new URLSearchParams({ id: d.deal.deal_id });
     const html = renderToString(createElement(DealWorkspace));
     expect(html).toMatch(lang === 'fr' ? /Approbation<\/span> <span[^>]*>.*?(Attente|Approuv|Corrections|À envoyer|Non commencée)/ : /Approval<\/span> <span[^>]*>.*?(Awaiting|Approved|Corrections|To send|Not started)/);
-    expect(html).toContain(lang === 'fr' ? 'Prochaine action' : 'Next action');
+    expect(html).toContain(lang === 'fr' ? 'BL pas envoyé' : 'B/L not sent'); // what is missing, as on the opening screen
     expect(html).toContain(lang === 'fr' ? 'Contrats et réservation' : 'Contracts and booking');
   });
 
-  it('lists deals as calm rows with the counterparties and what matters now', () => {
+  it('lists deals as calm rows with the counterparties and what is missing, in full', () => {
     state.value = workspace(lang);
     state.params = new URLSearchParams('');
     const html = renderToString(createElement(DealsOverview));
-    expect(html).toContain(lang === 'fr' ? '13 affaire(s)' : '13 deal(s)');
-    expect(html).toContain(lang === 'fr' ? 'Ce qui compte maintenant' : 'What matters now');
-    expect(html).toMatch(lang === 'fr' ? /en retard de \d+ j/ : /\d+ days? late/);
+    expect(html).toContain(lang === 'fr' ? '13 contrat(s)' : '13 contract(s)');
+    expect(html).toContain(lang === 'fr' ? 'Ce qui manque' : 'What&#x27;s missing');
+    expect(html).toContain(lang === 'fr' ? 'Client n&#x27;a pas approuvé les documents' : 'Customer has not approved the documents');
+    expect(html).toContain(lang === 'fr' ? 'Client, 4 jours' : 'Customer, 4 days');
   });
 
   it('shows a clear message for an unknown deal', () => {
     state.value = workspace(lang);
     state.params = new URLSearchParams({ id: 'nope' });
-    expect(renderToString(createElement(DealWorkspace))).toContain(lang === 'fr' ? 'Affaire introuvable' : 'Deal not found');
+    expect(renderToString(createElement(DealWorkspace))).toContain(lang === 'fr' ? 'Contrat introuvable' : 'Deal not found');
   });
 });

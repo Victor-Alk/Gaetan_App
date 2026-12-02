@@ -74,7 +74,7 @@ export function FilterChips<K extends string>({ options, value, onChange, label 
 export function DealRef({ id, tab, className }: { id: string | null | undefined; tab?: string; className?: string }) {
   const { index } = useWorkspace();
   const { t } = useT();
-  if (!id) return <span className="text-faint">{t('No deal', 'Sans affaire')}</span>;
+  if (!id) return <span className="text-faint">{t('No deal', 'Sans contrat')}</span>;
   const ref = index.deals.get(id)?.deal_reference ?? id;
   return (
     <Link href={routes.deal(id, tab)} onClick={(e) => e.stopPropagation()} className={cx('whitespace-nowrap text-ink hover:text-accent hover:underline', className)}>

@@ -42,7 +42,7 @@ import { CompanyPerformance, hasPerformance } from './CompanyPerformance';
 import { ContactForm } from './ContactForm';
 
 /** Old tab keys still arrive in links (?tab=…); each now points at a section of the page. */
-const TAB_SECTION: Record<string, string> = { deals: 'affaires', outstanding: 'a-faire', communications: 'historique', performance: 'performance', contacts: 'contacts' };
+const TAB_SECTION: Record<string, string> = { deals: 'contrats', outstanding: 'a-faire', communications: 'historique', performance: 'performance', contacts: 'contacts' };
 
 function useDateText() {
   const { lang } = useT();
@@ -867,7 +867,7 @@ export function CompanyProfile() {
       </header>
 
       <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
-        <Figure value={active.length} label={t('Deals under way', 'Affaires en cours')} hint={deals.length > active.length ? t(`of ${deals.length} in all`, `sur ${deals.length} au total`) : undefined} />
+        <Figure value={active.length} label={t('Deals under way', 'Contrats en cours')} hint={deals.length > active.length ? t(`of ${deals.length} in all`, `sur ${deals.length} au total`) : undefined} />
         <Figure value={tasks.length} tone={overdue ? 'alert' : 'neutral'} label={t('Open follow-ups', 'Relances ouvertes')} hint={overdue ? t(`${overdue} overdue`, `dont ${overdue} en retard`) : tasks.length ? t('none overdue', 'aucune en retard') : undefined} />
         <MoneyFigure m={owed} label={t('They owe us', 'Ils nous doivent')} hint={lateIn ? <span className="text-alert">{t(`${lateIn} payment${lateIn > 1 ? 's' : ''} late`, `${lateIn} paiement${lateIn > 1 ? 's' : ''} en retard`)}</span> : undefined} />
         <MoneyFigure m={owing} label={t('We owe them', 'Nous leur devons')} />
@@ -875,7 +875,7 @@ export function CompanyProfile() {
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-12">
-          <Section id="affaires" className="scroll-mt-24" title={t('Deals under way', 'Affaires en cours')} description={active.length ? t('Each line follows the deal from contract to payment.', 'Chaque ligne suit l’affaire, du contrat au paiement.') : undefined}>
+          <Section id="contrats" className="scroll-mt-24" title={t('Deals under way', 'Contrats en cours')} description={active.length ? t('Each line follows the deal from contract to payment.', 'Chaque ligne suit le contrat, de la signature au paiement.') : undefined}>
             {active.length ? (
               <Card padded={false}>
                 <ul className="divide-y divide-line">
@@ -885,7 +885,7 @@ export function CompanyProfile() {
                 </ul>
               </Card>
             ) : (
-              <p className="text-[14.5px] text-muted">{t('No open deal with this company.', 'Aucune affaire en cours avec cette société.')}</p>
+              <p className="text-[14.5px] text-muted">{t('No open deal with this company.', 'Aucun contrat en cours avec cette société.')}</p>
             )}
           </Section>
 
@@ -913,7 +913,7 @@ export function CompanyProfile() {
               </div>
               {past.length ? (
                 <div>
-                  <h3 className="mb-2 text-[14.5px] font-medium text-ink-2">{t('Past deals', 'Affaires passées')}</h3>
+                  <h3 className="mb-2 text-[14.5px] font-medium text-ink-2">{t('Past deals', 'Contrats passés')}</h3>
                   <PastDeals rows={past} />
                 </div>
               ) : null}

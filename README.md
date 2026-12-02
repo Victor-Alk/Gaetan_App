@@ -12,7 +12,8 @@ extraction. Built first for raw cashew nuts, cashew kernels and CNSL; any commod
 A complete web application that runs entirely in the browser and is published on GitHub Pages. It works
 without any credentials:
 
-* **Overview** answering "what needs my attention today", a **daily briefing** and a **calendar**.
+* **What's missing**, the opening screen: for each contract, what is missing, with whom, since when, and one
+  button to chase, check or prepare it. Also a **daily briefing** and a **calendar**.
 * **All deals** in one spreadsheet-style table with seven independent status tracks per deal (contract,
   booking, shipment, draft documents, approval, final documents, payment), plus Kanban, calendar and
   archive views.
@@ -46,6 +47,10 @@ container tracking through carrier APIs, and a morning summary e-mail sent by a 
 in the trader's own account (`apps-script/TradeDesk.gs`). Reimbursement requests leave by themselves
 from his Gmail to his manager only (the one automatic e-mail, see [docs/SECURITY.md](docs/SECURITY.md)). AI stays limited to filling forms from
 documents the code cannot read.
+
+**Version 0.5** answers the trader's own feedback ("trop d'infos tue l'info"): the app opens on *Ce qui manque*,
+the menu has five entries and a closed "Plus", and a chase never hides something that has not arrived. See
+[docs/WORKFLOW_RULES.md](docs/WORKFLOW_RULES.md) for the rules of each line.
 
 Compared with Apollo Négoce (a CTRM for physical commodities), TradeDesk now covers contract capture
 from a confirmation, positions and mark-to-market, shipment execution with missing documents, AIS and

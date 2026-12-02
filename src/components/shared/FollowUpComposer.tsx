@@ -5,23 +5,44 @@
  */
 import { Copy, Mail, MessageCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { buildDraft, MESSAGE_KINDS, mailtoHref } from '@/lib/engine/correspondence';
+import { buildDraft, MESSAGE_KINDS, mailtoHref, type DraftFocus } from '@/lib/engine/correspondence';
 import { primaryContact } from '@/lib/engine/dbIndex';
 import type { MessageKind } from '@/lib/engine/reminders';
+import type { CompanyRole } from '@/lib/domain/enums';
 import type { Deal, Task } from '@/lib/domain/schemas';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { TextArea, TextField, SelectField } from '../ui/fields';
+import { Checkbox, TextArea, TextField, SelectField } from '../ui/fields';
 import { Modal, useToast } from '../ui/overlay';
 import { Badge, Button } from '../ui/ui';
 import { useReach, WHATSAPP_GREEN } from './ContactActions';
 
-export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind, companyId }: { open: boolean; onClose: () => void; deal: Deal | null; task?: Task | null; kind?: MessageKind | null; companyId?: string | null }) {
+/** Prepared from a line of "Ce qui manque": the recipient may be chosen here, and the line is told. */
+export type ComposerLine = {
+  focus: DraftFocus;
+  /** No company recorded yet: choose one with this role. */
+  choose?: CompanyRole;
+  /** The message is itself the step (asking for the booking, sending the drafts): offer to record it. */
+  recordLabel?: string;
+  onPrepared: (companyId: string | null, record: boolean) => void;
+};
+
+export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind, companyId, line }: { open: boolean; onClose: () => void; deal: Deal | null; task?: Task | null; kind?: MessageKind | null; companyId?: string | null; line?: ComposerLine | null }) {
   const { index, settings, today, store } = useWorkspace();
   const { t } = useT();
   const toast = useToast();
   const [kind, setKind] = useState<MessageKind>(initialKind ?? (task?.message_kind as MessageKind) ?? 'general_follow_up');
-  const draft = useMemo(() => buildDraft({ kind, index, deal, companyId: companyId ?? task?.related_company_id ?? null, task, settings, today }), [kind, index, deal, companyId, task, settings, today]);
+  const choices = useMemo(() => (line?.choose ? index.db.companies.filter((c) => !c.archived && c.roles.includes(line.choose!)).sort((a, b) => a.company_name.localeCompare(b.company_name)) : []), [index, line?.choose]);
+  const [chosen, setChosen] = useState<string | null>(() => {
+    if (!line?.choose) return null;
+    if (choices.length === 1) return choices[0].company_id;
+    // The forwarder used last is the likely one; he can change it.
+    const last = line.choose === 'freight_forwarder' ? [...index.db.bookings].filter((b) => !b.archived && b.freight_forwarder_id).sort((a, b) => (b.request_date ?? b.created_at).localeCompare(a.request_date ?? a.created_at))[0] : undefined;
+    return last?.freight_forwarder_id ?? null;
+  });
+  const [record, setRecord] = useState(true);
+  const cid = companyId ?? (line?.choose ? chosen : null) ?? task?.related_company_id ?? null;
+  const draft = useMemo(() => buildDraft({ kind, index, deal, companyId: cid, task, focus: line?.focus ?? null, settings, today }), [kind, index, deal, cid, task, line?.focus, settings, today]);
   const [to, setTo] = useState<string | null>(draft.to);
   const [subject, setSubject] = useState<string | null>(draft.subject);
   const [body, setBody] = useState<string | null>(draft.body);
@@ -34,9 +55,9 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
     if (open) setKind(initialKind ?? (task?.message_kind as MessageKind) ?? 'general_follow_up');
   }, [open, initialKind, task]);
 
-  const cid = companyId ?? task?.related_company_id ?? null;
-  const company = cid ? (index.companies.get(cid) ?? null) : null;
-  const contact = (task?.contact_id ? index.db.contacts.find((c) => c.contact_id === task.contact_id) : null) ?? primaryContact(index, cid) ?? null;
+  const toManager = kind === 'internal_signature';
+  const company = cid && !toManager ? (index.companies.get(cid) ?? null) : null;
+  const contact = toManager ? null : (task?.contact_id ? index.db.contacts.find((c) => c.contact_id === task.contact_id) : null) ?? primaryContact(index, cid) ?? null;
   const reach = useReach(contact, company);
 
   const logIt = (how: string, channel: 'email' | 'whatsapp' = 'email') => {
@@ -45,7 +66,7 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
       {
         communication_id: '',
         deal_id: deal?.deal_id ?? null,
-        company_id: companyId ?? task?.related_company_id ?? null,
+        company_id: toManager ? null : cid,
         gmail_message_id: null,
         thread_id: null,
         sender: settings.company.email || null,
@@ -63,6 +84,12 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
       } as never,
       { actor: 'user', source: 'follow-up-composer' },
     );
+    if (!line) return;
+    // After the click has opened WhatsApp or the mail program.
+    window.setTimeout(() => {
+      onClose();
+      line.onPrepared(toManager ? null : cid, record);
+    }, 0);
   };
 
   const final = { ...draft, to, subject: subject ?? '', body: body ?? '' };
@@ -113,6 +140,15 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
       }
     >
       <div className="flex flex-col gap-3">
+        {line?.choose && !companyId ? (
+          <SelectField
+            label={line.choose === 'bank' ? t('Which bank?', 'Quelle banque ?') : t('Which forwarder?', 'Quel transitaire ?')}
+            value={chosen}
+            onChange={setChosen}
+            options={choices.map((c) => ({ value: c.company_id, label: c.company_name }))}
+            placeholder={choices.length ? t('Choose', 'Choisir') : t('None recorded in Partners', 'Aucun enregistré dans Partenaires')}
+          />
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField label={t('Message', 'Message')} value={kind} onChange={(v) => v && setKind(v)} options={MESSAGE_KINDS.map((m) => ({ value: m.kind, label: t(m.en, m.fr) }))} />
           <TextField label={t('To', 'À')} value={to} onChange={setTo} type="email" hint={draft.contactName ?? undefined} />
@@ -127,6 +163,7 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
         ) : null}
         <TextField label={t('Subject', 'Objet')} value={subject} onChange={setSubject} />
         <TextArea label={t('Message', 'Message')} value={body} onChange={setBody} rows={12} />
+        {line?.recordLabel ? <Checkbox label={line.recordLabel} checked={record} onChange={setRecord} hint={t('Untick it if you are not sending the message now.', 'Décochez si vous n’envoyez pas le message maintenant.')} /> : null}
       </div>
     </Modal>
   );
