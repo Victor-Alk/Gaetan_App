@@ -24,7 +24,7 @@ not read it (2 December 2026). Readability comes before atmosphere.
    with them, amber = due today. Companies are rounded squares, people are circles.
 5. **WhatsApp first.** Tapping a phone number opens WhatsApp (`<ContactActions>`), calling and
    e-mail stay as quieter icons. Prepared messages can be opened in WhatsApp or the mail program;
-   TradeDesk never sends anything itself.
+   TradeDesk sends nothing itself except expense requests to his manager (`docs/SECURITY.md`).
 6. **Large figures, plain text sizes.** Titles and figures are set medium (500) with tight tracking;
    body text 15 px, secondary text 13.5 to 14 px; numbers always tabular.
 7. **Say it once, in plain French.** Sentence case, verbs, no ALL CAPS, no "A · B · C" strings, no

@@ -15,7 +15,7 @@
  *  - non-empty sheet and an empty local workspace (no business records) → the sheet is imported,
  *    and its Settings rows win over the local defaults;
  *  - both non-empty → merge; values that differ are reported as conflicts ('no_base'), never
- *    overwritten.
+ *    overwritten. Settings still at their default here take the workbook's value (firstMergeBase).
  *
  * Verified on 2026-12-01: Sheets API calls go through FetchSheetsTransport (values.batchGet,
  * values.batchUpdate, values.append; request shapes in sheets/transport.ts). values.batchGet lists
@@ -26,9 +26,10 @@
  * values.append were not re-read individually; the same scope list is expected.
  */
 import { strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate';
-import { TABLES, type Db, type TableName } from '../domain/schemas';
+import { DEFAULT_COMMODITIES } from '../domain/catalog';
+import { emptyDb, TABLES, type Db, type TableName } from '../domain/schemas';
 import { derivedDealColumns } from '../export/derived';
-import { readSettings } from '../settings';
+import { defaultSettings, readSettings, settingsToRows } from '../settings';
 import { FetchSheetsTransport, SheetsHttpError, type RetryOptions, type SheetsTransport } from '../sheets/transport';
 import { runSync, storeSink, type InvalidRow, type LocalSink, type SyncConflict, type SyncNote, type SyncReport } from '../sheets/sync';
 import { normaliseDb } from '../store/persistence';
@@ -82,6 +83,11 @@ export type SheetsSyncOptions = {
   source?: string;
   /** Called on HTTP 401 (e.g. GoogleAuth.markUnauthorized). */
   onUnauthorized?: () => void;
+  /**
+   * Runs a synchronisation when no other tab is doing one (store/tabLock.ts inTurn): two tabs share
+   * the same data, and both would add a new row to the workbook.
+   */
+  inTurn?: <T>(fn: () => Promise<T>) => Promise<T>;
 };
 
 export const BASE_KEY_PREFIX = 'tradedesk.v1.sheets.base.';
@@ -120,9 +126,24 @@ export function decodeBase(raw: string | null): Db | null {
   return null;
 }
 
-/** No business records (Settings and the Activity Log do not count). */
+const DEFAULT_COMMODITY_IDS = new Set(DEFAULT_COMMODITIES.map((c) => c.commodity_id));
+
+/** No business records: Settings, the Activity Log and the commodities every new workspace has do not count. */
 export function isBusinessEmpty(db: Db): boolean {
-  return (Object.keys(TABLES) as TableName[]).filter((t) => t !== 'settings' && t !== 'activityLog').every((t) => (db[t] as unknown[]).length === 0);
+  return (Object.keys(TABLES) as TableName[])
+    .filter((t) => t !== 'settings' && t !== 'activityLog')
+    .every((t) => (t === 'commodities' ? db.commodities.every((c) => DEFAULT_COMMODITY_IDS.has(c.commodity_id)) : (db[t] as unknown[]).length === 0));
+}
+
+/**
+ * What a device that already has records compares with at its first synchronisation: nothing for the
+ * records (a difference is a question), the default values for the settings. A setting he never
+ * touched on this device takes the workbook's value (his manager, the device that sends…); one
+ * changed on both sides is still a question. The Google setting describes this very workbook.
+ */
+export function firstMergeBase(local: Db, today: string): Db {
+  const google = local.settings.find((r) => r.key === 'google');
+  return { ...emptyDb(), settings: settingsToRows(defaultSettings(today)).map((r) => (r.key === 'google' && google ? google : r)) };
 }
 
 function defaultStorage(): KeyValueStorage | null {
@@ -266,7 +287,13 @@ export class SheetsSyncController {
     return (this.opts.now?.() ?? new Date()).toISOString();
   }
 
-  private async run(): Promise<SheetsSyncOutcome> {
+  private run(): Promise<SheetsSyncOutcome> {
+    const { inTurn } = this.opts;
+    if (!inTurn) return this.runNow();
+    return inTurn(() => (this.disposed ? Promise.resolve<SheetsSyncOutcome>({ ok: false, error: new Error('Sync controller disposed'), needsReconnect: false }) : this.runNow()));
+  }
+
+  private async runNow(): Promise<SheetsSyncOutcome> {
     const startedAt = this.nowIso();
     this.set({ state: 'syncing', lastAttemptAt: startedAt, error: null });
     try {
@@ -275,8 +302,8 @@ export class SheetsSyncController {
       const firstImport = !storedBase && isBusinessEmpty(local);
       // An empty workspace has nothing to defend: using it as the base lets the sheet's values
       // (Settings included) win, instead of being reported as conflicts with local defaults.
-      const base = storedBase ?? (firstImport ? local : null);
       const today = this.opts.today();
+      const base = storedBase ?? (firstImport ? local : firstMergeBase(local, today));
       const report = await runSync({
         transport: this.transport(),
         sink: this.sink(),
@@ -291,7 +318,7 @@ export class SheetsSyncController {
       if (storedBase) mode = 'incremental';
       else if (firstImport) mode = changedLocally ? 'import' : 'upload';
       else mode = changedLocally || report.conflicts.length ? 'merge' : 'upload';
-      if (firstImport) report.notes = report.notes.filter((n) => n.kind !== 'row_restored');
+      if (!storedBase) report.notes = report.notes.filter((n) => n.kind !== 'row_restored');
       const baseStorage = this.saveBase(report.base);
       this.set({
         state: 'ok',

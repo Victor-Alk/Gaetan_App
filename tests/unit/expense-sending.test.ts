@@ -47,6 +47,18 @@ describe('when an automatic request leaves', () => {
     expect(w.plan().ready.map((x) => x.vendor)).toEqual(['Taxi', 'Hôtel']);
   });
 
+  it('waits for a receipt out of reach, and is not put back by its copy to Drive', () => {
+    const w = setup();
+    const taxi = w.add({ vendor: 'Taxi', receipt_id: 'h1' });
+    w.add({ vendor: 'Hôtel', currency: 'USD', receipt_id: 'h2' });
+    w.at(`${TODAY}T09:09:00.000Z`);
+    w.store.update('expenses', taxi.expense_id, { receipt_drive_id: 'd1' }, { actor: 'system', source: 'google:drive', keepUpdatedAt: true });
+    expect(w.plan().dueAt).toBe(`${TODAY}T09:10:00.000Z`);
+    const held = autoSendPlan(w.store.getDb(), w.settings.expenses, `${TODAY}T10:00:00.000Z`, TODAY, new Map(w.store.getDb().expenses.map((x) => [x.expense_id, 'receipt_elsewhere' as const])));
+    expect(held).toMatchObject({ ready: [], due: false, dueAt: null });
+    expect(held.held.map((h) => h.reason)).toEqual(['receipt_elsewhere', 'no_rate']); // the first thing to fix
+  });
+
   it('leaves out the company card, refused, archived and already requested expenses', () => {
     const w = setup();
     w.add({ paid_with: 'company_card' });

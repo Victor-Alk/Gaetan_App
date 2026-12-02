@@ -4,7 +4,9 @@
  *  - what will leave, to whom and when, with "Envoyer maintenant";
  *  - what stops it (no address, Google not connected, permission missing…) and the one button that
  *    fixes it, with what will leave as soon as it is fixed;
- *  - requests whose sending failed, and expenses held back (no exchange rate, no amount).
+ *  - requests whose sending failed, and expenses held back (no exchange rate, no amount, a receipt
+ *    that is still on another device);
+ *  - receipts of this device that are not in his Drive yet, when another device sends.
  * One quiet line when nothing is waiting. Nothing at all when he sends the requests himself.
  */
 import { CircleAlert, RefreshCw, Send } from 'lucide-react';
@@ -97,8 +99,8 @@ export function SendingBanner() {
       no_sender_device: {
         title: t('Allow sending from this device?', 'Autoriser l’envoi depuis cet appareil ?'),
         text: t(
-          `Requests will leave from your Gmail ${scheduleText(e, 'en')}, only to ${e.manager_email}. Choose the device where you add your receipts: they are attached from it.`,
-          `Les demandes partiront de votre Gmail ${scheduleText(e, 'fr')}, uniquement à ${e.manager_email}. Choisissez l’appareil où vous déposez vos justificatifs : ils sont joints depuis celui-ci.`,
+          `Requests will leave from your Gmail ${scheduleText(e, 'en')}, only to ${e.manager_email}. Choose the device where TradeDesk is open most often: receipts added on the others reach it through your Drive.`,
+          `Les demandes partiront de votre Gmail ${scheduleText(e, 'fr')}, uniquement à ${e.manager_email}. Choisissez l’appareil où TradeDesk est le plus souvent ouvert : les justificatifs ajoutés sur les autres lui parviennent par votre Drive.`,
         ),
         action: here(t('Send from this device', 'Envoyer depuis cet appareil')),
       },
@@ -149,11 +151,32 @@ export function SendingBanner() {
 
   const noRate = plan.held.filter((h) => h.reason === 'no_rate');
   const noAmount = plan.held.filter((h) => h.reason === 'no_amount');
+  const elsewhere = plan.held.filter((h) => h.reason === 'receipt_elsewhere');
+  const unavailable = plan.held.filter((h) => h.reason === 'receipt_unavailable');
+  // The receipts of this phone are useful to the sending device only once they are in his Drive.
+  const stuckHere = blockers.includes('other_device') && sender.receiptsToCopy > 0 && google.phase !== 'connected';
   const pairs = [...new Set(noRate.map((h) => h.expense.currency).filter(Boolean))].map((c) => `${c} → ${currency}`).join(', ');
 
   return (
     <div className="mb-8 flex flex-col gap-2.5" aria-live="polite">
       {main}
+      {stuckHere ? (
+        <Notice
+          tone="wait"
+          title={t(`${plural(sender.receiptsToCopy, 'receipt is', 'receipts are')} only on this device`, sender.receiptsToCopy > 1 ? `${sender.receiptsToCopy} justificatifs ne sont que sur cet appareil` : 'Un justificatif n’est que sur cet appareil')}
+          action={
+            <Button size="sm" variant="primary" disabled={google.phase === 'connecting'} onClick={() => void google.reconnect()}>
+              {google.phase === 'connecting' ? t('Connecting…', 'Connexion…') : t('Reconnect Google', 'Reconnecter Google')}
+            </Button>
+          }
+        >
+          {t('Reconnect Google to copy them to your Drive: your other device can then attach them.', 'Reconnectez Google pour les copier dans votre Drive : votre autre appareil pourra alors les joindre.')}
+        </Notice>
+      ) : sender.receiptCopyError ? (
+        <Notice tone="wait" title={t('Receipts not copied to your Drive yet', 'Justificatifs pas encore copiés dans votre Drive')}>
+          {sender.receiptCopyError[lang]} {t('TradeDesk tries again every 5 minutes.', 'TradeDesk réessaie toutes les 5 minutes.')}
+        </Notice>
+      ) : null}
       {!blocker
         ? unsent
             .filter((c) => c.send_error)
@@ -192,6 +215,22 @@ export function SendingBanner() {
           <Link href={routes.settings('fx')} className="font-medium text-accent hover:underline">
             {t('Add the rate', 'Ajouter le taux')}
           </Link>
+        </HeldLine>
+      ) : null}
+      {elsewhere.length ? (
+        <HeldLine>
+          {t(
+            `${plural(elsewhere.length, 'expense waits', 'expenses wait')} for a receipt still on another device. Open TradeDesk there with Google connected, or attach it here.`,
+            `${plural(elsewhere.length, 'dépense attend', 'dépenses attendent')} un justificatif resté sur un autre appareil. Ouvrez-y TradeDesk avec Google connecté, ou joignez-le ici.`,
+          )}
+        </HeldLine>
+      ) : null}
+      {unavailable.length ? (
+        <HeldLine>
+          {t(
+            `${plural(unavailable.length, 'expense waits', 'expenses wait')} for a receipt that could not be read from your Drive. TradeDesk tries again every 10 minutes; if it was deleted there, attach it again.`,
+            `${plural(unavailable.length, 'dépense attend', 'dépenses attendent')} un justificatif illisible dans votre Drive. TradeDesk réessaie toutes les 10 minutes ; s’il y a été supprimé, joignez-le de nouveau.`,
+          )}
         </HeldLine>
       ) : null}
       {noAmount.length ? <HeldLine>{t(`${plural(noAmount.length, 'expense has', 'expenses have')} no amount yet: complete it in the list.`, `${plural(noAmount.length, 'dépense n’a', 'dépenses n’ont')} pas encore de montant : complétez-la dans la liste.`)}</HeldLine> : null}

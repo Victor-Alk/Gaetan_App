@@ -25,11 +25,11 @@ import { fmtDate, fmtMoney } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 import { workCalendar } from '@/lib/settings';
-import { getFile } from '@/lib/store/persistence';
+import { uniqueReceiptName } from '@/lib/receipts';
 import { gmailThreadUrl } from '@/lib/google/gmailSend';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { useExpenseSender, useSendToast } from './ExpenseSender';
-import { CategoryIcon, ClaimStatusBadge, claimTone, ReceiptLink } from './common';
+import { CategoryIcon, ClaimStatusBadge, claimTone, ReceiptLink, useLoadReceipt } from './common';
 
 /** Mail links styled as the small buttons (a mailto: is a link, not a button). */
 const LINK_QUIET = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink-2 transition-colors hover:bg-raised hover:text-ink';
@@ -53,32 +53,28 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
   const mlang = settings.expenses.manager_language;
   const who = claim.recipient_name || settings.manager_name || t('your manager', 'votre responsable');
   const d = (iso: string | null) => fmtDate(iso, lang, { withYear: !!iso && iso.slice(0, 4) !== today.slice(0, 4) });
-  const withReceipt = expenses.filter((x) => x.receipt_id).length;
+  const loadReceipt = useLoadReceipt();
+  // Receipts still on another device are not counted: they cannot be attached from here yet.
+  const withReceipt = expenses.filter((x) => x.receipt_id && !sender.receiptHolds.has(x.expense_id)).length;
   const noReceipt = expenses.filter((x) => !x.receipt_id && !x.receipt_drive_id).length;
 
   const downloadSheet = () => downloadXlsx([expensesSheet(totals.lines, currency, mlang, claim.claim_reference)], claim.claim_reference);
   const downloadReceipts = async () => {
     const files: Record<string, Uint8Array> = {};
+    const used = new Set<string>();
     let missing = 0;
     for (const x of expenses) {
-      const f = x.receipt_id ? await getFile(x.receipt_id) : null;
-      if (!f) {
-        if (x.receipt_id || x.receipt_filename) missing++;
-        continue;
-      }
-      const base = safeFilename(`${x.expense_date ?? ''} ${x.vendor ?? x.description ?? 'justificatif'}`).slice(0, 70);
-      const ext = f.name.match(/\.[a-z0-9]{2,5}$/i)?.[0] ?? '';
-      let name = `${base}${ext}`;
-      for (let i = 2; files[name]; i++) name = `${base} (${i})${ext}`;
-      files[name] = new Uint8Array(await f.data.arrayBuffer());
+      const f = await loadReceipt(x).catch(() => null);
+      if (f) files[uniqueReceiptName(x, f, used)] = f.bytes;
+      else if (x.receipt_id || x.receipt_filename) missing++;
     }
     if (!Object.keys(files).length) {
-      toast(t('No receipt of this request is stored in this browser.', 'Aucun justificatif de cette demande n’est enregistré dans ce navigateur.'), 'wait');
+      toast(t('No receipt of this request can be read from here: they are on another device, or Google is not connected.', 'Aucun justificatif de cette demande n’est lisible d’ici : ils sont sur un autre appareil, ou Google n’est pas connecté.'), 'wait');
       return;
     }
     // PDFs and photos are already compressed: store them as they are.
     downloadBlob(zipSync(files, { level: 0 }) as BlobPart, safeFilename(`${claim.claim_reference} ${mlang === 'fr' ? 'justificatifs' : 'receipts'}.zip`), 'application/zip');
-    if (missing) toast(t(`${missing} receipt(s) are not in this browser: attach them yourself.`, `${missing} justificatif(s) ne sont pas dans ce navigateur : joignez-les vous-même.`), 'wait');
+    if (missing) toast(t(`${missing} receipt(s) could not be read from here: attach them yourself.`, `${missing} justificatif(s) n’ont pas pu être lus d’ici : joignez-les vous-même.`), 'wait');
   };
 
   const datesLine = (() => {
@@ -256,8 +252,9 @@ function DraftSteps({
   const toast = useToast();
   const sender = useExpenseSender();
   const report = useSendToast();
-  // The preview is what Gmail sends: expenses without a receipt here are marked in the list.
-  const notAttached = sender.canSendNow ? new Set(totals.lines.filter((l) => !l.expense.receipt_id).map((l) => l.expense.expense_id)) : undefined;
+  // The preview is what Gmail sends: expenses whose receipt cannot be attached are marked in the list.
+  const elsewhere = totals.lines.filter((l) => sender.receiptHolds.has(l.expense.expense_id)).length;
+  const notAttached = sender.canSendNow ? new Set(totals.lines.filter((l) => !l.expense.receipt_id || sender.receiptHolds.has(l.expense.expense_id)).map((l) => l.expense.expense_id)) : undefined;
   const email = claimEmail({ claim, totals, settings, receipts: withReceipt > 0, notAttached });
   const mlang = settings.expenses.manager_language;
   const automatic = claim.send_method === 'auto';
@@ -291,7 +288,7 @@ function DraftSteps({
           {t(`Receipts (${withReceipt})`, `Justificatifs (${withReceipt})`)}
         </Button>
       </div>
-      {noReceipt ? <p className="mt-1.5 text-[13.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt stored in this browser.`, `${noReceipt} dépense(s) n’ont pas de justificatif enregistré dans ce navigateur.`)}</p> : null}
+      {noReceipt ? <p className="mt-1.5 text-[13.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt.`, `${noReceipt} dépense(s) n’ont pas de justificatif.`)}</p> : null}
     </>
   );
   const mailProgram = (primary: boolean) => (
@@ -318,6 +315,13 @@ function DraftSteps({
           <Notice tone="wait" title={automatic ? t('Not sent yet', 'Pas encore envoyée') : t('Gmail did not send it', 'Gmail ne l’a pas envoyée')}>
             {claim.send_error}
             {automatic && sender.active ? ` ${t('TradeDesk tries again every 10 minutes.', 'TradeDesk réessaie toutes les 10 minutes.')}` : ''}
+          </Notice>
+        </div>
+      ) : null}
+      {elsewhere ? (
+        <div className="mb-5">
+          <Notice tone="wait" title={t(`${elsewhere} receipt(s) still on another device`, elsewhere > 1 ? `${elsewhere} justificatifs sont restés sur un autre appareil` : 'Un justificatif est resté sur un autre appareil')}>
+            {t('Open TradeDesk there with Google connected: it copies them to your Drive, and they can be attached from here.', 'Ouvrez-y TradeDesk avec Google connecté : il les copie dans votre Drive, et ils pourront être joints d’ici.')}
           </Notice>
         </div>
       ) : null}
@@ -349,7 +353,7 @@ function DraftSteps({
             <p className="mt-1.5 text-[13.5px] text-muted">
               {withReceipt
                 ? t(`The Excel summary and ${withReceipt} receipt(s) are attached. `, `Le tableau Excel et ${withReceipt} justificatif(s) sont joints. `)
-                : t('The Excel summary is attached; no receipt is stored in this browser. ', 'Le tableau Excel est joint ; aucun justificatif n’est enregistré dans ce navigateur. ')}
+                : t('The Excel summary is attached, without a receipt. ', 'Le tableau Excel est joint, sans justificatif. ')}
               {askLater}
             </p>
             <details className="group mt-3">

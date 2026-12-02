@@ -17,7 +17,7 @@ const unescapeQ = (s: string) => s.replace(/\\(.)/g, '$1');
 export class FakeGoogle {
   files = new Map<string, FakeFile>();
   calls: Call[] = [];
-  sheets = new Map<string, { titles: { sheetId: number; title: string }[]; header: Record<string, string[]>; requests: unknown[] }>();
+  sheets = new Map<string, { titles: { sheetId: number; title: string }[]; header: Record<string, string[]>; requests: unknown[]; rows?: Record<string, unknown[][]> }>();
   /** When set, every upload answers with this error (e.g. 403 storageQuotaExceeded). */
   uploadError: { status: number; reason: string } | null = null;
   private n = 0;
@@ -126,10 +126,12 @@ export class FakeGoogle {
         return json(200, { spreadsheetId: m[1], replies: [] });
       }
       if (m[2] === '/values:batchUpdate') {
-        // Header cells written at the end of row 1 (columns added in a newer version).
         for (const d of body.data as { range: string; values: string[][] }[]) {
           const title = /^'(.*)'!/.exec(d.range)![1].replace(/''/g, "'");
-          ss.header[title] = [...(ss.header[title] ?? []), ...d.values[0]];
+          const row = Number(/![A-Z]+(\d+)/.exec(d.range)![1]);
+          // Row 1: header cells written at its end (columns added in a newer version); else a data row.
+          if (row === 1) ss.header[title] = [...(ss.header[title] ?? []), ...d.values[0]];
+          else ((ss.rows ??= {})[title] ??= [])[row - 2] = d.values[0];
         }
         return json(200, { spreadsheetId: m[1] });
       }
@@ -137,9 +139,18 @@ export class FakeGoogle {
       if (m[2] === '/values:batchGet') {
         const ranges = url.searchParams.getAll('ranges');
         return json(200, { valueRanges: ranges.map((r) => {
-          const title = /^'(.*)'!1:1$/.exec(r)![1].replace(/''/g, "'");
-          return { range: r, values: ss.header[title]?.length ? [ss.header[title]] : undefined };
+          const [, quoted, headerOnly] = /^'(.*)'(!1:1)?$/.exec(r)!;
+          const title = quoted.replace(/''/g, "'");
+          return { range: r, values: ss.header[title]?.length ? [ss.header[title], ...(headerOnly ? [] : (ss.rows?.[title] ?? []))] : undefined };
         }) });
+      }
+      const append = /^\/values\/(.+):append$/.exec(m[2]);
+      if (append) {
+        const title = /^'(.*)'!A1$/.exec(decodeURIComponent(append[1]))![1].replace(/''/g, "'");
+        const rows = body.values as unknown[][];
+        if (!ss.header[title]?.length) ss.header[title] = (rows.shift() ?? []).map(String);
+        ((ss.rows ??= {})[title] ??= []).push(...rows);
+        return json(200, { spreadsheetId: m[1] });
       }
     }
     return json(400, { error: { message: `Unhandled ${method} ${url}` } });

@@ -239,11 +239,11 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
             <div className="text-[14px] text-muted">
               {folderUrl ? (
                 <>
-                  {t('Approved documents are filed in one folder per deal, ', 'Les documents approuvés y sont classés, un dossier par affaire, ')}
+                  {t('Approved documents are filed in one folder per deal, and your expense receipts are copied there, ', 'Les documents approuvés y sont classés, un dossier par affaire, et vos justificatifs de frais y sont copiés, ')}
                   <ExtLink href={folderUrl}>{t('open in Drive', 'ouvrir dans Drive')}</ExtLink>
                 </>
               ) : (
-                t('Approved documents are filed there, one folder per deal.', 'Les documents approuvés y sont classés, un dossier par affaire.')
+                t('Approved documents are filed there, one folder per deal, and your expense receipts are copied there.', 'Les documents approuvés y sont classés, un dossier par affaire, et vos justificatifs de frais y sont copiés.')
               )}
               {g.pendingFilings ? <span className="block text-wait">{t(`${g.pendingFilings} approved document(s) wait to be filed: they will be at the next connection.`, `${g.pendingFilings} document(s) approuvé(s) attendent d’être classés : ils le seront à la prochaine connexion.`)}</span> : null}
             </div>

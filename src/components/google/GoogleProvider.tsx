@@ -46,6 +46,7 @@ import {
 import { loadOriginal, usePipeline } from '@/lib/pipeline/usePipeline';
 import { getActiveWorkspace } from '@/lib/store/persistence';
 import type { TradeStore } from '@/lib/store/store';
+import { inTurn } from '@/lib/store/tabLock';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import {
   addPending,
@@ -111,6 +112,10 @@ export type GoogleContextValue = {
 const DISCONNECTED_SNAPSHOT: GoogleAuthSnapshot = { status: 'disconnected', email: null, grantedScopes: [], missingScopes: [], expiresAt: null, error: null };
 const noopSubscribe = () => () => {};
 const disconnectedSnapshot = () => DISCONNECTED_SNAPSHOT;
+/** The workbook is read again this often while Google is connected… */
+const READ_EVERY_MS = 3 * 60_000;
+/** …and when he comes back to the tab after this long. */
+const BACK_AFTER_MS = 60_000;
 const EMPTY_IMPORT: EmailImportState = { running: false, last: null, error: null, needsReconnect: false };
 
 export const GOOGLE_DEFAULT: GoogleContextValue = {
@@ -298,6 +303,7 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
       getAccessToken: () => auth.getAccessToken(),
       onUnauthorized: () => auth.markUnauthorized(),
       today: () => todayRef.current,
+      inTurn: (fn) => inTurn('tradedesk-sheets-sync', fn),
     });
     const unwatch = c.watchStore();
     setCtrl(c);
@@ -310,6 +316,23 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
   const ready = connected && setup.state === 'ready' && !!tree;
   useEffect(() => {
     if (ctrl && ready) void ctrl.syncNow();
+  }, [ctrl, ready]);
+  // What his other devices changed: read every few minutes, and when he comes back to this tab.
+  useEffect(() => {
+    if (!ctrl || !ready) return;
+    const read = () => {
+      if (!ctrl.isSyncing()) void ctrl.syncNow();
+    };
+    const onVisible = () => {
+      const at = ctrl.getSnapshot().lastAttemptAt;
+      if (document.visibilityState === 'visible' && (!at || Date.now() - Date.parse(at) > BACK_AFTER_MS)) read();
+    };
+    const id = setInterval(read, READ_EVERY_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [ctrl, ready]);
 
   // -- pipeline with Drive (e-mail import and filing)

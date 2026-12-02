@@ -1,5 +1,13 @@
 # Features: implemented, partial, planned
 
+## Version 0.4.0, 2 December 2026
+
+| Area | What changed | Tested |
+|---|---|---|
+| Receipts on every device | Each receipt is copied to his own Drive (`07 - Expense Receipts`) while Google is connected, so a photo taken on the phone opens on the laptop and is attached to the request it sends. The expense waits while its receipt is still on the other device; a file changed in Drive is never attached | Unit + browser: a phone and a laptop (two separate browsers) sharing a simulated Drive, workbook and Gmail — **not run with a real Google account yet** (`docs/GOOGLE_SETUP.fr.md`, step 6) |
+| Several devices | The workbook is read again every 3 minutes and when he comes back to the tab (before: only after a local change). A second device takes over the settings of the first (manager, sending device…) instead of listing them as conflicts. Two tabs no longer add the same new row to the workbook twice | Unit + browser |
+| Messages | Short messages at the bottom of the screen have a solid background and stay above the phone's menu; warnings stay 7 seconds | Browser (phone screenshots checked) |
+
 ## Version 0.3.2, 2 December 2026
 
 | Area | What changed | Tested |

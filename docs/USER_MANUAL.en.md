@@ -98,6 +98,9 @@ browser: **download a backup regularly** (same screen).
   - *When*: 10 minutes after the last expense saved, to leave time for corrections. You can choose once
     a week or the 1st of the month, or **Send now**.
   - *Conditions*: TradeDesk open and Google connected. Otherwise the request waits, and the screen says so.
+  - *Receipts photographed on the phone*: connect Google on the phone too (same account). Each receipt is
+    copied to your Drive, and your computer attaches it. If a photo has not arrived yet, the expense waits
+    for it. To send it without its receipt, tick it in the list and send it yourself.
   - *You prefer to send them yourself?* Settings → **By myself**: TradeDesk prepares the e-mail and the
     attachments, you send them.
   - *Reminding your manager*: the message is shown to you and leaves only when you click.

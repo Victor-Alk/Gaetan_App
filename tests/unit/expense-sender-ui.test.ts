@@ -51,7 +51,7 @@ describe.each(['fr', 'en'] as const)('sending states (%s)', (lang) => {
         blockers,
         active: !blockers.length,
         canSendNow: !blockers.length,
-        plan: autoSendPlan(db, settings.expenses, NOW, TODAY),
+        plan: autoSendPlan(db, settings.expenses, NOW, TODAY, sender.receiptHolds),
         nowIso: NOW,
         busy: false,
         sendClaim: async () => ({ status: 'already_sent', reference: '', to: '' }),
@@ -59,6 +59,9 @@ describe.each(['fr', 'en'] as const)('sending states (%s)', (lang) => {
         sendReminder: async () => ({ status: 'sent', nextCheck: TODAY }),
         allowSendingHere: async () => true,
         pause: () => () => {},
+        receiptHolds: new Map(),
+        receiptsToCopy: 0,
+        receiptCopyError: null,
         ...sender,
       };
       return renderToString(createElement(ui.ExpenseSenderStateProvider, { value, children: el })).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
@@ -114,6 +117,34 @@ describe.each(['fr', 'en'] as const)('sending states (%s)', (lang) => {
     expect(html).toContain('/expenses/?tab=claims');
     expect(html).toContain('USD → EUR');
     expect(html).toContain('/settings/?tab=fx');
+  });
+
+  it('says which receipts are missing here, and what to do on the device that has them', () => {
+    const w = world();
+    const photo = w.add({ receipt_id: 'h1', receipt_filename: 'IMG_1.jpg' });
+    const lost = w.add({ receipt_id: 'h2', receipt_drive_id: 'd2' });
+    w.add({ vendor: 'Taxi' });
+    const receiptHolds = new Map([[photo.expense_id, 'receipt_elsewhere' as const], [lost.expense_id, 'receipt_unavailable' as const]]);
+    const laptop = w.render(banner(), { receiptHolds });
+    expect(laptop).toContain(tx('1 expense, EUR 100', '1 dépense, EUR 100'));
+    expect(laptop).toContain(tx('1 expense waits for a receipt still on another device.', '1 dépense attend un justificatif resté sur un autre appareil.'));
+    expect(laptop).toContain(tx('1 expense waits for a receipt that could not be read from your Drive.', '1 dépense attend un justificatif illisible dans votre Drive.'));
+
+    // The phone, which does not send: its photos help only once they are in Drive.
+    const phone = w.render(banner(), { blockers: ['other_device', 'google_disconnected'], receiptsToCopy: 2 });
+    expect(phone).toContain(tx('2 receipts are only on this device', '2 justificatifs ne sont que sur cet appareil'));
+    expect(phone).toContain(tx('Reconnect Google', 'Reconnecter Google'));
+    // The sending device needs no copy to attach its own receipts.
+    expect(w.render(banner(), { receiptsToCopy: 2 })).not.toContain(tx('only on this device', 'que sur cet appareil'));
+    const full = { fr: 'Votre espace Google Drive est plein.', en: 'Your Google Drive storage is full.' };
+    expect(w.render(banner(), { receiptsToCopy: 2, receiptCopyError: full })).toContain(full[lang]);
+
+    // A request made by hand says it too, and the e-mail marks the line.
+    const claim = createClaim(w.store, [photo.expense_id], w.settings, TODAY, []);
+    const html = w.render(createElement(ui.ClaimPanel, { claim }), { receiptHolds });
+    expect(html).toContain(tx('1 receipt(s) still on another device', 'Un justificatif est resté sur un autre appareil'));
+    expect(html).toContain('(justificatif non joint)');
+    expect(html).toContain(tx('The Excel summary is attached, without a receipt.', 'Le tableau Excel est joint, sans justificatif.'));
   });
 
   it('sends nothing from the demo, and stays silent when he sends the requests himself', () => {

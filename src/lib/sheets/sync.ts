@@ -19,7 +19,8 @@
  *     that exists only in the sheet (created on another device) keeps its facts — file hash,
  *     Drive ids, stored file name, dates, version (FACT_COLUMNS); computed figures are always
  *     recomputed locally.
- *  5. An emptied cell never erases a value typed in TradeDesk: it is reported as a conflict.
+ *  5. An emptied cell never erases a value typed in TradeDesk: it is reported as a conflict. The
+ *     Drive id of a file is not typed: when another device replaced the file, it goes with it.
  *  6. Rows removed from the sheet are written back (business records are never deleted).
  *  7. At most one batch update and one append per sheet; 429/5xx answers are retried with
  *     exponential backoff and jitter.
@@ -186,6 +187,15 @@ function factValues(def: WorksheetDef, rec: SheetRecord): Row {
   return out;
 }
 
+/** The Drive copy of a file, and the column that says which file it is the copy of. */
+const COPY_OF: Readonly<Record<string, string>> = { receipt_drive_id: 'receipt_id', photo_drive_id: 'photo_id' };
+
+/** The sheet has another file than before in this row: the old copy's id was emptied on purpose. */
+function fileReplaced(column: string, sheet: Row, base: Row): boolean {
+  const file = COPY_OF[column];
+  return !!file && !isBlank(sheet[file]) && !sameValue(sheet[file], base[file]);
+}
+
 function validate(table: TableName, row: Row): string[] {
   const r = TABLES[table].schema.safeParse(row);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.') || '(row)'}: ${i.message}`);
@@ -259,7 +269,7 @@ export function planSync(input: PlanInput): SyncPlan {
           const localChanged = !sameValue(lv, bv);
           const sheetChanged = !sameValue(s, bv);
           if (sheetChanged && !localChanged) {
-            if (isBlank(s) && !isBlank(lv)) conflict('cleared_in_sheet', bv);
+            if (isBlank(s) && !isBlank(lv) && !fileReplaced(c.name, rec.values, b)) conflict('cleared_in_sheet', bv);
             else patch[c.name] = s;
           } else if (sheetChanged && localChanged) conflict('both_changed', bv);
           // only the local side changed: the sheet is rewritten in phase 2

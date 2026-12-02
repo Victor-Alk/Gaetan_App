@@ -76,15 +76,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback((message: ReactNode, tone: Tone = 'ok') => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t, { id, tone, message }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === 'alert' ? 7000 : 3500);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tone === 'alert' || tone === 'wait' ? 7000 : 3500);
   }, []);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2">
+      {/* Above the phone's bottom menu. */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-end gap-2 lg:bottom-4 lg:left-auto lg:max-w-md">
         {toasts.map((t) => (
-          <div key={t.id} className={cx('pointer-events-auto rounded-full px-4 py-2.5 text-[14px] shadow-lg shadow-black/40 ring-1 ring-inset ring-line-strong', TONE_CLASSES[t.tone], 'bg-raised')}>
-            {t.message}
+          // The state colours are nearly transparent: an opaque ground under them, or the page shows through.
+          <div key={t.id} className="pointer-events-auto overflow-hidden rounded-[20px] bg-raised shadow-lg shadow-black/25">
+            <div className={cx('rounded-[20px] px-4 py-2.5 text-[14.5px] leading-snug ring-1 ring-inset ring-line-strong', TONE_CLASSES[t.tone])}>{t.message}</div>
           </div>
         ))}
       </div>

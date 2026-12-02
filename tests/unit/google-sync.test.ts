@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildDemoDb } from '@/lib/demo/seed';
+import { blankRow } from '@/lib/domain/fields';
 import { emptyDb, TABLES, type TableName } from '@/lib/domain/schemas';
 import { baseKey, createSheetsSync, decodeBase, encodeBase, isBusinessEmpty, NeedsReconnect, type KeyValueStorage, type SheetsSyncOptions } from '@/lib/google';
 import { defaultSettings, readSettings, settingsToRows } from '@/lib/settings';
 import { InMemoryTransport } from '@/lib/sheets/transport';
-import { TradeStore } from '@/lib/store/store';
+import { TradeStore, type NewRow } from '@/lib/store/store';
 
 const TODAY = '2026-12-01';
 const NOW = `${TODAY}T10:00:00.000Z`;
@@ -106,6 +107,46 @@ describe('Sheets sync controller', () => {
     expect(readSettings(db.settings, TODAY).language).toBe('en');
   });
 
+  it('a second device takes the settings of the first, whether or not he already used it', async () => {
+    const settingOf = (s: TradeStore) => readSettings(s.getDb().settings, TODAY);
+    const newWorkspace = () => new TradeStore({ ...emptyDb(), commodities: buildDemoDb(TODAY).commodities, settings: settingsToRows(defaultSettings(TODAY)) }, { now: () => new Date(NOW) });
+    const set = (s: TradeStore, patch: Partial<ReturnType<typeof settingOf>>) => {
+      for (const r of settingsToRows({ ...settingOf(s), ...patch })) s.setSetting(r.key, r.value, { actor: 'user', source: 'test' });
+    };
+    const restored = (c: ReturnType<typeof controller>) => c.getSnapshot().notes.filter((n) => n.kind === 'row_restored');
+    const google = { ...defaultSettings(TODAY).google, client_id: 'x.apps.googleusercontent.com', spreadsheet_id: SS };
+    const laptop = newWorkspace();
+    const e = defaultSettings(TODAY).expenses;
+    set(laptop, { manager_name: 'Marc', expenses: { ...e, manager_email: 'marc@example.com', sender_device: 'laptop' }, google: { ...google, spreadsheet_url: 'https://docs.google.com/a' } });
+    const transport = new InMemoryTransport();
+    const laptopSync = controller(laptop, transport);
+    expect((await laptopSync.syncNow()).ok).toBe(true);
+
+    // Just opened: only the commodities every new workspace has.
+    const phone = newWorkspace();
+    set(phone, { google: { ...google, spreadsheet_url: 'https://drive.google.com/b' } });
+    expect(isBusinessEmpty(phone.getDb())).toBe(true);
+    const sync = controller(phone, transport);
+    await sync.syncNow();
+    expect(sync.getSnapshot()).toMatchObject({ mode: 'import', conflicts: [] });
+    expect(restored(sync)).toEqual([]);
+    expect(settingOf(phone)).toMatchObject({ manager_name: 'Marc', expenses: { sender_device: 'laptop' }, google: { spreadsheet_url: 'https://docs.google.com/a' } });
+
+    // Already used: an expense added before connecting, and his name changed on both sides.
+    const used = newWorkspace();
+    set(laptop, { user_name: 'Gaétan' });
+    await laptopSync.syncNow();
+    set(used, { user_name: 'G.', google: { ...google, spreadsheet_url: 'https://drive.google.com/b' } });
+    used.insert('expenses', blankRow('expenses', { expense_date: TODAY, vendor: 'Taxi', amount: 10, currency: 'EUR', status: 'to_claim' }) as unknown as NewRow<'expenses'>, { actor: 'user', source: 'test' });
+    expect(isBusinessEmpty(used.getDb())).toBe(false);
+    const merge = controller(used, transport);
+    await merge.syncNow();
+    expect(merge.getSnapshot().conflicts.map((c) => [c.id, c.reason])).toEqual([['user_name', 'both_changed']]);
+    expect(restored(merge)).toEqual([]);
+    expect(settingOf(used)).toMatchObject({ user_name: 'G.', manager_name: 'Marc', expenses: { manager_email: 'marc@example.com', sender_device: 'laptop' } });
+    expect(transport.sheets.Expenses).toHaveLength(2);
+  });
+
   it('never runs two syncs at once: calls during a sync share one follow-up sync', async () => {
     const store = demoStore();
     let release!: () => void;
@@ -136,6 +177,31 @@ describe('Sheets sync controller', () => {
     expect(rb.ok && rb.mode).toBe('incremental');
     await sync.whenIdle();
     expect(sync.isSyncing()).toBe(false);
+  });
+
+  it('two open tabs add a new row to the workbook once', async () => {
+    // Both tabs hold the same data (they share it as it is saved) and synchronise at the same moment.
+    const rows = async (inTurn?: SheetsSyncOptions['inTurn']) => {
+      const transport = new InMemoryTransport();
+      const { storage } = memoryStorage();
+      const a = demoStore();
+      await controller(a, transport, { storage }).syncNow();
+      const b = new TradeStore(a.getDb(), { now: () => new Date(NOW) });
+      const tabs = [a, b].map((s) => controller(s, transport, { storage, inTurn }));
+      a.update('companies', a.getDb().companies[0].company_id, { city: 'Korhogo' }, { actor: 'user', source: 'test' });
+      const added = a.insert('companies', { ...a.getDb().companies[0], company_id: 'CO-NEW', company_name: 'Nouvelle (Demo)' }, { actor: 'user', source: 'test' });
+      b.replaceDb(a.getDb());
+      await Promise.all(tabs.map((t) => t.syncNow()));
+      return transport.sheets.Companies.filter((r) => r.includes(added.company_id)).length;
+    };
+    expect(await rows()).toBe(2); // what would happen without taking turns
+    let last: Promise<unknown> = Promise.resolve();
+    const inTurn: SheetsSyncOptions['inTurn'] = (fn) => {
+      const next = last.then(fn);
+      last = next.catch(() => undefined);
+      return next;
+    };
+    expect(await rows(inTurn)).toBe(1);
   });
 
   it('debounces scheduled syncs, and ignores the store changes it applies itself', async () => {

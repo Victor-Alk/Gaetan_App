@@ -64,17 +64,25 @@ n'est **pas** utilisé : ne le copiez nulle part.
 
 1. **Frais → Réglages → Modifier** : le nom et l'adresse e-mail du responsable. Vérifier l'adresse :
    c'est la seule à laquelle TradeDesk écrit.
-2. Cliquer **Envoyer depuis cet appareil**, sur l'appareil où Gaetan dépose ses justificatifs (ils sont
-   joints depuis celui-ci).
+2. Cliquer **Envoyer depuis cet appareil**, sur l'appareil où TradeDesk est le plus souvent ouvert
+   (l'ordinateur, en général).
 3. Premier essai conseillé : mettre sa **propre** adresse comme responsable, enregistrer une petite
    dépense, cliquer **Envoyer maintenant**, et vérifier l'e-mail reçu, le tableau Excel et le
    justificatif. Puis mettre la vraie adresse.
+4. Sur le **téléphone** : ouvrir TradeDesk → **Paramètres → Connexions**, coller le **même** ID client,
+   puis **Connecter Google** avec le même compte. Les réglages arrivent tout seuls. **Ne pas** cliquer
+   « Envoyer plutôt depuis celui-ci » : un seul appareil envoie.
+5. Essai du téléphone : y photographier un reçu dans **Frais** et l'enregistrer. La photo apparaît dans
+   le Drive (`TradeDesk/07 - Expense Receipts`), puis sur l'ordinateur en 3 minutes environ, et elle est
+   jointe à la demande.
 
 ## Au quotidien
 
 - Une demande de remboursement part seulement quand TradeDesk est ouvert et Google connecté. Sinon elle
   attend, et l'écran **Frais** le dit.
-
+- Une photo prise sur le téléphone est jointe une fois copiée dans le Drive : garder TradeDesk ouvert
+  sur le téléphone, Google connecté, quelques secondes après l'enregistrement. Sinon la dépense attend
+  son justificatif.
 - Google limite l'autorisation à environ une heure dans le navigateur : quand le bouton
   **Reconnecter Google** apparaît, un clic suffit.
 - **Documents → À traiter → Importer mes e-mails** récupère les messages commerciaux (selon les

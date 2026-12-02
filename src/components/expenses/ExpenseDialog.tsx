@@ -22,10 +22,9 @@ import { fmtDate } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { FileKind } from '@/lib/pipeline/extractText';
 import { routes } from '@/lib/routes';
-import { getFile } from '@/lib/store/persistence';
 import { ConflictError, type NewRow } from '@/lib/store/store';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { categoryOptions, photoForAi, prepareReceipt, readingNote, RECEIPT_ACCEPT, receiptError, useOpenReceipt, useReceiptAi, type ReceiptFile } from './common';
+import { categoryOptions, photoForAi, prepareReceipt, readingNote, RECEIPT_ACCEPT, receiptError, useLoadReceipt, useOpenReceipt, useReceiptAi, type ReceiptFile } from './common';
 import { useExpenseSender } from './ExpenseSender';
 
 type Draft = {
@@ -106,6 +105,17 @@ function kindOfType(type: string): FileKind {
   return type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : 'jpeg';
 }
 
+/**
+ * The version his change applies to: the one he opened. The Drive copy of the receipt may have been
+ * noted on the expense meanwhile, which is no reason to refuse his change.
+ */
+export function versionToUpdate(now: Expense | undefined, opened: Expense): number {
+  if (!now) return opened.record_version;
+  const ignored = new Set<keyof Expense>(['receipt_drive_id', 'record_version', 'updated_at']);
+  const same = (Object.keys(now) as (keyof Expense)[]).every((k) => ignored.has(k) || now[k] === opened[k]);
+  return same ? now.record_version : opened.record_version;
+}
+
 export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { expense?: Expense | null; receipt?: ReceiptFile | null; onClose: () => void }) {
   const { t, lang } = useT();
   const { store, db, views, today, workspace, settings } = useWorkspace();
@@ -116,6 +126,7 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
   useEffect(() => pauseSending(), [pauseSending]);
   const ai = useReceiptAi();
   const openReceipt = useOpenReceipt();
+  const loadReceipt = useLoadReceipt();
 
   const init = useMemo(() => {
     if (expense) {
@@ -137,15 +148,24 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // An expense edited later: load its stored receipt for the preview and for Claude.
+  // An expense edited later: load its receipt (from his Drive when another device added it) for the
+  // preview and for Claude. `recorded`: what the strip says while it is not there.
+  const [recorded, setRecorded] = useState<'loading' | 'elsewhere' | null>(expense?.receipt_id && !initialReceipt ? 'loading' : null);
+  const loadRef = useRef(loadReceipt);
+  loadRef.current = loadReceipt;
   useEffect(() => {
     if (!expense?.receipt_id || initialReceipt) return;
+    const hash = expense.receipt_id;
     let alive = true;
-    void getFile(expense.receipt_id).then(async (f) => {
-      if (!f || !alive) return;
-      const bytes = new Uint8Array(await f.data.arrayBuffer());
-      if (alive) setReceipt({ hash: f.hash, name: f.name, type: f.type, kind: kindOfType(f.type), bytes, text: '', pageCount: null, stored: true, reading: null });
-    });
+    void loadRef
+      .current(expense)
+      .catch(() => null)
+      .then((f) => {
+        if (!alive) return;
+        setRecorded(f ? null : 'elsewhere');
+        // A file he attached meanwhile stays.
+        if (f) setReceipt((now) => now ?? { hash, name: f.name, type: f.type, kind: kindOfType(f.type), bytes: f.bytes, text: '', pageCount: null, stored: true, reading: null });
+      });
     return () => {
       alive = false;
     };
@@ -243,7 +263,7 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
   const savedText = () => {
     if (sender.active) {
       const now = new Date().toISOString();
-      const when = nextSendText(autoSendPlan(store.getDb(), settings.expenses, now, today), now, lang);
+      const when = nextSendText(autoSendPlan(store.getDb(), settings.expenses, now, today, sender.receiptHolds), now, lang);
       const who = settings.manager_name.trim() || settings.expenses.manager_email;
       if (when) return t(`Expense saved. It leaves by itself ${when}, to ${who}.`, `Dépense enregistrée. Envoi automatique ${when}, à ${who}.`);
     }
@@ -263,11 +283,12 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
     const sources = Object.values(prov).map((p) => p?.source);
     const filledBy: Expense['filled_by'] = sources.includes('ai') ? 'ai' : sources.includes('text') ? 'text' : (expense?.filled_by ?? 'manual');
     const ctx = { actor: 'user' as const, source: filledBy === 'ai' ? 'expenses:ai-proposal-checked' : 'expenses' };
-    const receiptFields = receipt && receipt.stored ? { receipt_id: receipt.hash, receipt_filename: receipt.name } : receipt ? { receipt_filename: receipt.name } : {};
+    // Another file than the recorded one: its copy in Drive is not this receipt any more.
+    const receiptFields: Partial<Expense> = !receipt || receipt.hash === expense?.receipt_id ? {} : { receipt_id: receipt.stored ? receipt.hash : null, receipt_drive_id: null, receipt_filename: receipt.name };
     try {
       if (expense) {
         const status = expense.claim_id || (expense.status !== 'to_claim' && expense.status !== 'not_claimable') ? expense.status : draft.paid_with === 'company_card' ? 'not_claimable' : 'to_claim';
-        store.update('expenses', expense.expense_id, { ...draft, ...receiptFields, status, filled_by: filledBy }, { ...ctx, expectedVersion: expense.record_version });
+        store.update('expenses', expense.expense_id, { ...draft, ...receiptFields, status, filled_by: filledBy }, { ...ctx, expectedVersion: versionToUpdate(store.get('expenses', expense.expense_id), expense) });
         if (expense.claim_id) refreshClaimTotal(store, expense.claim_id, store.getDb().fxRates);
         toast(t('Expense updated.', 'Dépense mise à jour.'));
       } else {
@@ -290,7 +311,7 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
 
   const form = (
     <div className="flex min-w-0 flex-col gap-4">
-      <ReceiptStrip receipt={receipt} attaching={attaching} onAttach={() => fileRef.current?.click()} onOpen={() => (receipt?.stored ? void openReceipt({ receipt_id: receipt.hash, receipt_filename: receipt.name }) : undefined)} />
+      <ReceiptStrip receipt={receipt} attaching={attaching} onAttach={() => fileRef.current?.click()} recorded={recorded ? { name: expense?.receipt_filename ?? t('Receipt', 'Justificatif'), state: recorded } : null} onOpen={() => (receipt?.stored ? void openReceipt({ receipt_id: receipt.hash, receipt_drive_id: null, receipt_filename: receipt.name }) : undefined)} />
       <input ref={fileRef} type="file" accept={RECEIPT_ACCEPT} className="hidden" aria-label={t('Attach a receipt', 'Joindre un justificatif')} onChange={(e) => {
         const f = e.target.files?.[0];
         e.target.value = '';
@@ -399,12 +420,21 @@ function Provenance({ p }: { p: Prov }) {
   );
 }
 
-function ReceiptStrip({ receipt, attaching, onAttach, onOpen }: { receipt: ReceiptFile | null; attaching: boolean; onAttach: () => void; onOpen: () => void }) {
+function ReceiptStrip({ receipt, recorded, attaching, onAttach, onOpen }: { receipt: ReceiptFile | null; /** The expense has a receipt whose file is not here (yet). */ recorded: { name: string; state: 'loading' | 'elsewhere' } | null; attaching: boolean; onAttach: () => void; onOpen: () => void }) {
   const { t } = useT();
   if (!receipt)
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-sunken/60 px-3 py-2 ring-1 ring-inset ring-line">
-        <span className="text-[14px] text-muted">{t('No receipt attached.', 'Aucun justificatif joint.')}</span>
+        <span className="min-w-0 text-[14px] text-muted">
+          {recorded ? (
+            <>
+              <span className="break-words text-ink-2">{recorded.name}</span>
+              {recorded.state === 'loading' ? t(', loading…', ', chargement…') : t(', on another device or unreadable in your Drive.', ', sur un autre appareil ou illisible dans votre Drive.')}
+            </>
+          ) : (
+            t('No receipt attached.', 'Aucun justificatif joint.')
+          )}
+        </span>
         <Button size="sm" variant="ghost" icon={attaching ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />} disabled={attaching} onClick={onAttach}>
           {t('Attach a receipt', 'Joindre un justificatif')}
         </Button>

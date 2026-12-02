@@ -213,7 +213,11 @@ export class TradeStore {
     table: T,
     id: string,
     patch: Partial<RowOf<T>>,
-    ctx: WriteContext & { expectedVersion?: number },
+    ctx: WriteContext & {
+      expectedVersion?: number;
+      /** For a note TradeDesk adds about the record (where its copy is), not a change of the record: `updated_at` stays. */
+      keepUpdatedAt?: boolean;
+    },
   ): RowOf<T> {
     const current = this.get(table, id) as (RowOf<T> & { record_version: number }) | undefined;
     if (!current) throw new NotFoundError(table, id);
@@ -230,7 +234,7 @@ export class TradeStore {
       ...current,
       ...patch,
       [TABLES[table].idField]: id,
-      updated_at: this.now(),
+      updated_at: ctx.keepUpdatedAt ? (current as unknown as { updated_at: string }).updated_at : this.now(),
       record_version: current.record_version + 1,
     });
     this.setTable(

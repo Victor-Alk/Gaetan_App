@@ -7,6 +7,7 @@
 import { BedDouble, CarTaxiFront, FlaskConical, Fuel, Paperclip, PenLine, Plane, Receipt, Smartphone, Stamp, UtensilsCrossed, Wine, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { translateError } from '@/components/documents/translate';
+import { useGoogle } from '@/components/google/GoogleProvider';
 import { useToast } from '@/components/ui/overlay';
 import { Badge, cx, type Tone } from '@/components/ui/ui';
 import { aiAvailability, type AiAvailability, type AiRunContext } from '@/lib/ai/client';
@@ -18,7 +19,8 @@ import { useT } from '@/lib/i18n';
 import type { Ops } from '@/lib/ops';
 import { detectFileKind, extractText, mimeOf, type FileKind } from '@/lib/pipeline/extractText';
 import { readPdfInBrowser } from '@/lib/pipeline/pdfText';
-import { getFile, putFile, sha256Hex, type WorkspaceKind } from '@/lib/store/persistence';
+import { loadReceipt, type ReceiptBytes } from '@/lib/receipts';
+import { putFile, sha256Hex, type WorkspaceKind } from '@/lib/store/persistence';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 
 // ---------------------------------------------------------------- categories
@@ -82,30 +84,52 @@ export function ClaimStatusBadge({ claim, tone }: { claim: ExpenseClaim; tone: T
 
 // ---------------------------------------------------------------- receipts
 
-/** Opens the receipt kept in this browser (IndexedDB) in a new tab. */
+type ReceiptRef = Pick<Expense, 'receipt_id' | 'receipt_drive_id' | 'receipt_filename'>;
+
+/** The receipt's file: from this browser, or from his Drive (lib/receipts.ts). Throws when Drive does not answer. */
+export function useLoadReceipt(): (x: ReceiptRef) => Promise<ReceiptBytes | null> {
+  const { workspace } = useWorkspace();
+  const { client } = useGoogle();
+  return useCallback((x) => loadReceipt(x, client, { workspace }), [client, workspace]);
+}
+
+const driveViewUrl = (id: string) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+
+/** Opens the receipt in a new tab: the file itself, or its page in his Drive when TradeDesk cannot fetch it. */
 export function useOpenReceipt() {
   const toast = useToast();
   const { t } = useT();
+  const load = useLoadReceipt();
   return useCallback(
-    async (x: Pick<Expense, 'receipt_id' | 'receipt_filename'>) => {
+    async (x: ReceiptRef) => {
       // Open the tab first, inside the click, so pop-up blockers let it through.
       const win = window.open('', '_blank');
-      const f = x.receipt_id ? await getFile(x.receipt_id) : null;
-      if (!f) {
+      const go = (url: string) => {
+        if (win) win.location.href = url;
+        else window.location.href = url;
+      };
+      const f = await load(x).catch(() => null);
+      if (f) {
+        const url = URL.createObjectURL(new Blob([f.bytes.slice()], { type: f.type }));
+        go(url);
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } else if (x.receipt_drive_id) go(driveViewUrl(x.receipt_drive_id));
+      else {
         win?.close();
-        toast(t('This receipt is not stored in this browser.', 'Ce justificatif n’est pas enregistré dans ce navigateur.'), 'wait');
-        return;
+        toast(
+          t(
+            'This receipt is on the device where you added it. Open TradeDesk there with Google connected: it will be copied to your Drive.',
+            'Ce justificatif est sur l’appareil où vous l’avez ajouté. Ouvrez-y TradeDesk avec Google connecté : il sera copié dans votre Drive.',
+          ),
+          'wait',
+        );
       }
-      const url = URL.createObjectURL(f.data);
-      if (win) win.location.href = url;
-      else window.location.href = url;
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     },
-    [toast, t],
+    [load, toast, t],
   );
 }
 
-/** A receipt link on an expense row: opens the stored file, or names a file kept elsewhere. */
+/** A receipt link on an expense row: opens the file, or names one that was never stored. */
 export function ReceiptLink({ expense }: { expense: Expense }) {
   const { t } = useT();
   const open = useOpenReceipt();
@@ -118,14 +142,14 @@ export function ReceiptLink({ expense }: { expense: Expense }) {
     );
   if (expense.receipt_drive_id)
     return (
-      <a href={`https://drive.google.com/file/d/${encodeURIComponent(expense.receipt_drive_id)}/view`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+      <a href={driveViewUrl(expense.receipt_drive_id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
         <Paperclip size={12.5} className="shrink-0" />
         {t('Receipt (Drive)', 'Justificatif (Drive)')}
       </a>
     );
   if (expense.receipt_filename)
     return (
-      <span className="inline-flex max-w-full items-center gap-1 text-muted" title={t('The file is not stored in this browser.', 'Le fichier n’est pas enregistré dans ce navigateur.')}>
+      <span className="inline-flex max-w-full items-center gap-1 text-muted" title={t('The file was not stored.', 'Le fichier n’a pas été enregistré.')}>
         <Paperclip size={12.5} className="shrink-0" />
         <span className="truncate">{expense.receipt_filename}</span>
       </span>

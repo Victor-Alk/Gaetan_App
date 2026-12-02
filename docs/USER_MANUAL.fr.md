@@ -104,6 +104,10 @@ Vos données restent dans ce navigateur : **téléchargez une sauvegarde réguli
   - *Quand* : 10 minutes après la dernière dépense enregistrée, le temps de corriger. Vous pouvez
     choisir une fois par semaine ou le 1er du mois, ou **Envoyer maintenant**.
   - *Conditions* : TradeDesk ouvert et Google connecté. Sinon la demande attend, et l'écran vous le dit.
+  - *Reçus photographiés avec le téléphone* : connectez aussi Google sur le téléphone (même compte).
+    Chaque justificatif est copié dans votre Drive, et l'ordinateur le joint. Si une photo n'est pas
+    encore arrivée, la dépense l'attend. Pour l'envoyer sans justificatif, cochez-la dans la liste et
+    envoyez-la vous-même.
   - *Vous préférez envoyer vous-même ?* Réglages → **Par moi-même** : TradeDesk prépare l'e-mail et les
     pièces jointes, vous les envoyez.
   - *Relancer votre responsable* : le message vous est montré, il part seulement quand vous cliquez.

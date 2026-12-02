@@ -80,6 +80,7 @@ export const DRIVE_ROOT_FOLDERS = [
   '04 - Contract Templates',
   '05 - Reports',
   '06 - Backups',
+  '07 - Expense Receipts',
   '99 - Documents Awaiting Classification',
 ] as const;
 

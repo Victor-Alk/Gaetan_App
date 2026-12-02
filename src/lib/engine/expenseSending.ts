@@ -5,6 +5,8 @@
  *  - Pending: expenses to claim that are not in a request yet. Those with no amount, or in a
  *    currency with no recorded rate to the request currency, are held back (never guessed) and
  *    named on the screen; the others go together in one request.
+ *  - Receipts out of reach: an expense whose receipt is still on another device, or cannot be had
+ *    from Drive, waits for it. Only the sending browser knows: it passes `receipts`.
  *  - 'on_save': the request leaves `auto_delay_minutes` after the last pending expense was saved
  *    or changed, so a batch of receipts entered together makes one e-mail, and a correction made
  *    straight after saving still goes in.
@@ -20,7 +22,14 @@ import { convert } from './finance';
 
 export const RETRY_MINUTES = 10;
 
-export type HeldReason = 'no_amount' | 'no_rate';
+/** Why the receipt of an expense cannot be attached from this browser. */
+export type ReceiptHold =
+  /** Added on another device, which has not copied it to his Drive yet. */
+  | 'receipt_elsewhere'
+  /** Its copy in Drive was deleted or changed, or Drive does not answer. */
+  | 'receipt_unavailable';
+
+export type HeldReason = 'no_amount' | 'no_rate' | ReceiptHold;
 
 export type AutoSendPlan = {
   schedule: ExpenseSettings['auto_schedule'];
@@ -68,13 +77,15 @@ const firstOfNextMonth = (today: string) => {
 
 const minutesBetween = (fromIso: string, toIso: string) => (Date.parse(toIso) - Date.parse(fromIso)) / 60_000;
 
-export function autoSendPlan(db: Db, s: ExpenseSettings, nowIso: string, today: string): AutoSendPlan {
+/** `receipts`: expenses whose receipt cannot be attached from this browser now. */
+export function autoSendPlan(db: Db, s: ExpenseSettings, nowIso: string, today: string, receipts: ReadonlyMap<string, ReceiptHold> = new Map()): AutoSendPlan {
   const currency = s.claim_currency || 'EUR';
   const ready: Expense[] = [];
   const held: AutoSendPlan['held'] = [];
   for (const x of pendingExpenses(db)) {
     if (x.amount === null) held.push({ expense: x, reason: 'no_amount' });
     else if (convert(x.amount, x.currency ?? currency, currency, db.fxRates).value === null) held.push({ expense: x, reason: 'no_rate' });
+    else if (receipts.has(x.expense_id)) held.push({ expense: x, reason: receipts.get(x.expense_id)! });
     else ready.push(x);
   }
 

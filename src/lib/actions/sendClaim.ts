@@ -1,7 +1,7 @@
 /**
  * Sending a reimbursement request (and its follow-up) from the trader's Gmail. The content is the
  * same as the draft he used to send himself: the e-mail of engine/expenses.ts claimEmail, the Excel
- * summary and the receipts kept in this browser.
+ * summary and the receipts (from this browser, or from his Drive when another device added them).
  *
  * Safeguards (docs/SECURITY.md, "Envoi des demandes de remboursement"):
  *  - Only to the manager address saved in Frais → Réglages, one plain address, checked here.
@@ -16,10 +16,10 @@
 import { addBusinessDays } from '../dates';
 import type { Expense } from '../domain/schemas';
 import { claimEmail, claimReminderEmail, claimTotals, expensesOfClaim, expensesSheet } from '../engine/expenses';
-import { safeFilename } from '../export/download';
 import { buildXlsx, XLSX_MIME } from '../export/xlsx';
 import { buildMime, findSentByReference, isPlainEmail, sendMime, threadHeaders, type MailAttachment } from '../google/gmailSend';
 import { describeGoogleError, isNeedsReconnect, type Bilingual, type GoogleClient } from '../google/http';
+import { uniqueReceiptName, type ReceiptBytes } from '../receipts';
 import type { AppSettings } from '../settings';
 import { workCalendar } from '../settings';
 import type { TradeStore, WriteContext } from '../store/store';
@@ -27,8 +27,6 @@ import { handOverToHim, markClaimSent, recordSendAttempt, recordSendFailure, ref
 
 /** Receipts beyond this total stay out of the e-mail (they are named in it); Gmail refuses very large messages. */
 export const MAX_ATTACHMENT_BYTES = 18 * 1024 * 1024;
-
-export type ReceiptBytes = { name: string; type: string; bytes: Uint8Array };
 
 export type SendDeps = {
   store: TradeStore;
@@ -39,7 +37,7 @@ export type SendDeps = {
   now: () => string;
   /** The connected Google address, for the From header. */
   from?: string | null;
-  /** The receipt file kept in this browser (IndexedDB), or null. */
+  /** The receipt: from this browser, or from his Drive when another device added it; null when it cannot be had. */
   loadReceipt: (x: Expense) => Promise<ReceiptBytes | null>;
   /** Paramètres → Connexions → Test de fiabilité: behave as if Gmail were down. */
   simulateOutage?: boolean;
@@ -60,16 +58,6 @@ const ALREADY_THERE: Bilingual = {
   en: 'A request with this reference is already in your sent messages: TradeDesk did not send it a second time. Check, then mark it as sent or send it yourself.',
 };
 const NO_EMAIL: Bilingual = { fr: 'L’adresse e-mail de votre responsable manque ou n’est pas valable (Frais, Réglages).', en: 'Your manager’s e-mail address is missing or not valid (Expenses, Settings).' };
-
-/** File names for the receipts: "2026-11-18 Hôtel Ivoire.pdf", made unique. */
-function receiptName(x: Expense, file: ReceiptBytes, used: Set<string>): string {
-  const base = safeFilename(`${x.expense_date ?? ''} ${x.vendor ?? x.description ?? 'justificatif'}`).slice(0, 70) || 'justificatif';
-  const ext = file.name.match(/\.[a-z0-9]{2,5}$/i)?.[0] ?? (file.type === 'application/pdf' ? '.pdf' : file.type === 'image/png' ? '.png' : '.jpg');
-  let name = `${base}${ext}`;
-  for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} (${i})${ext}`;
-  used.add(name.toLowerCase());
-  return name;
-}
 
 /**
  * Sends one request in preparation with Gmail and records it as sent. `method`: 'auto' when the
@@ -140,7 +128,7 @@ export async function sendClaimWithGmail(deps: SendDeps, claimId: string, method
         notAttached.add(x.expense_id);
         continue;
       }
-      attachments.push({ name: receiptName(x, file, used), type: file.type, bytes: file.bytes });
+      attachments.push({ name: uniqueReceiptName(x, file, used), type: file.type, bytes: file.bytes });
       size += file.bytes.length;
       receipts++;
     }

@@ -214,6 +214,21 @@ export async function getFile(hash: string): Promise<StoredFile | null> {
   });
 }
 
+/** Whether the file is in this browser, without reading it. */
+export async function hasFile(hash: string): Promise<boolean> {
+  const db = await openFiles();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).count(hash);
+      req.onsuccess = () => resolve(req.result > 0);
+      req.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 export async function deleteFilesOf(ws: WorkspaceKind): Promise<void> {
   const db = await openFiles();
   if (!db) return;

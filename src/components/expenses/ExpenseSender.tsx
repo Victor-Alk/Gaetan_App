@@ -8,6 +8,9 @@
  *    change; one tab at a time (Web Locks);
  *  - "Envoyer avec Gmail" on his click, for a request in preparation or a selection of expenses;
  *  - the follow-up to the manager, on his click.
+ * The receipts are attached from this browser, or from his Drive when another device added them
+ * (useReceiptCopies.ts copies them there). An automatic request never leaves without a receipt that
+ * exists: the expense waits until the file can be had, and the screen says so.
  * Nothing runs in the demo workspace. The sending itself is lib/actions/sendClaim.ts.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -16,10 +19,14 @@ import { useToast } from '@/components/ui/overlay';
 import { createClaim } from '@/lib/actions/expenses';
 import { sendClaimWithGmail, sendReminderWithGmail, type ReminderResult, type SendDeps, type SendResult } from '@/lib/actions/sendClaim';
 import type { Expense } from '@/lib/domain/schemas';
-import { autoSendBlockers, autoSendPlan, canSendOnClick, type AutoSendPlan, type SendBlocker } from '@/lib/engine/expenseSending';
+import { autoSendBlockers, autoSendPlan, canSendOnClick, pendingExpenses, RETRY_MINUTES, type AutoSendPlan, type ReceiptHold, type SendBlocker } from '@/lib/engine/expenseSending';
 import { fmtMoney } from '@/lib/format';
-import { getActiveWorkspace, getFile } from '@/lib/store/persistence';
+import { isNeedsReconnect, type Bilingual } from '@/lib/google/http';
+import { loadReceipt } from '@/lib/receipts';
+import { getActiveWorkspace } from '@/lib/store/persistence';
+import { exclusively } from '@/lib/store/tabLock';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
+import { useReceiptCopies } from './useReceiptCopies';
 
 const DEVICE_KEY = 'tradedesk.v1.deviceId';
 const LOCK_NAME = 'tradedesk-expense-send';
@@ -38,31 +45,6 @@ function readDeviceId(): string | null {
   } catch {
     return null;
   }
-}
-
-type LockManager = { request: (name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => Promise<void>) => Promise<void> };
-
-/** Long enough for the other tabs to receive what this one just saved (saved after 150 ms). */
-const SETTLE_MS = 600;
-
-/**
- * Runs fn in one tab at a time (false: another tab is sending). The lock is kept a moment after, so
- * that the other tabs know the request has left before they may send anything.
- */
-async function exclusively(fn: () => Promise<void>): Promise<boolean> {
-  const locks = (typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined) ?? null;
-  if (!locks) {
-    await fn();
-    return true;
-  }
-  let ran = false;
-  await locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
-    if (!lock) return;
-    ran = true;
-    await fn();
-    await new Promise((r) => setTimeout(r, SETTLE_MS));
-  });
-  return ran;
 }
 
 export type ExpenseSenderValue = {
@@ -86,7 +68,16 @@ export type ExpenseSenderValue = {
   allowSendingHere: () => Promise<boolean>;
   /** Holds the automatic sending (an expense form is open); call the returned function to release it. */
   pause: () => () => void;
+  /** Expenses whose receipt cannot be attached from this browser now, and why. */
+  receiptHolds: ReadonlyMap<string, ReceiptHold>;
+  /** Receipts of this browser not copied to his Drive yet, and why the last copy failed. */
+  receiptsToCopy: number;
+  receiptCopyError: Bilingual | null;
 };
+
+/** A receipt Drive could not give, remembered until the file or its copy changes. */
+const receiptKey = (x: Expense) => `${x.receipt_id}|${x.receipt_drive_id}`;
+const isRecent = (at: string | undefined, nowIso: string) => !!at && Date.parse(nowIso) - Date.parse(at) < RETRY_MINUTES * 60_000;
 
 const EMPTY_PLAN: AutoSendPlan = { schedule: 'on_save', ready: [], held: [], due: false, dueAt: null, retry: [], waitingRetry: [] };
 
@@ -110,6 +101,9 @@ const NOT_AVAILABLE: ExpenseSenderValue = {
   sendReminder: async () => ({ status: 'failed', error: { fr: 'Indisponible ici.', en: 'Not available here.' }, reconnect: false }),
   allowSendingHere: async () => false,
   pause: () => () => {},
+  receiptHolds: new Map(),
+  receiptsToCopy: 0,
+  receiptCopyError: null,
 };
 
 export function useExpenseSender(): ExpenseSenderValue {
@@ -164,15 +158,24 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
   // The real current day: a tab left open overnight must not work with yesterday's date.
   const today = nowIso.slice(0, 10);
   const e = settings.expenses;
-  const plan = useMemo(() => (local ? autoSendPlan(db, e, nowIso, today) : EMPTY_PLAN), [local, db, e, nowIso, today]);
+  // Receipts still on another device, and those Drive could not give at the last try (tried again
+  // every RETRY_MINUTES).
+  const copies = useReceiptCopies();
+  const [refused, setRefused] = useState<ReadonlyMap<string, string>>(new Map());
+  const receiptHolds = useMemo(() => {
+    const m = new Map<string, ReceiptHold>(copies.elsewhere);
+    for (const x of refused.size ? pendingExpenses(db) : []) if (isRecent(refused.get(receiptKey(x)), nowIso)) m.set(x.expense_id, x.receipt_drive_id ? 'receipt_unavailable' : 'receipt_elsewhere');
+    return m;
+  }, [copies.elsewhere, refused, db, nowIso]);
+  const plan = useMemo(() => (local ? autoSendPlan(db, e, nowIso, today, receiptHolds) : EMPTY_PLAN), [local, db, e, nowIso, today, receiptHolds]);
   const senderInput = { settings: e, deviceId, google: { available: local && google.available, configured: google.configured, connected: google.phase === 'connected', canSend: google.canSendMail } };
   const blockers = autoSendBlockers(senderInput);
   const active = local && blockers.length === 0 && !!google.sendClient;
   const canSendNow = local && canSendOnClick(senderInput) && !!google.sendClient;
 
   // Fresh values for the async work.
-  const ref = useRef({ settings, google, ops: ws.ops });
-  ref.current = { settings, google, ops: ws.ops };
+  const ref = useRef({ settings, google, ops: ws.ops, receiptHolds });
+  ref.current = { settings, google, ops: ws.ops, receiptHolds };
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
 
@@ -186,10 +189,7 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
       today: new Date().toISOString().slice(0, 10),
       now: () => new Date().toISOString(),
       from: g.email,
-      loadReceipt: async (x: Expense) => {
-        const f = x.receipt_id ? await getFile(x.receipt_id) : null;
-        return f ? { name: f.name, type: f.type, bytes: new Uint8Array(await f.data.arrayBuffer()) } : null;
-      },
+      loadReceipt: (x: Expense) => loadReceipt(x, ref.current.google.client),
       simulateOutage: ref.current.ops.simulateOutage.gmail,
     };
   }, [store]);
@@ -220,26 +220,26 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
   );
 
   // -- automatic sending
-  const holds = useRef(0);
+  const holdsRef = useRef(0);
   const pause = useCallback(() => {
-    holds.current++;
+    holdsRef.current++;
     let released = false;
     return () => {
       if (released) return;
       released = true;
-      holds.current--;
+      holdsRef.current--;
     };
   }, []);
 
   const runAuto = useCallback(async () => {
-    if (busyRef.current || holds.current > 0) return;
+    if (busyRef.current || holdsRef.current > 0) return;
     busyRef.current = true;
     setBusy(true);
     try {
-      await exclusively(async () => {
+      await exclusively(LOCK_NAME, async () => {
         const s = ref.current.settings;
         const now = new Date().toISOString();
-        const p = autoSendPlan(store.getDb(), s.expenses, now, now.slice(0, 10));
+        const p = autoSendPlan(store.getDb(), s.expenses, now, now.slice(0, 10), ref.current.receiptHolds);
         for (const c of p.retry) {
           const d = deps();
           if (!d) return;
@@ -250,7 +250,24 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
         if (p.due && p.ready.length) {
           const d = deps();
           if (!d) return;
-          const claim = createClaim(store, p.ready.map((x) => x.expense_id), s, now.slice(0, 10), store.getDb().fxRates, { actor: 'system', source: 'expenses:auto-send' }, { sendMethod: 'auto' });
+          // Every receipt must be at hand (fetched from Drive now if another device added it).
+          const missing: Expense[] = [];
+          for (const x of p.ready) {
+            if (!x.receipt_id) continue;
+            try {
+              if (!(await d.loadReceipt(x))) missing.push(x);
+            } catch (err) {
+              if (isNeedsReconnect(err)) return;
+              missing.push(x);
+            }
+          }
+          if (missing.length) setRefused((m) => new Map([...[...m].filter(([, at]) => isRecent(at, now)), ...missing.map((x) => [receiptKey(x), now] as const)]));
+          // Read again: the files took a moment to arrive, and he may have changed something.
+          const holds = new Map<string, ReceiptHold>(ref.current.receiptHolds);
+          for (const x of missing) holds.set(x.expense_id, 'receipt_unavailable');
+          const q = autoSendPlan(store.getDb(), s.expenses, new Date().toISOString(), now.slice(0, 10), holds);
+          if (holdsRef.current > 0 || !q.due || !q.ready.length || getActiveWorkspace() !== 'local') return;
+          const claim = createClaim(store, q.ready.map((x) => x.expense_id), s, now.slice(0, 10), store.getDb().fxRates, { actor: 'system', source: 'expenses:auto-send' }, { sendMethod: 'auto' });
           reportAuto(await sendClaimWithGmail(d, claim.claim_id, 'auto'), null);
         }
       });
@@ -274,7 +291,7 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
     setBusy(true);
     try {
       let out = unavailable;
-      await exclusively(async () => {
+      await exclusively(LOCK_NAME, async () => {
         out = await fn();
       });
       return out;
@@ -344,6 +361,9 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
     sendReminder,
     allowSendingHere,
     pause,
+    receiptHolds,
+    receiptsToCopy: copies.toCopy,
+    receiptCopyError: copies.error,
   };
   return <SenderCtx.Provider value={value}>{children}</SenderCtx.Provider>;
 }

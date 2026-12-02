@@ -30,9 +30,11 @@ computer. GitHub Pages cannot set HTTP security headers.
 * **Exchange rates**: once a day the app asks api.frankfurter.dev for reference rates. Only currency
   codes are sent; the request can be switched off (Marché → Prix de référence). EUR ↔ XOF always uses
   the fixed BCEAO parity.
-* **Receipts and photos**: kept in the browser's file store (IndexedDB); partner photos are also copied
-  to his own Drive when Google is connected (receipts are not yet). Partner logos are never fetched from the internet (no favicon service), so
-  partner names do not leave the app. A receipt is sent to Anthropic only when he clicks "Lire avec
+* **Receipts and photos**: kept in the browser's file store (IndexedDB) and, when Google is connected,
+  copied to his own Drive: receipts in `07 - Expense Receipts`, partner photos in `03 - Companies`.
+  TradeDesk never shares a Drive file. Deleting an expense in TradeDesk does not delete its copy in
+  Drive: he deletes it there. Partner logos are never fetched from the internet (no favicon service),
+  so partner names do not leave the app. A receipt is sent to Anthropic only when he clicks "Lire avec
   Claude", with the session key and the consent already required for documents.
 * **Morning summary (Google Apps Script)**: runs in his own Google account, only reads his workbook
   and e-mails only him (`Session.getEffectiveUser()`); no AI, no third party. Installed and removed by
@@ -67,11 +69,17 @@ themselves**. Everything else in the brief stands. The exception is kept narrow 
   without an answer is looked up in Sent mail first. Before any automatic send, Sent mail is also
   searched for the reference; if it is there (an old backup was restored, for example), TradeDesk stops
   and leaves the request to him.
+* **The right receipt.** Receipts are attached from the sending browser, or from his Drive when another
+  device added them. A file from Drive is used only if it is exactly the one recorded on the expense
+  (SHA-256): one replaced or edited in Drive is never attached in its place. An expense whose receipt
+  cannot be had yet waits, and the screen says what to do; an automatic request never leaves without a
+  receipt that exists, unless the attachments exceed 18 MB (the e-mail then names the missing ones).
 * **Traceable.** Attempts, errors and sends are written to the history, with who sent (TradeDesk or
   him) and the Gmail message ids. E-mail bodies are not logged.
 
 Not tested with a real Gmail account yet: the tests use a simulated Gmail. To check with the first real
-connection: that a request arrives with its attachments, the sender name Gmail shows, and that
+connection: that a request arrives with its attachments, that a photo taken on the phone reaches the
+laptop through Drive, the sender name Gmail shows, and that
 searching Sent mail by reference finds it.
 
 ## Server-hosted stage (required before real multi-device use)
