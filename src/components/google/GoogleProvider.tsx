@@ -31,6 +31,7 @@ import {
   isNeedsReconnect,
   isValidClientId,
   recordDriveFiling,
+  SCOPES,
   type Bilingual,
   type DriveTarget,
   type DriveTree,
@@ -99,6 +100,12 @@ export type GoogleContextValue = {
   /** Files an approved document in Drive now, or when Google is next connected. Never throws. */
   fileDocument: (documentId: string) => void;
   pendingFilings: number;
+  /** Gmail sending was allowed (scope gmail.send) in the current connection. */
+  canSendMail: boolean;
+  /** Gmail client without automatic retries, for sending (a send is never repeated blindly). */
+  sendClient: GoogleClient | null;
+  /** The send permission is asked at the next connection (automatic sending is on). */
+  wantsSendPermission: boolean;
 };
 
 const DISCONNECTED_SNAPSHOT: GoogleAuthSnapshot = { status: 'disconnected', email: null, grantedScopes: [], missingScopes: [], expiresAt: null, error: null };
@@ -134,6 +141,9 @@ export const GOOGLE_DEFAULT: GoogleContextValue = {
   importEmails: async () => {},
   fileDocument: () => {},
   pendingFilings: 0,
+  canSendMail: false,
+  sendClient: null,
+  wantsSendPermission: false,
 };
 
 const GoogleCtx = createContext<GoogleContextValue | null>(null);
@@ -182,6 +192,14 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
   const snap = useSyncExternalStore(auth?.subscribe ?? noopSubscribe, auth?.getSnapshot ?? disconnectedSnapshot, auth?.getServerSnapshot ?? disconnectedSnapshot);
   const connected = snap.status === 'connected';
   const client = useMemo(() => auth?.client() ?? null, [auth]);
+  const sendClient = useMemo(() => auth?.client({ retry: { retries: 0 } }) ?? null, [auth]);
+
+  // Gmail sending (gmail.send) is asked only while Frais → automatic sending is on.
+  const wantSend = local && settings.expenses.sending === 'auto';
+  useEffect(() => {
+    auth?.setExtraScopes(wantSend ? [SCOPES.gmailSend] : []);
+  }, [auth, wantSend]);
+  const canSendMail = connected && snap.grantedScopes.includes(SCOPES.gmailSend);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -520,6 +538,9 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
     importEmails: () => runImport('manual'),
     fileDocument,
     pendingFilings: pending.length,
+    canSendMail,
+    sendClient: canSendMail ? sendClient : null,
+    wantsSendPermission: wantSend,
   };
 
   return <GoogleCtx.Provider value={value}>{children}</GoogleCtx.Provider>;

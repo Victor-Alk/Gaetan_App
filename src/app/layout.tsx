@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { ExpenseSenderProvider } from '@/components/expenses/ExpenseSender';
 import { GoogleProvider } from '@/components/google/GoogleProvider';
 import { AppShell } from '@/components/shell/AppShell';
 import { ServiceWorkerRegistration } from '@/components/shell/Pwa';
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WorkspaceProvider>
           <ToastProvider>
             <GoogleProvider>
-              <AppShell>{children}</AppShell>
+              <ExpenseSenderProvider>
+                <AppShell>{children}</AppShell>
+              </ExpenseSenderProvider>
             </GoogleProvider>
             <ServiceWorkerRegistration />
           </ToastProvider>

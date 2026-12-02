@@ -619,6 +619,19 @@ export const ExpenseClaimSchema = z.object({
   /** When to ask again whether it has been reimbursed (set by "Pas encore"). */
   next_check_date: day,
   gmail_draft_id: text,
+  /**
+   * How it left: 'auto' = sent by TradeDesk with Gmail on its own (Frais → Réglages → Envoi
+   * automatique), 'gmail' = sent with Gmail from TradeDesk on his click, 'manual' = from his own
+   * mail program. Empty while it is being prepared.
+   */
+  send_method: z.enum(['auto', 'gmail', 'manual']).nullable(),
+  /** Gmail ids of the sent message (users.messages.send), for the link and the follow-up in the same thread. */
+  gmail_message_id: text,
+  gmail_thread_id: text,
+  /** Last time TradeDesk tried to send it (ISO time): an attempt with no answer is checked in Sent mail before any new try. */
+  send_attempted_at: stamp,
+  /** Why the last attempt failed, in his language; cleared once sent. */
+  send_error: text,
   notes: text,
   ...META,
 });

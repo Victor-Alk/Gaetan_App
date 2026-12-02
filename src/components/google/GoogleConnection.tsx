@@ -20,7 +20,7 @@ import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { Section } from '../settings/shared';
 import { useGoogle, type GoogleContextValue } from './GoogleProvider';
 import { useNow } from './SyncPill';
-import { displayValue, relativeTime, shortClientId, syncedLabel } from './state';
+import { displayValue, onlySendMissing, relativeTime, shortClientId, syncedLabel } from './state';
 
 export const SETUP_GUIDE_URL = 'https://github.com/Victor-Alk/Gaetan_App/blob/main/docs/GOOGLE_SETUP.fr.md';
 const PERMISSIONS_URL = 'https://myaccount.google.com/permissions';
@@ -35,14 +35,19 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /** What TradeDesk can and cannot reach in his Google account. */
-function AccessList() {
+function AccessList({ sending }: { sending: boolean }) {
   const { t } = useT();
   const can = [
+    ...(sending
+      ? [t('Send your expense requests to your manager, and their follow-up when you click. The address is the one in Expenses, Settings.', 'Envoyer vos demandes de remboursement à votre responsable, et leur relance quand vous cliquez. L’adresse est celle des réglages de Frais.')]
+      : []),
     t('Read your e-mails, read-only, and only those matching your filters (Settings, E-mail).', 'Lire vos e-mails, en lecture seule, et seulement ceux qui correspondent à vos filtres (Paramètres, E-mail).'),
     t('Create and arrange its own files in your Drive: the TradeDesk folder, the documents and the workbook.', 'Créer et ranger ses propres fichiers dans votre Drive : le dossier TradeDesk, les documents et le classeur.'),
   ];
   const cannot = [
-    t('Send, delete or change an e-mail.', 'Envoyer, supprimer ou modifier un e-mail.'),
+    sending
+      ? t('Delete or change an e-mail. Every other message (customers, suppliers, forwarders) stays a draft that you send.', 'Supprimer ou modifier un e-mail. Tous les autres messages (clients, fournisseurs, transitaires) restent des brouillons que vous envoyez.')
+      : t('Send, delete or change an e-mail.', 'Envoyer, supprimer ou modifier un e-mail.'),
     t('See the other files of your Drive, or share any file.', 'Voir les autres fichiers de votre Drive, ou partager un fichier.'),
     t('Keep the access: it lasts about an hour, stays in this tab and is never saved.', 'Garder l’accès : il dure environ une heure, reste dans cet onglet et n’est jamais enregistré.'),
   ];
@@ -487,7 +492,9 @@ export function GoogleConnectionSection() {
               </Button>
             }
           >
-            {g.missingScopes.some((s) => s.includes('gmail')) && g.missingScopes.some((s) => s.includes('drive'))
+            {onlySendMissing(g.missingScopes)
+              ? t('Sending was not allowed: your expense requests cannot leave by themselves. Allow again and tick every box, or choose “By myself” in Expenses, Settings.', 'L’envoi n’a pas été autorisé : vos demandes de remboursement ne peuvent pas partir toutes seules. Autorisez de nouveau en cochant toutes les cases, ou choisissez « Par moi-même » dans les réglages de Frais.')
+              : g.missingScopes.some((s) => s.includes('gmail')) && g.missingScopes.some((s) => s.includes('drive'))
               ? t('Drive and Gmail were not allowed. Reconnect and tick every box.', 'Drive et Gmail n’ont pas été autorisés. Reconnectez et cochez toutes les cases.')
               : g.missingScopes.some((s) => s.includes('gmail'))
                 ? t('Gmail was not allowed: e-mails cannot be imported. Reconnect and tick every box.', 'Gmail n’a pas été autorisé : les e-mails ne peuvent pas être importés. Reconnectez et cochez toutes les cases.')
@@ -524,7 +531,7 @@ export function GoogleConnectionSection() {
         {body}
         {g.phase !== 'demo' ? (
           <div className="border-t border-line pt-5">
-            <AccessList />
+            <AccessList sending={g.wantsSendPermission} />
           </div>
         ) : null}
         {g.phase === 'connected' || g.phase === 'expired' ? (

@@ -86,7 +86,8 @@ export function totalsByCategory(expenses: Expense[], currency: string, fx: FxRa
 }
 
 // ---------------------------------------------------------------------------
-// E-mails (never sent by TradeDesk: the trader sends them himself)
+// E-mails. Sent from his Gmail by TradeDesk when automatic sending is on (decided 2026-12-02,
+// to the manager's address only, see actions/sendClaim.ts), otherwise by the trader himself.
 // ---------------------------------------------------------------------------
 
 export type ClaimEmail = { to: string | null; subject: string; body: string; lang: Lang };
@@ -94,23 +95,33 @@ export type ClaimEmail = { to: string | null; subject: string; body: string; lan
 const firstName = (full: string) => full.trim().split(/\s+/)[0] ?? '';
 const day = (iso: string | null, lang: Lang) => (iso ? formatDate(iso, lang, { withYear: true }) : '');
 
-function lineText(l: ClaimLine, currency: string, lang: Lang): string {
+function lineText(l: ClaimLine, currency: string, lang: Lang, noReceipt = false): string {
   const x = l.expense;
   const what = [x.vendor, x.description].filter(Boolean).join(', ') || (lang === 'fr' ? 'Dépense' : 'Expense');
   const cat = x.category ? ` (${label(ExpenseCategory, x.category, lang).toLowerCase()})` : '';
   const amount = fmtMoney(x.amount, x.currency, lang);
   const conv = l.converted !== null && x.currency && x.currency !== currency ? ` = ${fmtMoney(l.converted, currency, lang)}` : '';
   const missing = l.converted === null ? (lang === 'fr' ? ' (non converti : taux de change manquant)' : ' (not converted: no exchange rate)') : '';
-  return `- ${day(x.expense_date, lang)}, ${what}${cat} : ${amount}${conv}${missing}`.replace(' : ', lang === 'fr' ? ' : ' : ': ');
+  const receipt = noReceipt ? (lang === 'fr' ? ' (justificatif non joint)' : ' (receipt not attached)') : '';
+  return `- ${day(x.expense_date, lang)}, ${what}${cat} : ${amount}${conv}${missing}${receipt}`.replace(' : ', lang === 'fr' ? ' : ' : ': ');
 }
 
-export function claimEmail(args: { claim: Pick<ExpenseClaim, 'claim_reference' | 'currency'>; totals: ClaimTotals; settings: AppSettings; lang?: Lang; attachments?: boolean; receipts?: boolean }): ClaimEmail {
+export function claimEmail(args: {
+  claim: Pick<ExpenseClaim, 'claim_reference' | 'currency'>;
+  totals: ClaimTotals;
+  settings: AppSettings;
+  lang?: Lang;
+  attachments?: boolean;
+  receipts?: boolean;
+  /** Expenses whose receipt does not go with this e-mail (none stored, or too heavy): marked in the list. */
+  notAttached?: ReadonlySet<string>;
+}): ClaimEmail {
   const { claim, totals, settings } = args;
   const lang = args.lang ?? settings.expenses.manager_language;
   const manager = settings.manager_name.trim();
   const me = settings.user_name.trim();
   const total = fmtMoney(totals.total, totals.currency, lang);
-  const lines = totals.lines.map((l) => lineText(l, totals.currency, lang));
+  const lines = totals.lines.map((l) => lineText(l, totals.currency, lang, !!args.notAttached?.has(l.expense.expense_id)));
   const rates = totals.conversions.map((c) => `1 ${c.from} = ${c.rate.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 6 })} ${c.to} (${c.source}${c.date ? `, ${day(c.date, lang)}` : ''})`);
   const attachments = args.attachments ?? true;
   // Without any stored receipt only the Excel summary goes with the e-mail.

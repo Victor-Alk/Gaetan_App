@@ -14,7 +14,7 @@ Vert = terminé · bleu = en cours · orange = en attente · rouge = à traiter 
 
 1. **Priorités du jour** (Vue d'ensemble ou *Tâches et relances*) : pour chaque relance, cliquez
    **Message** pour obtenir un e-mail prêt (en français ou en anglais selon le contact), puis **Copier**
-   ou **Ouvrir dans ma messagerie**. TradeDesk n'envoie jamais rien lui-même. Cliquez **Fait** quand
+   ou **Ouvrir dans ma messagerie**. TradeDesk n'envoie pas ces messages lui-même. Cliquez **Fait** quand
    c'est réglé, ou **Reporter**.
 2. Les relances se créent et se ferment **toutes seules** : quand la réservation est confirmée, la relance
    au transitaire disparaît (elle reste visible dans « Terminées », avec la raison).
@@ -96,9 +96,17 @@ Vos données restent dans ce navigateur : **téléchargez une sauvegarde réguli
 - **Finance** : la trésorerie des 12 prochaines semaines et vos lignes bancaires, avec une alerte à
   80 % d'utilisation.
 - **Frais** : ajoutez une facture (photo ou PDF) ; TradeDesk lit le total, la TVA et la date, et
-  Claude peut compléter si vous le demandez. **Préparer la demande** rédige l'e-mail à votre
-  responsable avec le tableau Excel et les justificatifs. TradeDesk vous demande ensuite **« As-tu été
-  remboursé ? »** jusqu'à ce que ce soit fait.
+  Claude peut compléter si vous le demandez. La demande part ensuite **toute seule** à votre
+  responsable, depuis votre Gmail, avec le tableau Excel et les justificatifs. TradeDesk vous demande
+  ensuite **« Avez-vous été remboursé ? »** jusqu'à ce que ce soit fait.
+  - *Première fois* : dans **Réglages** (sur la page Frais), saisissez l'adresse de votre responsable,
+    puis cliquez **Envoyer depuis cet appareil**. C'est la seule adresse à laquelle TradeDesk écrit.
+  - *Quand* : 10 minutes après la dernière dépense enregistrée, le temps de corriger. Vous pouvez
+    choisir une fois par semaine ou le 1er du mois, ou **Envoyer maintenant**.
+  - *Conditions* : TradeDesk ouvert et Google connecté. Sinon la demande attend, et l'écran vous le dit.
+  - *Vous préférez envoyer vous-même ?* Réglages → **Par moi-même** : TradeDesk prépare l'e-mail et les
+    pièces jointes, vous les envoyez.
+  - *Relancer votre responsable* : le message vous est montré, il part seulement quand vous cliquez.
 - **Navires** : avec votre accès à l'API du transporteur (Hapag-Lloyd, CMA CGM, Maersk), le numéro du
   conteneur suffit pour obtenir navire, IMO et ETA ; vous validez les mises à jour.
 - **Résumé du matin par e-mail** : *Paramètres → Connexions*, copiez le script dans votre classeur

@@ -40,6 +40,8 @@ export const SCOPES = {
   profile: 'profile',
   driveFile: 'https://www.googleapis.com/auth/drive.file',
   gmailReadonly: 'https://www.googleapis.com/auth/gmail.readonly',
+  /** Asked only while Frais → Envoi automatique is on (setExtraScopes): "Send email on your behalf." */
+  gmailSend: 'https://www.googleapis.com/auth/gmail.send',
 } as const;
 
 export const DEFAULT_SCOPES: string[] = [SCOPES.openid, SCOPES.email, SCOPES.profile, SCOPES.driveFile, SCOPES.gmailReadonly];
@@ -214,8 +216,10 @@ export type GoogleAuthOptions = {
 
 export class GoogleAuth {
   readonly clientId: string;
-  private readonly scopes: string[];
-  private readonly required: string[];
+  private readonly baseScopes: string[];
+  private readonly baseRequired: string[];
+  private scopes: string[];
+  private required: string[];
   private readonly loadGis: () => Promise<GisOAuth2>;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -235,8 +239,10 @@ export class GoogleAuth {
 
   constructor(opts: GoogleAuthOptions) {
     this.clientId = opts.clientId.trim();
-    this.scopes = opts.scopes ?? DEFAULT_SCOPES;
-    this.required = opts.requiredScopes ?? REQUIRED_SCOPES;
+    this.baseScopes = opts.scopes ?? DEFAULT_SCOPES;
+    this.baseRequired = opts.requiredScopes ?? REQUIRED_SCOPES;
+    this.scopes = [...this.baseScopes];
+    this.required = [...this.baseRequired];
     this.loadGis = opts.loadGis ?? (() => loadGoogleIdentityServices());
     this.fetchImpl = opts.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
     this.now = opts.now ?? (() => Date.now());
@@ -331,7 +337,8 @@ export class GoogleAuth {
       this.set({ status: 'connecting', error: null });
       const prompt = opts.prompt ?? (this.snapshot.missingScopes.length ? 'consent' : '');
       const hint = opts.loginHint ?? this.snapshot.email ?? undefined;
-      client!.requestAccessToken({ prompt, ...(hint ? { login_hint: hint } : {}) });
+      // The scope is passed on every request: scopes added later (setExtraScopes) need no new client.
+      client!.requestAccessToken({ prompt, scope: this.scopes.join(' '), ...(hint ? { login_hint: hint } : {}) });
     });
   }
 
@@ -423,6 +430,27 @@ export class GoogleAuth {
   /** Called when an API answers 401: the token is forgotten and the UI asks to reconnect. */
   markUnauthorized(): void {
     this.expire('unauthorized');
+  }
+
+  /**
+   * Scopes asked on top of the default ones, and required as well (e.g. gmail.send while automatic
+   * sending is on). The current token is kept; what it lacks shows in missingScopes, and the next
+   * connect() asks for it (prompt 'consent').
+   */
+  setExtraScopes(extra: string[]): void {
+    const scopes = [...new Set([...this.baseScopes, ...extra])];
+    const required = [...new Set([...this.baseRequired, ...extra])];
+    if (scopes.join(' ') === this.scopes.join(' ') && required.join(' ') === this.required.join(' ')) return;
+    this.scopes = scopes;
+    this.required = required;
+    if (!this.token) return;
+    const granted = new Set(this.snapshot.grantedScopes.map(normScope));
+    this.set({ missingScopes: required.filter((s) => !granted.has(normScope(s))) });
+  }
+
+  /** The scopes requested at the next connect(). */
+  requestedScopes(): readonly string[] {
+    return this.scopes;
   }
 
   hasScope(scope: string): boolean {

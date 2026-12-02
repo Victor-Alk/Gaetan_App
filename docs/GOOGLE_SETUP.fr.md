@@ -5,8 +5,9 @@ e-mails commerciaux de Gaetan et ranger les documents dans **son** Google Drive,
 « identifiant client OAuth ». On le crée une fois, gratuitement, avec **le compte Gmail de Gaetan**.
 Aucune carte bancaire n'est nécessaire.
 
-> Ce que TradeDesk pourra faire : lire les e-mails (lecture seule, jamais d'envoi ni de suppression),
-> créer et modifier **uniquement** les fichiers qu'il crée lui-même dans le Drive (le dossier
+> Ce que TradeDesk pourra faire : lire les e-mails (sans jamais en modifier ni en supprimer), envoyer
+> les **demandes de remboursement de frais** à l'adresse du responsable enregistrée dans **Frais →
+> Réglages** (et rien d'autre ; cela se désactive), créer et modifier **uniquement** les fichiers qu'il crée lui-même dans le Drive (le dossier
 > `TradeDesk/` et le classeur « TradeDesk — Commercial Operations »). Il ne voit pas le reste du Drive.
 
 ## 1. Créer le projet
@@ -34,6 +35,8 @@ Menu **Google Auth Platform** (anciennement « Écran de consentement OAuth ») 
 3. **Accès aux données** (champs d'application) : ajouter
    - `.../auth/drive.file`
    - `.../auth/gmail.readonly`
+   - `.../auth/gmail.send` (pour l'envoi automatique des demandes de remboursement ; à ne pas ajouter
+     si Gaetan préfère les envoyer lui-même)
    - et `openid`, `email`, `profile` s'ils sont proposés.
 
 ## 4. Créer l'identifiant client
@@ -54,10 +57,23 @@ n'est **pas** utilisé : ne le copiez nulle part.
 2. Coller l'ID client, puis **Connecter Google** et choisir le compte de Gaetan.
 3. Google affiche « Google n'a pas validé cette application » : c'est normal pour une application
    personnelle en mode test. Cliquer **Paramètres avancés → Accéder à TradeDesk**, puis autoriser
-   l'accès à Drive et à Gmail.
+   l'accès à Drive et à Gmail. Cocher **toutes** les cases, y compris l'envoi d'e-mails en son nom.
 4. TradeDesk crée le dossier `TradeDesk/` et le classeur dans le Drive, puis y enregistre les affaires.
 
+## 6. Autoriser l'envoi des demandes de remboursement
+
+1. **Frais → Réglages → Modifier** : le nom et l'adresse e-mail du responsable. Vérifier l'adresse :
+   c'est la seule à laquelle TradeDesk écrit.
+2. Cliquer **Envoyer depuis cet appareil**, sur l'appareil où Gaetan dépose ses justificatifs (ils sont
+   joints depuis celui-ci).
+3. Premier essai conseillé : mettre sa **propre** adresse comme responsable, enregistrer une petite
+   dépense, cliquer **Envoyer maintenant**, et vérifier l'e-mail reçu, le tableau Excel et le
+   justificatif. Puis mettre la vraie adresse.
+
 ## Au quotidien
+
+- Une demande de remboursement part seulement quand TradeDesk est ouvert et Google connecté. Sinon elle
+  attend, et l'écran **Frais** le dit.
 
 - Google limite l'autorisation à environ une heure dans le navigateur : quand le bouton
   **Reconnecter Google** apparaît, un clic suffit.

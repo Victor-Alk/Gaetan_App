@@ -122,9 +122,37 @@ export type ExpenseSettings = {
   unclaimed_reminder_days: number;
   /** Prefix of request references (NF-2026-001). */
   reference_prefix: string;
+  /**
+   * 'auto': TradeDesk sends the requests itself from his Gmail (decided 2026-12-02), to the
+   * manager's address only. 'manual': it prepares them and he sends them himself.
+   */
+  sending: 'auto' | 'manual';
+  /** When automatic requests leave: shortly after an expense is saved, every week, or every month. */
+  auto_schedule: 'on_save' | 'weekly' | 'monthly';
+  /** 'on_save': minutes to wait after the last expense saved or changed, so a batch of receipts goes in one e-mail. */
+  auto_delay_minutes: number;
+  /** 'weekly': day of the week (0 = Sunday … 6 = Saturday). */
+  auto_weekday: number;
+  /**
+   * The one browser that sends (its id is kept in that browser only). Two devices open at once
+   * must not both send the same expenses; null until he allows sending on a device.
+   */
+  sender_device: string | null;
 };
 
-export const DEFAULT_EXPENSE_SETTINGS: ExpenseSettings = { manager_email: '', manager_language: 'fr', claim_currency: 'EUR', reimbursement_check_bd: 10, unclaimed_reminder_days: 14, reference_prefix: 'NF' };
+export const DEFAULT_EXPENSE_SETTINGS: ExpenseSettings = {
+  manager_email: '',
+  manager_language: 'fr',
+  claim_currency: 'EUR',
+  reimbursement_check_bd: 10,
+  unclaimed_reminder_days: 14,
+  reference_prefix: 'NF',
+  sending: 'auto',
+  auto_schedule: 'on_save',
+  auto_delay_minutes: 10,
+  auto_weekday: 1,
+  sender_device: null,
+};
 
 export const DEFAULT_REMINDERS: ReminderSettings = {
   send_contract_bd: 1,

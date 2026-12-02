@@ -188,7 +188,7 @@ describe('GoogleAuth', () => {
     await auth.preload();
     const pending = auth.connect();
     // The popup was requested synchronously inside the "click" (no await before it).
-    expect(state.requests).toEqual([{ prompt: '' }]);
+    expect(state.requests).toEqual([{ prompt: '', scope: DEFAULT_SCOPES.join(' ') }]);
     const snap = await pending;
 
     expect(state.config?.client_id).toBe(CLIENT_ID);
@@ -228,9 +228,27 @@ describe('GoogleAuth', () => {
     expect(auth.getSnapshot().status).toBe('expired');
     await expect(auth.getAccessToken()).rejects.toBeInstanceOf(NeedsReconnect);
     const again = auth.connect().catch(() => null);
-    expect(state.requests.at(-1)).toEqual({ prompt: 'consent', login_hint: 'gaetan.trader@example.com' });
+    expect(state.requests.at(-1)).toEqual({ prompt: 'consent', scope: DEFAULT_SCOPES.join(' '), login_hint: 'gaetan.trader@example.com' });
     await again;
     expect(state.inits).toBe(1);
+  });
+
+  it('asks for the permission to send only while it is wanted, and keeps the current connection', async () => {
+    const { gis, state } = fakeGis();
+    const auth = new GoogleAuth({ clientId: CLIENT_ID, loadGis: async () => gis, fetchImpl: userinfoFetch().fetchImpl, autoExpire: false });
+    expect(auth.requestedScopes()).not.toContain(SCOPES.gmailSend);
+    await auth.connect();
+    expect(auth.getSnapshot().missingScopes).toEqual([]);
+
+    auth.setExtraScopes([SCOPES.gmailSend]);
+    expect(auth.getSnapshot()).toMatchObject({ status: 'connected', missingScopes: [SCOPES.gmailSend] });
+    expect(await auth.getAccessToken()).toBe(TOKEN);
+    void auth.connect().catch(() => null);
+    expect(state.requests.at(-1)).toMatchObject({ prompt: 'consent', scope: [...DEFAULT_SCOPES, SCOPES.gmailSend].join(' ') });
+
+    auth.setExtraScopes([]);
+    expect(auth.requestedScopes()).toEqual(DEFAULT_SCOPES);
+    expect(auth.getSnapshot().missingScopes).toEqual([]);
   });
 
   it('reports a closed popup and a refused consent in plain language', async () => {

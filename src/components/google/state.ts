@@ -21,6 +21,9 @@ export type SetupState = {
 
 export const IDLE_SETUP: SetupState = { state: 'idle', error: null, needsReconnect: false };
 
+/** Only the permission to send (gmail.send) is missing: reading Gmail and Drive still work. */
+export const onlySendMissing = (missing: readonly string[]): boolean => missing.length > 0 && missing.every((s) => s.endsWith('/gmail.send'));
+
 /** What the Connexions block shows. */
 export type ConnectionPhase = 'demo' | 'unconfigured' | 'disconnected' | 'connecting' | 'expired' | 'connected';
 

@@ -14,8 +14,11 @@ import type { NewRow, TradeStore, WriteContext } from '../store/store';
 
 const USER: WriteContext = { actor: 'user', source: 'expenses' };
 
-/** Groups expenses into a new request (draft). Expenses already in a request are refused. */
-export function createClaim(store: TradeStore, expenseIds: string[], settings: AppSettings, today: string, fx: FxRate[], ctx: WriteContext = USER): ExpenseClaim {
+/**
+ * Groups expenses into a new request (draft). Expenses already in a request are refused.
+ * `sendMethod: 'auto'` marks a request made by the automatic sending, so a failed send is tried again.
+ */
+export function createClaim(store: TradeStore, expenseIds: string[], settings: AppSettings, today: string, fx: FxRate[], ctx: WriteContext = USER, opts: { sendMethod?: 'auto' } = {}): ExpenseClaim {
   const db = store.getDb();
   const expenses = expenseIds.map((id) => db.expenses.find((x) => x.expense_id === id)).filter((x): x is Expense => !!x);
   if (!expenses.length) throw new Error('Choose at least one expense.');
@@ -35,6 +38,7 @@ export function createClaim(store: TradeStore, expenseIds: string[], settings: A
         total_amount: totals.total,
         prepared_date: today,
         status: 'draft',
+        send_method: opts.sendMethod ?? null,
       }) as unknown as NewRow<'expenseClaims'>,
       ctx,
     );
@@ -52,13 +56,52 @@ export function refreshClaimTotal(store: TradeStore, claimId: string, fx: FxRate
   if (total !== claim.total_amount) store.update('expenseClaims', claimId, { total_amount: total }, ctx);
 }
 
-/** The trader sent the e-mail (from his mail program or the Gmail draft). */
-export function markClaimSent(store: TradeStore, claimId: string, sentDate: string, ctx: WriteContext = USER): void {
+export type SentBy = { method: 'auto' | 'gmail' | 'manual'; gmailMessageId?: string | null; gmailThreadId?: string | null; recipient?: { name: string | null; email: string } };
+
+/** The request left: from his mail program ("J'ai envoyé la demande"), or sent with Gmail by TradeDesk. */
+export function markClaimSent(store: TradeStore, claimId: string, sentDate: string, ctx: WriteContext = USER, by: SentBy = { method: 'manual' }): void {
   const db = store.getDb();
   store.transaction((s) => {
-    s.update('expenseClaims', claimId, { status: 'sent', sent_date: sentDate, next_check_date: null }, ctx);
+    s.update(
+      'expenseClaims',
+      claimId,
+      {
+        status: 'sent',
+        sent_date: sentDate,
+        next_check_date: null,
+        send_method: by.method,
+        gmail_message_id: by.gmailMessageId ?? null,
+        gmail_thread_id: by.gmailThreadId ?? null,
+        send_error: null,
+        ...(by.recipient ? { recipient_name: by.recipient.name, recipient_email: by.recipient.email } : {}),
+      },
+      ctx,
+    );
     for (const x of expensesOfClaim(db, claimId)) s.update('expenses', x.expense_id, { status: 'claimed' }, ctx);
   });
+}
+
+/** Written just before a Gmail send: if no answer comes back, the next try first looks in Sent mail. */
+export function recordSendAttempt(store: TradeStore, claimId: string, atIso: string, ctx: WriteContext = USER): void {
+  store.update('expenseClaims', claimId, { send_attempted_at: atIso }, ctx);
+}
+
+/**
+ * The send failed. The attempt time stays: it spaces the automatic tries, and the next try looks in
+ * Sent mail first, in case the message reached Gmail although no answer came back.
+ */
+export function recordSendFailure(store: TradeStore, claimId: string, message: string, ctx: WriteContext = USER): void {
+  const claim = store.getDb().expenseClaims.find((c) => c.claim_id === claimId);
+  if (!claim || claim.status !== 'draft') return;
+  store.update('expenseClaims', claimId, { send_error: message.slice(0, 500) }, ctx);
+}
+
+/**
+ * TradeDesk stops sending this request by itself and leaves it to him, with the reason: it is no
+ * longer tried again, and his own click on "Envoyer avec Gmail" sends it.
+ */
+export function handOverToHim(store: TradeStore, claimId: string, message: string, ctx: WriteContext = USER): void {
+  store.update('expenseClaims', claimId, { send_method: null, send_attempted_at: null, send_error: message.slice(0, 500) }, ctx);
 }
 
 /** Records the reimbursement: the full amount (or more) closes the request, less marks it partly reimbursed. */

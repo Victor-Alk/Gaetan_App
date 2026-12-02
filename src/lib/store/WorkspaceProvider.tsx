@@ -23,7 +23,7 @@ import {
   loadOps,
   loadWorkspace,
   saveOps,
-  saveWorkspace,
+  savedByOtherTab, saveWorkspace,
   setActiveWorkspace,
   type WorkspaceKind,
   type WorkspaceMeta,
@@ -115,7 +115,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const res = saveWorkspace(wsRef.current, store.getDb(), metaRef.current, today);
       setSaveError(res.ok ? null : (res.error ?? 'Storage unavailable'));
     };
+    let fromOtherTab = false;
     const unsubscribe = store.subscribe(() => {
+      if (fromOtherTab) return; // already saved, and its reminders already run, by that tab
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(save, 150);
       if (autoTimer.current) clearTimeout(autoTimer.current);
@@ -126,12 +128,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (saveTimer.current) save();
     };
     const onVisibility = () => document.visibilityState === 'hidden' && flush();
+    // TradeDesk open in two tabs: take what the other one saved, so neither works on old data
+    // (a tab left open must not overwrite a change, nor send an expense request a second time).
+    const onStorage = (ev: StorageEvent) => {
+      if (saveTimer.current) return; // a change made here is about to be saved
+      const next = savedByOtherTab(wsRef.current, ev);
+      if (!next) return;
+      fromOtherTab = true;
+      try {
+        store.replaceDb(next);
+      } finally {
+        fromOtherTab = false;
+      }
+    };
+    window.addEventListener('storage', onStorage);
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       flush();
       unsubscribe();
+      window.removeEventListener('storage', onStorage);
       window.removeEventListener('pagehide', flush);
       window.removeEventListener('beforeunload', flush);
       document.removeEventListener('visibilitychange', onVisibility);

@@ -137,6 +137,16 @@ export function readBackup(ws: WorkspaceKind, date: string): Db | null {
   }
 }
 
+/** The data another tab of this browser just saved for this workspace (a 'storage' event), or null. */
+export function savedByOtherTab(ws: WorkspaceKind, ev: Pick<StorageEvent, 'key' | 'newValue'>): Db | null {
+  if (ev.key !== KEY(ws) || !ev.newValue) return null;
+  try {
+    return normaliseDb(JSON.parse(ev.newValue));
+  } catch {
+    return null;
+  }
+}
+
 /** Operational data (processing jobs, AI usage). Not business data, not synced to Sheets. */
 export function loadOps<T>(ws: WorkspaceKind, fallback: T): T {
   const raw = safeGet(OPS_KEY(ws));

@@ -17,12 +17,14 @@ import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { ClaimPanel } from './ClaimPanel';
 import { ExpenseSettingsPanel } from './ExpenseSettingsPanel';
+import { SendingBanner } from './SendingBanner';
 
 const RANK: Record<ExpenseClaim['status'], number> = { draft: 0, sent: 1, partly_reimbursed: 2, reimbursed: 3, rejected: 3 };
 
 export function ClaimsTab({ onGoToExpenses }: { onGoToExpenses: () => void }) {
   const { t } = useT();
-  const { db } = useWorkspace();
+  const { db, settings } = useWorkspace();
+  const auto = settings.expenses.sending === 'auto';
   const claims = useMemo(
     () =>
       db.expenseClaims
@@ -42,8 +44,13 @@ export function ClaimsTab({ onGoToExpenses }: { onGoToExpenses: () => void }) {
     <div>
       <PageHeader
         title={t('Reimbursement requests', 'Demandes de remboursement')}
-        subtitle={t('TradeDesk prepares the e-mail and the attachments; you send it from your own mail program, then tell TradeDesk when the money arrives.', 'TradeDesk prépare l’e-mail et les pièces jointes ; vous l’envoyez depuis votre messagerie, puis vous indiquez quand l’argent arrive.')}
+        subtitle={
+          auto
+            ? t('TradeDesk sends your requests from your Gmail with the receipts attached, then asks you when the money arrives.', 'TradeDesk envoie vos demandes depuis votre Gmail, justificatifs joints, puis vous demande quand l’argent arrive.')
+            : t('TradeDesk prepares the e-mail and the attachments; you send it from your own mail program, then tell TradeDesk when the money arrives.', 'TradeDesk prépare l’e-mail et les pièces jointes ; vous l’envoyez depuis votre messagerie, puis vous indiquez quand l’argent arrive.')
+        }
       />
+      <SendingBanner />
       <div className="grid gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-10">
           <Section title={t('In progress', 'En cours')}>
@@ -64,7 +71,9 @@ export function ClaimsTab({ onGoToExpenses }: { onGoToExpenses: () => void }) {
                     </Button>
                   }
                 >
-                  {t('Tick the expenses to claim in the list, then “Prepare the request”.', 'Cochez les dépenses à réclamer dans la liste, puis « Préparer la demande ».')}
+                  {auto
+                    ? t('Save an expense: its request appears here when it leaves. You can also choose the expenses yourself.', 'Enregistrez une dépense : sa demande apparaît ici quand elle part. Vous pouvez aussi choisir les dépenses vous-même.')
+                    : t('Tick the expenses to claim in the list, then “Prepare the request”.', 'Cochez les dépenses à réclamer dans la liste, puis « Préparer la demande ».')}
                 </EmptyState>
               </div>
             )}

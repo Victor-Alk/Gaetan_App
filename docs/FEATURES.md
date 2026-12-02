@@ -1,5 +1,12 @@
 # Features: implemented, partial, planned
 
+## Version 0.3.2, 2 December 2026
+
+| Area | What changed | Tested |
+|---|---|---|
+| Expense requests sent automatically | Requests leave from his Gmail to his manager (and to nobody else) 10 minutes after the last expense, weekly or monthly, with the Excel file and the receipts; one sending device; never sent twice (Sent mail is checked); held back when a rate or an amount is missing; "Envoyer avec Gmail" and the follow-up to the manager on his click; or all by himself as before. Rules and limits: `docs/SECURITY.md` | Unit (32) + browser against a simulated Gmail, including two open tabs — **not sent from a real Gmail account yet** (needs the client ID, see `docs/GOOGLE_SETUP.fr.md`, step 6) |
+| Two open tabs | TradeDesk open in two tabs of one browser now shares each change; before, the last tab to save could overwrite the other | Browser |
+
 ## Round 3 (version 0.3.0, 2 December 2026)
 
 | Area | What changed | Tested |

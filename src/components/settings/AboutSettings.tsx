@@ -38,7 +38,7 @@ export function AboutSettings() {
           </span>
           <Badge tone="neutral">{t('Browser-only version', 'Version navigateur')}</Badge>
         </div>
-        <p className="mt-2 max-w-[68ch] text-[14.5px] leading-snug text-muted">{t('Commodity trade management for raw cashew nuts, kernels, CNSL and other commodities. Everything runs in your browser; nothing is sent anywhere unless you allow AI extraction.', 'Gestion du négoce de noix de cajou brutes, amandes, CNSL et autres marchandises. Tout fonctionne dans votre navigateur ; rien n’est envoyé ailleurs sauf si vous autorisez l’extraction IA.')}</p>
+        <p className="mt-2 max-w-[68ch] text-[14.5px] leading-snug text-muted">{t('Commodity trade management for raw cashew nuts, kernels, CNSL and other commodities. Everything runs in your browser; your data leaves it only if you connect Google or allow AI extraction.', 'Gestion du négoce de noix de cajou brutes, amandes, CNSL et autres marchandises. Tout fonctionne dans votre navigateur ; vos données n’en sortent que si vous connectez Google ou autorisez l’extraction IA.')}</p>
       </Section>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8">
         <Section title={t('Available now', 'Disponible')} bare>

@@ -684,6 +684,11 @@ Id column: `claim_id`
 | `reimbursed_date` | string | optional |
 | `next_check_date` | string | optional |
 | `gmail_draft_id` | string | optional |
+| `send_method` | one of: auto, gmail, manual | optional |
+| `gmail_message_id` | string | optional |
+| `gmail_thread_id` | string | optional |
+| `send_attempted_at` | string | optional |
+| `send_error` | string | optional |
 | `notes` | string | optional |
 | `created_at` | string | required, system |
 | `updated_at` | string | required, system |

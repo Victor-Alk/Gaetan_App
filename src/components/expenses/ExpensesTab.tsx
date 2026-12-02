@@ -3,7 +3,8 @@
  * Frais → Dépenses. Three figures (to claim, in the request currency, with what cannot be
  * converted listed apart; requested and awaiting reimbursement; reimbursed this year), the
  * "add an expense" drop zone, then the expenses by month. Expenses still to claim can be ticked
- * and grouped into a reimbursement request ("Préparer la demande").
+ * and grouped into a reimbursement request ("Préparer la demande", or "Envoyer avec Gmail" when
+ * Gmail may send); with automatic sending they leave by themselves (SendingBanner.tsx).
  */
 import { Pencil, Receipt, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -22,7 +23,9 @@ import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { AddExpense } from './AddExpense';
 import { CategoryIcon, ExpenseStatusBadge, monthLabel, ReceiptLink, type ReceiptFile } from './common';
 import { ExpenseDialog } from './ExpenseDialog';
+import { useExpenseSender, useSendToast } from './ExpenseSender';
 import { ExpenseSettingsPanel } from './ExpenseSettingsPanel';
+import { SendingBanner } from './SendingBanner';
 
 const FILTERS = ['all', 'to_claim', 'claimed', 'closed'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -48,6 +51,8 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
   const { t, lang } = useT();
   const { db, store, settings, today } = useWorkspace();
   const toast = useToast();
+  const sender = useExpenseSender();
+  const report = useSendToast();
   const currency = settings.expenses.claim_currency || 'EUR';
   const [filter, setFilter] = useQueryParam<Filter>('filter', FILTERS, 'all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -120,6 +125,13 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
     }
   };
 
+  const sendChosen = async () => {
+    const left = report(await sender.sendExpenses(chosen.map((x) => x.expense_id)));
+    setSelected(new Set());
+    // Not sent: the request stays in preparation, with the reason, on the other tab.
+    if (!left) onGoToClaims();
+  };
+
   const archive = (x: Expense) => {
     store.archive('expenses', x.expense_id, { actor: 'user', source: 'expenses' });
     setSelected((s) => {
@@ -140,7 +152,14 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
 
   return (
     <div>
-      <PageHeader title={t('Business expenses', 'Frais professionnels')} subtitle={t('Keep each receipt, prepare the request to your manager, and know when you have been reimbursed.', 'Gardez chaque justificatif, préparez la demande à votre responsable et sachez quand vous avez été remboursé.')} />
+      <PageHeader
+        title={t('Business expenses', 'Frais professionnels')}
+        subtitle={
+          settings.expenses.sending === 'auto'
+            ? t('Add each receipt: TradeDesk sends the request to your manager and asks you when you have been reimbursed.', 'Déposez chaque justificatif : TradeDesk envoie la demande à votre responsable et vous demande si vous avez été remboursé.')
+            : t('Keep each receipt, prepare the request to your manager, and know when you have been reimbursed.', 'Gardez chaque justificatif, préparez la demande à votre responsable et sachez quand vous avez été remboursé.')
+        }
+      />
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="col-span-2 sm:col-span-1">
@@ -184,6 +203,8 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
           hint={figures.paid.length ? t(`${figures.paid.length} request${figures.paid.length > 1 ? 's' : ''}`, `${figures.paid.length} demande${figures.paid.length > 1 ? 's' : ''}`) : t('nothing yet this year', 'rien encore cette année')}
         />
       </div>
+
+      <SendingBanner />
 
       <div className="grid gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-8">
@@ -264,9 +285,20 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
                   <button type="button" onClick={() => setSelected(new Set())} className="h-9 rounded-full px-3 text-[14px] font-medium text-canvas/80 hover:bg-canvas/10">
                     {t('Clear', 'Désélectionner')}
                   </button>
-                  <button type="button" onClick={prepare} className="h-9 rounded-full bg-canvas px-4 text-[14.5px] font-semibold text-ink transition-colors hover:bg-accent-soft">
-                    {t('Prepare the request', 'Préparer la demande')}
-                  </button>
+                  {sender.canSendNow ? (
+                    <>
+                      <button type="button" onClick={prepare} className="h-9 rounded-full px-3 text-[14px] font-medium text-canvas/80 hover:bg-canvas/10">
+                        {t('Prepare only', 'Préparer seulement')}
+                      </button>
+                      <button type="button" disabled={sender.busy} onClick={() => void sendChosen()} className="h-9 rounded-full bg-canvas px-4 text-[14.5px] font-semibold text-ink transition-colors hover:bg-accent-soft disabled:opacity-60">
+                        {sender.busy ? t('Sending…', 'Envoi…') : t('Send with Gmail', 'Envoyer avec Gmail')}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={prepare} className="h-9 rounded-full bg-canvas px-4 text-[14.5px] font-semibold text-ink transition-colors hover:bg-accent-soft">
+                      {t('Prepare the request', 'Préparer la demande')}
+                    </button>
+                  )}
                 </span>
               </div>
             ) : null}

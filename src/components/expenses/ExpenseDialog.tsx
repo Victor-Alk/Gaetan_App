@@ -17,6 +17,7 @@ import { COMMON_CURRENCIES, ExpensePaidWith, label, type ExpenseCategory, type E
 import { blankRow } from '@/lib/domain/fields';
 import type { Expense } from '@/lib/domain/schemas';
 import type { ReceiptReading } from '@/lib/engine/expenses';
+import { autoSendPlan, nextSendText } from '@/lib/engine/expenseSending';
 import { fmtDate } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import type { FileKind } from '@/lib/pipeline/extractText';
@@ -25,6 +26,7 @@ import { getFile } from '@/lib/store/persistence';
 import { ConflictError, type NewRow } from '@/lib/store/store';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { categoryOptions, photoForAi, prepareReceipt, readingNote, RECEIPT_ACCEPT, receiptError, useOpenReceipt, useReceiptAi, type ReceiptFile } from './common';
+import { useExpenseSender } from './ExpenseSender';
 
 type Draft = {
   expense_date: string | null;
@@ -108,6 +110,10 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
   const { t, lang } = useT();
   const { store, db, views, today, workspace, settings } = useWorkspace();
   const toast = useToast();
+  const sender = useExpenseSender();
+  // No automatic request leaves while he is filling in or correcting an expense.
+  const pauseSending = sender.pause;
+  useEffect(() => pauseSending(), [pauseSending]);
   const ai = useReceiptAi();
   const openReceipt = useOpenReceipt();
 
@@ -233,6 +239,17 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
     setAiState({ running: false, done: filled, warnings: r.warnings, error: null });
   };
 
+  /** After saving: when the automatic request leaves, if it does from here. */
+  const savedText = () => {
+    if (sender.active) {
+      const now = new Date().toISOString();
+      const when = nextSendText(autoSendPlan(store.getDb(), settings.expenses, now, today), now, lang);
+      const who = settings.manager_name.trim() || settings.expenses.manager_email;
+      if (when) return t(`Expense saved. It leaves by itself ${when}, to ${who}.`, `Dépense enregistrée. Envoi automatique ${when}, à ${who}.`);
+    }
+    return t('Expense saved. It will go into your next request.', 'Dépense enregistrée. Elle ira dans votre prochaine demande.');
+  };
+
   const save = () => {
     setTried(true);
     if (isEmpty(draft.expense_date) || isEmpty(draft.amount) || isEmpty(draft.currency) || (draft.amount ?? 0) <= 0) {
@@ -255,7 +272,7 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
         toast(t('Expense updated.', 'Dépense mise à jour.'));
       } else {
         store.insert('expenses', blankRow('expenses', { ...draft, ...receiptFields, status: draft.paid_with === 'company_card' ? 'not_claimable' : 'to_claim', filled_by: filledBy }) as unknown as NewRow<'expenses'>, ctx);
-        toast(draft.paid_with === 'company_card' ? t('Expense saved (company card: not to claim).', 'Dépense enregistrée (carte de l’entreprise : à ne pas réclamer).') : t('Expense saved. It will go into your next request.', 'Dépense enregistrée. Elle ira dans votre prochaine demande.'));
+        toast(draft.paid_with === 'company_card' ? t('Expense saved (company card: not to claim).', 'Dépense enregistrée (carte de l’entreprise : à ne pas réclamer).') : savedText());
       }
       onClose();
     } catch (e) {

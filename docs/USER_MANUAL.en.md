@@ -14,7 +14,7 @@ Green = done · blue = in progress · amber = waiting · red = needs attention �
 
 1. **Today's priorities** (Overview or *Tasks & follow-ups*): for each follow-up, click **Message** to get
    a ready e-mail (French or English depending on the contact), then **Copy** or **Open in my mail
-   program**. TradeDesk never sends anything itself. Click **Done** when settled, or **Snooze**.
+   program**. TradeDesk does not send these messages itself. Click **Done** when settled, or **Snooze**.
 2. Follow-ups **create and close themselves**: once the booking is confirmed, the forwarder follow-up
    disappears (it stays visible under "Completed", with the reason).
 3. **Add a document** (*Document inbox*): drop a PDF, a photo, a Word or Excel file, or a saved e-mail
@@ -91,8 +91,16 @@ browser: **download a backup regularly** (same screen).
   compared with your weights, split, merge, allocate a lot to a shipment.
 - **Finance**: the cash forecast for the next 12 weeks and your bank lines, with an alert at 80 % use.
 - **Expenses**: add a bill (photo or PDF); TradeDesk reads the total, VAT and date, and Claude can
-  complete it if you ask. **Prepare the request** writes the e-mail to your manager with the Excel
-  file and the receipts. TradeDesk then asks **"Have you been reimbursed?"** until it is done.
+  complete it if you ask. The request then leaves **by itself** to your manager, from your Gmail, with
+  the Excel file and the receipts. TradeDesk then asks **"Have you been reimbursed?"** until it is done.
+  - *First time*: in **Settings** (on the Expenses page), enter your manager's address, then click
+    **Send from this device**. It is the only address TradeDesk writes to.
+  - *When*: 10 minutes after the last expense saved, to leave time for corrections. You can choose once
+    a week or the 1st of the month, or **Send now**.
+  - *Conditions*: TradeDesk open and Google connected. Otherwise the request waits, and the screen says so.
+  - *You prefer to send them yourself?* Settings → **By myself**: TradeDesk prepares the e-mail and the
+    attachments, you send them.
+  - *Reminding your manager*: the message is shown to you and leaves only when you click.
 - **Vessels**: with your carrier API access (Hapag-Lloyd, CMA CGM, Maersk), the container number is
   enough to get the vessel, IMO and ETA; you approve the updates.
 - **Morning summary by e-mail**: *Settings → Connections*, copy the script into your Google workbook

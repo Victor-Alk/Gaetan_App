@@ -1,13 +1,15 @@
 'use client';
 /**
  * One reimbursement request as a panel.
- *  - Being prepared: the e-mail to the manager (TradeDesk never sends it), the Excel summary and
- *    the receipts to attach, then "J'ai envoyé la demande" or cancel.
+ *  - Being prepared: the e-mail to the manager, then "Envoyer avec Gmail" (the Excel summary and the
+ *    receipts are attached) when Gmail may send here; or the files to download and the e-mail to
+ *    open in his own mail program, then "J'ai envoyé la demande". Cancel at any time. An automatic
+ *    request whose sending failed says why and is tried again by itself (ExpenseSender.tsx).
  *  - Sent: "Avez-vous été remboursé ?" with Reimbursed (amount and date), Not yet (asks again a
- *    few working days later), Refused, and a reminder e-mail to the manager.
+ *    few working days later), Refused, and a reminder to the manager, sent only on his click.
  *  - Settled: what was received and when.
  */
-import { Ban, Check, ChevronDown, Clock3, Copy, FileSpreadsheet, FolderArchive, HandCoins, Mail, Send, Undo2, X } from 'lucide-react';
+import { Ban, Check, ChevronDown, Clock3, Copy, ExternalLink, FileSpreadsheet, FolderArchive, HandCoins, Mail, Send, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { zipSync } from 'fflate';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -24,18 +26,22 @@ import { useT } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 import { workCalendar } from '@/lib/settings';
 import { getFile } from '@/lib/store/persistence';
+import { gmailThreadUrl } from '@/lib/google/gmailSend';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
+import { useExpenseSender, useSendToast } from './ExpenseSender';
 import { CategoryIcon, ClaimStatusBadge, claimTone, ReceiptLink } from './common';
 
 /** Mail links styled as the small buttons (a mailto: is a link, not a button). */
 const LINK_QUIET = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink-2 transition-colors hover:bg-raised hover:text-ink';
 const LINK_PRIMARY = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-lagoon px-4 text-[14.5px] font-semibold text-on-solid shadow-[0_10px_28px_-14px_var(--color-accent)] transition-[filter] hover:brightness-110';
+const LINK_SECONDARY = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-raised/70 px-4 text-[14px] font-medium text-ink ring-1 ring-inset ring-line-strong transition-colors hover:bg-raised';
 
 export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
   const { t, lang } = useT();
   const { db, store, settings, today } = useWorkspace();
   const toast = useToast();
-  const [dialog, setDialog] = useState<'reimbursed' | 'rejected' | 'cancel' | null>(null);
+  const sender = useExpenseSender();
+  const [dialog, setDialog] = useState<'reimbursed' | 'rejected' | 'cancel' | 'reminder' | null>(null);
 
   const expenses = useMemo(() => expensesOfClaim(db, claim.claim_id), [db, claim.claim_id]);
   const currency = claim.currency ?? settings.expenses.claim_currency ?? 'EUR';
@@ -77,11 +83,24 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
 
   const datesLine = (() => {
     if (draft) return t(`Prepared ${d(claim.prepared_date)} for ${who}`, `Préparée le ${d(claim.prepared_date)} pour ${who}`);
-    const sent = t(`Sent ${d(claim.sent_date)} to ${who}`, `Envoyée le ${d(claim.sent_date)} à ${who}`);
+    const how = claim.send_method === 'auto' ? t(' automatically', ' automatiquement') : claim.send_method === 'gmail' ? t(' with Gmail', ' avec Gmail') : '';
+    const sent = t(`Sent${how} ${d(claim.sent_date)} to ${who}`, `Envoyée${how} le ${d(claim.sent_date)} à ${who}`);
     if (claim.status === 'sent') return sent;
     if (claim.status === 'rejected') return t(`${sent}, refused ${d(claim.reimbursed_date)}`, `${sent}, refusée le ${d(claim.reimbursed_date)}`);
     return t(`${sent}, reimbursed ${d(claim.reimbursed_date)}`, `${sent}, remboursée le ${d(claim.reimbursed_date)}`);
   })();
+
+  // With Gmail: a preview, then his click. Without: the e-mail opens in his mail program.
+  const remind = sender.canSendNow ? (
+    <Button size="sm" variant="ghost" icon={<Mail size={14} />} onClick={() => setDialog('reminder')}>
+      {t('Remind my manager', 'Relancer mon responsable')}
+    </Button>
+  ) : (
+    <a href={mailtoFor(claimReminderEmail(claim, settings))} className={LINK_QUIET}>
+      <Mail size={14} />
+      {t('Remind my manager', 'Relancer mon responsable')}
+    </a>
+  );
 
   return (
     <article className={cx('panel min-w-0 rounded-[var(--radius-card)]', claim.status === 'sent' && !!nextCheck && nextCheck <= today && 'ring-1 ring-inset ring-wait/30')}>
@@ -91,7 +110,18 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
             <h3 className="text-[17px] font-medium tracking-[-0.01em] text-ink">{claim.claim_reference}</h3>
             <ClaimStatusBadge claim={claim} tone={tone} />
           </div>
-          <p className="mt-0.5 text-[14px] text-muted">{datesLine}</p>
+          <p className="mt-0.5 text-[14px] text-muted">
+            {datesLine}
+            {claim.gmail_thread_id ? (
+              <>
+                {'. '}
+                <a href={gmailThreadUrl(claim.gmail_thread_id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+                  {t('See it in Gmail', 'Voir dans Gmail')}
+                  <ExternalLink size={12} aria-hidden />
+                </a>
+              </>
+            ) : null}
+          </p>
         </div>
         <div className="text-right">
           <div className="whitespace-nowrap font-tabular text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink">{fmtMoney(total, currency, lang)}</div>
@@ -135,10 +165,7 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
             <Button size="sm" variant="ghost" icon={<Ban size={14} />} onClick={() => setDialog('rejected')}>
               {t('Refused', 'Refusée')}
             </Button>
-            <a href={mailtoFor(claimReminderEmail(claim, settings))} className={LINK_QUIET}>
-              <Mail size={14} />
-              {t('Remind my manager', 'Relancer mon responsable')}
-            </a>
+            {remind}
           </div>
         </div>
       ) : null}
@@ -146,10 +173,7 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
       {claim.status === 'partly_reimbursed' && claim.total_amount !== null && claim.reimbursed_amount !== null ? (
         <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mx-5">
           <p className="text-[14px] text-ink-2">{t(`${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)} still missing.`, `Il manque encore ${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)}.`)}</p>
-          <a href={mailtoFor(claimReminderEmail(claim, settings))} className={LINK_QUIET}>
-            <Mail size={14} />
-            {t('Remind my manager', 'Relancer mon responsable')}
-          </a>
+          {remind}
         </div>
       ) : null}
       {claim.status === 'rejected' && claim.notes ? <p className="mx-4 mb-3 text-[14px] text-ink-2 sm:mx-5">{claim.notes}</p> : null}
@@ -158,6 +182,7 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
 
       {dialog === 'reimbursed' ? <ReimbursedDialog claim={claim} total={total} currency={currency} onClose={() => setDialog(null)} /> : null}
       {dialog === 'rejected' ? <RejectedDialog claim={claim} onClose={() => setDialog(null)} /> : null}
+      {dialog === 'reminder' ? <ReminderDialog claim={claim} onClose={() => setDialog(null)} /> : null}
       {dialog === 'cancel' ? (
         <Modal
           open
@@ -183,7 +208,12 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
             </>
           }
         >
-          <p className="text-[15px] text-ink-2">{t('Its expenses go back to “to claim”. Nothing has been sent to your manager.', 'Ses dépenses redeviennent « à réclamer ». Rien n’a été envoyé à votre responsable.')}</p>
+          <p className="text-[15px] text-ink-2">
+            {claim.send_attempted_at
+              ? t('Its expenses go back to “to claim”. TradeDesk tried to send it: look in your sent messages first.', 'Ses dépenses redeviennent « à réclamer ». TradeDesk a essayé de l’envoyer : regardez d’abord dans vos messages envoyés.')
+              : t('Its expenses go back to “to claim”. Nothing has been sent to your manager.', 'Ses dépenses redeviennent « à réclamer ». Rien n’a été envoyé à votre responsable.')}
+            {sender.active ? t(' They will leave with the next automatic request, unless you delete them.', ' Elles partiront avec le prochain envoi automatique, sauf si vous les supprimez.') : ''}
+          </p>
         </Modal>
       ) : null}
     </article>
@@ -224,8 +254,13 @@ function DraftSteps({
   const { t } = useT();
   const { store, settings, today, db } = useWorkspace();
   const toast = useToast();
-  const email = claimEmail({ claim, totals, settings, receipts: withReceipt > 0 });
+  const sender = useExpenseSender();
+  const report = useSendToast();
+  // The preview is what Gmail sends: expenses without a receipt here are marked in the list.
+  const notAttached = sender.canSendNow ? new Set(totals.lines.filter((l) => !l.expense.receipt_id).map((l) => l.expense.expense_id)) : undefined;
+  const email = claimEmail({ claim, totals, settings, receipts: withReceipt > 0, notAttached });
   const mlang = settings.expenses.manager_language;
+  const automatic = claim.send_method === 'auto';
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(`${email.subject}\n\n${email.body}`);
@@ -240,8 +275,52 @@ function DraftSteps({
     const check = addBusinessDays(today, settings.expenses.reimbursement_check_bd, workCalendar(settings));
     toast(t(`Request marked as sent. TradeDesk will ask you on ${fmtDate(check, 'en', { withYear: false })} whether you have been reimbursed.`, `Demande marquée envoyée. TradeDesk vous demandera le ${fmtDate(check, 'fr', { withYear: false })} si vous avez été remboursé.`));
   };
+  const cancel = (
+    <Button size="sm" variant="ghost" className="h-9" icon={<X size={14} />} disabled={sender.busy} onClick={onCancel}>
+      {t('Cancel', 'Annuler')}
+    </Button>
+  );
+  const askLater = t(`TradeDesk will then ask you after ${settings.expenses.reimbursement_check_bd} working days whether you have been reimbursed.`, `TradeDesk vous demandera ensuite, après ${settings.expenses.reimbursement_check_bd} jours ouvrés, si vous avez été remboursé.`);
+  const files = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" icon={<FileSpreadsheet size={14} />} onClick={onSheet}>
+          {t('Excel summary', 'Tableau Excel')}
+        </Button>
+        <Button size="sm" icon={<FolderArchive size={14} />} disabled={!withReceipt} onClick={onReceipts}>
+          {t(`Receipts (${withReceipt})`, `Justificatifs (${withReceipt})`)}
+        </Button>
+      </div>
+      {noReceipt ? <p className="mt-1.5 text-[13.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt stored in this browser.`, `${noReceipt} dépense(s) n’ont pas de justificatif enregistré dans ce navigateur.`)}</p> : null}
+    </>
+  );
+  const mailProgram = (primary: boolean) => (
+    <div className="flex flex-wrap gap-2">
+      <a href={mailtoFor(email)} className={primary ? LINK_PRIMARY : LINK_SECONDARY}>
+        <Send size={14} />
+        {t('Open in my mail program', 'Ouvrir dans ma messagerie')}
+      </a>
+      <Button size="sm" className="h-9" icon={<Copy size={14} />} onClick={() => void copy()}>
+        {t('Copy', 'Copier')}
+      </Button>
+    </div>
+  );
+  const iSentIt = (
+    <Button size="sm" variant="subtle" className="h-9" icon={<Check size={14} />} disabled={sender.busy} onClick={sent}>
+      {t('I have sent the request', 'J’ai envoyé la demande')}
+    </Button>
+  );
+
   return (
     <div className="border-t border-line px-4 py-4 sm:px-5">
+      {claim.send_error ? (
+        <div className="mb-5">
+          <Notice tone="wait" title={automatic ? t('Not sent yet', 'Pas encore envoyée') : t('Gmail did not send it', 'Gmail ne l’a pas envoyée')}>
+            {claim.send_error}
+            {automatic && sender.active ? ` ${t('TradeDesk tries again every 10 minutes.', 'TradeDesk réessaie toutes les 10 minutes.')}` : ''}
+          </Notice>
+        </div>
+      ) : null}
       <ol className="flex flex-col gap-5">
         <Step n={1} title={t(`Check the e-mail (in ${mlang === 'fr' ? 'French' : 'English'})`, `Vérifiez l’e-mail (en ${mlang === 'fr' ? 'français' : 'anglais'})`)}>
           <div className="flex flex-col gap-2">
@@ -256,55 +335,114 @@ function DraftSteps({
                 </Link>
               </Notice>
             ) : null}
-            <div className="overflow-hidden rounded-[var(--radius-control)] bg-sunken/60 ring-1 ring-inset ring-line">
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line px-3.5 py-2.5 text-[14px]">
-                <dt className="text-muted">{t('To', 'À')}</dt>
-                <dd className="min-w-0 break-words text-ink">{email.to ?? <span className="text-faint">—</span>}</dd>
-                <dt className="text-muted">{t('Subject', 'Objet')}</dt>
-                <dd className="min-w-0 break-words text-ink">{email.subject}</dd>
-              </dl>
-              <pre className="scroll-thin max-h-[30rem] overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 font-sans text-[14.5px] leading-relaxed text-ink-2">{email.body}</pre>
+            <EmailPreview to={email.to} subject={email.subject} body={email.body} />
+          </div>
+        </Step>
+        {sender.canSendNow ? (
+          <Step n={2} title={t('Send it', 'Envoyez-la')}>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" className="h-9 px-4" icon={<Send size={14} />} disabled={sender.busy || !email.to} onClick={() => void sender.sendClaim(claim.claim_id).then(report)}>
+                {sender.busy ? t('Sending…', 'Envoi…') : t('Send with Gmail', 'Envoyer avec Gmail')}
+              </Button>
+              {cancel}
             </div>
-          </div>
-        </Step>
-        <Step n={2} title={t('Download the attachments', 'Téléchargez les pièces jointes')}>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" icon={<FileSpreadsheet size={14} />} onClick={onSheet}>
-              {t('Excel summary', 'Tableau Excel')}
-            </Button>
-            <Button size="sm" icon={<FolderArchive size={14} />} disabled={!withReceipt} onClick={onReceipts}>
-              {t(`Receipts (${withReceipt})`, `Justificatifs (${withReceipt})`)}
-            </Button>
-          </div>
-          {noReceipt ? <p className="mt-1.5 text-[13.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt stored in this browser.`, `${noReceipt} dépense(s) n’ont pas de justificatif enregistré dans ce navigateur.`)}</p> : null}
-        </Step>
-        <Step n={3} title={t('Send it from your mail program', 'Envoyez-le depuis votre messagerie')}>
-          <div className="flex flex-wrap gap-2">
-            <a href={mailtoFor(email)} className={LINK_PRIMARY}>
-              <Send size={14} />
-              {t('Open in my mail program', 'Ouvrir dans ma messagerie')}
-            </a>
-            <Button size="sm" className="h-9" icon={<Copy size={14} />} onClick={() => void copy()}>
-              {t('Copy', 'Copier')}
-            </Button>
-          </div>
-          <p className="mt-1.5 text-[13.5px] text-muted">{t('Attach the two downloaded files before sending. TradeDesk never sends anything itself.', 'Joignez les deux fichiers téléchargés avant d’envoyer. TradeDesk n’envoie jamais rien lui-même.')}</p>
-        </Step>
-        <Step n={4} title={t('Once it is sent', 'Une fois envoyé')}>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="subtle" className="h-9" icon={<Check size={14} />} onClick={sent}>
-              {t('I have sent the request', 'J’ai envoyé la demande')}
-            </Button>
-            <Button size="sm" variant="ghost" className="h-9" icon={<X size={14} />} onClick={onCancel}>
-              {t('Cancel', 'Annuler')}
-            </Button>
-          </div>
-          <p className="mt-1.5 text-[13.5px] text-muted">
-            {t(`TradeDesk will then ask you after ${settings.expenses.reimbursement_check_bd} working days whether you have been reimbursed.`, `TradeDesk vous demandera ensuite, après ${settings.expenses.reimbursement_check_bd} jours ouvrés, si vous avez été remboursé.`)}
-          </p>
-        </Step>
+            <p className="mt-1.5 text-[13.5px] text-muted">
+              {withReceipt
+                ? t(`The Excel summary and ${withReceipt} receipt(s) are attached. `, `Le tableau Excel et ${withReceipt} justificatif(s) sont joints. `)
+                : t('The Excel summary is attached; no receipt is stored in this browser. ', 'Le tableau Excel est joint ; aucun justificatif n’est enregistré dans ce navigateur. ')}
+              {askLater}
+            </p>
+            <details className="group mt-3">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[14px] font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+                {t('Or send it yourself', 'Ou envoyez-la vous-même')}
+                <ChevronDown size={14} className="text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-2.5 flex flex-col gap-3">
+                {files}
+                {mailProgram(false)}
+                <div>{iSentIt}</div>
+              </div>
+            </details>
+          </Step>
+        ) : (
+          <>
+            <Step n={2} title={t('Download the attachments', 'Téléchargez les pièces jointes')}>
+              {files}
+            </Step>
+            <Step n={3} title={t('Send it from your mail program', 'Envoyez-le depuis votre messagerie')}>
+              {mailProgram(true)}
+              <p className="mt-1.5 text-[13.5px] text-muted">{t('Attach the downloaded files before sending.', 'Joignez les fichiers téléchargés avant d’envoyer.')}</p>
+            </Step>
+            <Step n={4} title={t('Once it is sent', 'Une fois envoyé')}>
+              <div className="flex flex-wrap gap-2">
+                {iSentIt}
+                {cancel}
+              </div>
+              <p className="mt-1.5 text-[13.5px] text-muted">{askLater}</p>
+            </Step>
+          </>
+        )}
       </ol>
     </div>
+  );
+}
+
+function EmailPreview({ to, subject, body }: { to: string | null; subject: string; body: string }) {
+  const { t } = useT();
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-control)] bg-sunken/60 ring-1 ring-inset ring-line">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line px-3.5 py-2.5 text-[14px]">
+        <dt className="text-muted">{t('To', 'À')}</dt>
+        <dd className="min-w-0 break-words text-ink">{to ?? <span className="text-faint">—</span>}</dd>
+        <dt className="text-muted">{t('Subject', 'Objet')}</dt>
+        <dd className="min-w-0 break-words text-ink">{subject}</dd>
+      </dl>
+      <pre className="scroll-thin max-h-[30rem] overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 font-sans text-[14.5px] leading-relaxed text-ink-2">{body}</pre>
+    </div>
+  );
+}
+
+/** The follow-up to the manager: shown in full, then sent with Gmail on his click (never by itself). */
+function ReminderDialog({ claim, onClose }: { claim: ExpenseClaim; onClose: () => void }) {
+  const { t, lang } = useT();
+  const { settings } = useWorkspace();
+  const toast = useToast();
+  const sender = useExpenseSender();
+  const [error, setError] = useState<string | null>(null);
+  const email = claimReminderEmail(claim, settings);
+  const inThread = !!claim.gmail_thread_id;
+  const send = async () => {
+    setError(null);
+    const r = await sender.sendReminder(claim.claim_id);
+    if (r.status === 'failed') {
+      setError(r.error[lang]);
+      return;
+    }
+    toast(t(`Reminder sent. TradeDesk will ask again on ${fmtDate(r.nextCheck, 'en', { withYear: false })}.`, `Relance envoyée. TradeDesk vous redemandera le ${fmtDate(r.nextCheck, 'fr', { withYear: false })}.`));
+    onClose();
+  };
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={t(`Follow up on ${claim.claim_reference}`, `Relance pour ${claim.claim_reference}`)}
+      footer={
+        <>
+          <a href={mailtoFor(email)} className={LINK_QUIET}>
+            {t('Open in my mail program', 'Ouvrir dans ma messagerie')}
+          </a>
+          <Button variant="primary" icon={<Send size={14} />} disabled={sender.busy || !sender.canSendNow} onClick={() => void send()}>
+            {sender.busy ? t('Sending…', 'Envoi…') : t('Send with Gmail', 'Envoyer avec Gmail')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <EmailPreview to={email.to} subject={email.subject} body={email.body} />
+        {inThread ? <p className="text-[13.5px] text-muted">{t('It is sent as a reply in the same Gmail conversation, with the request’s subject.', 'Elle part en réponse dans la même conversation Gmail, avec l’objet de la demande.')}</p> : null}
+        {error ? <Notice tone="alert">{error}</Notice> : null}
+      </div>
+    </Modal>
   );
 }
 
@@ -325,7 +463,7 @@ function ExpenseLines({ claim, lines, currency, open, onSheet, onReceipts }: { c
   return (
     <details open={open} className="group border-t border-line">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14.5px] text-ink-2 hover:text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span>{t(`The ${lines.length} expense${lines.length > 1 ? 's' : ''}`, `Les ${lines.length} dépense${lines.length > 1 ? 's' : ''}`)}</span>
+        <span>{lines.length > 1 ? t(`The ${lines.length} expenses`, `Les ${lines.length} dépenses`) : t('The expense', 'La dépense')}</span>
         <ChevronDown size={16} className="text-muted transition-transform group-open:rotate-180" />
       </summary>
       <ul className="divide-y divide-line border-t border-line">

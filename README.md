@@ -43,7 +43,8 @@ from every phone number, price quotes with history and quote-from-message, refer
 daily central-bank exchange rates, positions with indicative mark-to-market, warehouse stock lots,
 bank lines and a cash forecast, business expenses with reimbursement requests and reminders,
 container tracking through carrier APIs, and a morning summary e-mail sent by a Google Apps Script
-in the trader's own account (`apps-script/TradeDesk.gs`). AI stays limited to filling forms from
+in the trader's own account (`apps-script/TradeDesk.gs`). Reimbursement requests leave by themselves
+from his Gmail to his manager only (the one automatic e-mail, see [docs/SECURITY.md](docs/SECURITY.md)). AI stays limited to filling forms from
 documents the code cannot read.
 
 Compared with Apollo Négoce (a CTRM for physical commodities), TradeDesk now covers contract capture
