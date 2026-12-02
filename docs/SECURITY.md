@@ -65,7 +65,8 @@ themselves**. Everything else in the brief stands. The exception is kept narrow 
   changed, and never while an expense form is open. Expenses without an amount or an exchange rate are
   held back, never guessed.
 * **Never twice.** One device sends (its random id is kept in that browser; the settings name it). Two
-  tabs share their data and send one at a time (Web Locks). A send is never retried blindly: an attempt
+  tabs share their data and send one at a time (Web Locks). The workbook is read just before sending,
+  so a request already sent from the other device is known. A send is never retried blindly: an attempt
   without an answer is looked up in Sent mail first. Before any automatic send, Sent mail is also
   searched for the reference; if it is there (an old backup was restored, for example), TradeDesk stops
   and leaves the request to him.
@@ -73,7 +74,7 @@ themselves**. Everything else in the brief stands. The exception is kept narrow 
   device added them. A file from Drive is used only if it is exactly the one recorded on the expense
   (SHA-256): one replaced or edited in Drive is never attached in its place. An expense whose receipt
   cannot be had yet waits, and the screen says what to do; an automatic request never leaves without a
-  receipt that exists, unless the attachments exceed 18 MB (the e-mail then names the missing ones).
+  receipt that exists (he can send it without, on his click), unless the attachments exceed 18 MB (the e-mail then names the missing ones).
 * **Traceable.** Attempts, errors and sends are written to the history, with who sent (TradeDesk or
   him) and the Gmail message ids. E-mail bodies are not logged.
 

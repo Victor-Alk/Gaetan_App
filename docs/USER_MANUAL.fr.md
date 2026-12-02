@@ -106,8 +106,7 @@ Vos données restent dans ce navigateur : **téléchargez une sauvegarde réguli
   - *Conditions* : TradeDesk ouvert et Google connecté. Sinon la demande attend, et l'écran vous le dit.
   - *Reçus photographiés avec le téléphone* : connectez aussi Google sur le téléphone (même compte).
     Chaque justificatif est copié dans votre Drive, et l'ordinateur le joint. Si une photo n'est pas
-    encore arrivée, la dépense l'attend. Pour l'envoyer sans justificatif, cochez-la dans la liste et
-    envoyez-la vous-même.
+    encore arrivée, la dépense l'attend, ou vous cliquez **Envoyer sans justificatif**.
   - *Vous préférez envoyer vous-même ?* Réglages → **Par moi-même** : TradeDesk prépare l'e-mail et les
     pièces jointes, vous les envoyez.
   - *Relancer votre responsable* : le message vous est montré, il part seulement quand vous cliquez.

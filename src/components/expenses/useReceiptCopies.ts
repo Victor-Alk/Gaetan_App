@@ -3,7 +3,8 @@
  * The Drive copies of the receipts, in the background of every screen (used by ExpenseSender.tsx,
  * which is mounted in layout.tsx): while Google is connected, each receipt of this browser without
  * a copy is copied to his Drive, whatever the sending mode, so his other devices can open it and
- * attach it. Tried again at the next connection, at the next change, and every few minutes after
+ * attach it. It also finds the copies his other devices made whose id has not reached the workbook.
+ * Tried again at the next connection, at the next change, and every few minutes after
  * a failure. Nothing runs in the demo workspace. The work itself is lib/receipts.ts.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,12 +35,13 @@ export type ReceiptCopies = {
 const NONE: ReceiptCopies = { elsewhere: new Map(), toCopy: 0, error: null };
 
 export function useReceiptCopies(): ReceiptCopies {
-  const { db, store, workspace, settings } = useWorkspace();
+  const { db, store, workspace, settings, ops } = useWorkspace();
   const google = useGoogle();
   const toast = useToast();
   const lang = settings.language;
   const local = workspace === 'local';
   const drive = local ? google.drive : null;
+  const outage = ops.simulateOutage?.drive ?? false;
 
   const [where, setWhere] = useState<Pick<ReceiptCopies, 'elsewhere' | 'toCopy'>>(NONE);
   const [error, setError] = useState<Bilingual | null>(null);
@@ -71,7 +73,7 @@ export function useReceiptCopies(): ReceiptCopies {
   const delay = useRef(FIRST_MS);
   useEffect(() => {
     delay.current = FIRST_MS;
-  }, [drive, list.length]);
+  }, [drive, list.length, outage]);
 
   const running = useRef(false);
   const copy = useCallback(async () => {
@@ -80,7 +82,7 @@ export function useReceiptCopies(): ReceiptCopies {
     delay.current = NEXT_MS;
     try {
       await exclusively(LOCK_NAME, async () => {
-        const r = await copyReceiptsToDrive({ store, drive, proceed: () => getActiveWorkspace() === 'local' });
+        const r = await copyReceiptsToDrive({ store, drive, proceed: () => getActiveWorkspace() === 'local', simulateOutage: outage });
         // Google asks to reconnect on its own: not repeated here.
         const problem = r.reconnect ? null : r.error;
         setError(problem);
@@ -89,15 +91,16 @@ export function useReceiptCopies(): ReceiptCopies {
           toast(lang === 'fr' ? `Justificatifs pas encore copiés dans votre Drive. ${problem.fr}` : `Receipts not copied to your Drive yet. ${problem.en}`, 'wait');
         }
         errorRef.current = problem?.en ?? null;
-        if (problem) delay.current = RETRY_MS;
+        if (problem || !r.copied) delay.current = RETRY_MS;
       });
     } finally {
       running.current = false;
       setTries((n) => n + 1);
     }
-  }, [drive, store, toast, lang]);
+  }, [drive, outage, store, toast, lang]);
 
-  const todo = drive ? where.toCopy : 0;
+  // Copies to make, and copies made by his other devices to find.
+  const todo = drive ? where.toCopy + where.elsewhere.size : 0;
   useEffect(() => {
     if (!todo) return;
     const id = setTimeout(() => void copy(), delay.current);

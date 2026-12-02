@@ -22,6 +22,8 @@
  *  5. An emptied cell never erases a value typed in TradeDesk: it is reported as a conflict. The
  *     Drive id of a file is not typed: when another device replaced the file, it goes with it.
  *  6. Rows removed from the sheet are written back (business records are never deleted).
+ *     A row whose values agree is not rewritten because its version and date differ: each device counts
+ *     its own, and two devices would otherwise rewrite each other's rows at every synchronisation.
  *  7. At most one batch update and one append per sheet; 429/5xx answers are retried with
  *     exponential backoff and jitter.
  */
@@ -318,6 +320,14 @@ export type WriteInput = {
   derived?: DerivedColumns;
 };
 
+/** The version and the date of change of a row, counted by each device for itself. */
+const STAMPS: ReadonlySet<string> = new Set(['record_version', 'updated_at']);
+
+/** Another device wrote this row since: it carries that device's stamps, which stay. */
+function stampedElsewhere(sheet: Row, base: Row | undefined): boolean {
+  return !base || [...STAMPS].some((c) => !sameValue(sheet[c], base[c]));
+}
+
 function conflictIndex(plan: SyncPlan): Map<string, Set<string>> {
   const m = new Map<string, Set<string>>();
   for (const c of plan.conflicts) {
@@ -362,11 +372,12 @@ export function planWrites(input: WriteInput): { writes: Map<TableName, TableWri
         w.appends.push(target);
         continue;
       }
-      const changed = target.some((v, i) => !sameCell(v, rec.cells[i]));
-      if (!changed) continue;
+      const differs = header.filter((_, i) => !sameCell(target[i], rec.cells[i]));
+      if (!differs.length) continue;
+      const b = base.get(id);
+      if (differs.every((name) => STAMPS.has(name)) && stampedElsewhere(rec.values, b)) continue;
       w.updates.push({ id, values: target });
       // A system column edited by hand in the sheet is overwritten: say so.
-      const b = base.get(id);
       header.forEach((name, i) => {
         const col = colByName.get(name);
         if (!col?.system || name === 'record_version' || name === 'updated_at' || (over && name in over)) return;
@@ -436,7 +447,9 @@ export function storeSink(store: TradeStore, source = 'Google Sheets'): LocalSin
           if (p.table === 'settings') {
             if (typeof p.patch.value === 'string') store.setSetting(p.id, p.patch.value, ctx);
           } else if (p.table !== 'activityLog') {
-            store.update(p.table as VersionedTable, p.id, p.patch as Partial<RowOf<VersionedTable>>, { ...ctx, expectedVersion: p.expectedVersion ?? undefined });
+            // Where a file's copy is, noted by another device: not a change of the record.
+            const keepUpdatedAt = p.fields.every((f) => f in COPY_OF);
+            store.update(p.table as VersionedTable, p.id, p.patch as Partial<RowOf<VersionedTable>>, { ...ctx, expectedVersion: p.expectedVersion ?? undefined, keepUpdatedAt });
           }
           res.patched++;
         } catch (e) {

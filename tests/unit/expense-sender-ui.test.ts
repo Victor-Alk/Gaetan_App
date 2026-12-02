@@ -130,6 +130,9 @@ describe.each(['fr', 'en'] as const)('sending states (%s)', (lang) => {
     expect(laptop).toContain(tx('1 expense waits for a receipt still on another device.', '1 dépense attend un justificatif resté sur un autre appareil.'));
     expect(laptop).toContain(tx('1 expense waits for a receipt that could not be read from your Drive.', '1 dépense attend un justificatif illisible dans votre Drive.'));
 
+    expect(laptop.split(tx('Send without the receipt', 'Envoyer sans justificatif')).length - 1).toBe(2);
+    expect(w.render(banner(), { receiptHolds, blockers: ['google_disconnected'] })).not.toContain(tx('Send without the receipt', 'Envoyer sans justificatif'));
+
     // The phone, which does not send: its photos help only once they are in Drive.
     const phone = w.render(banner(), { blockers: ['other_device', 'google_disconnected'], receiptsToCopy: 2 });
     expect(phone).toContain(tx('2 receipts are only on this device', '2 justificatifs ne sont que sur cet appareil'));

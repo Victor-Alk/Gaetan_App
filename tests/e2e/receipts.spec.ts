@@ -49,9 +49,8 @@ async function pass(page: Page, minutes: number) {
   }
 }
 
-test('a photo taken on the phone goes into the request the laptop sends', async ({ browser }) => {
-  test.setTimeout(120_000);
-  const world: World = { google: new FakeGoogle(), sent: [] };
+/** The laptop sends; the phone joins with the same Google account and receives its settings. */
+async function laptopAndPhone(browser: Browser, world: World) {
   const laptop = await newDevice(browser, world, { viewport: { width: 1280, height: 860 } });
   await open(laptop.page, '/expenses/');
   await managerSettings(laptop.page);
@@ -61,7 +60,6 @@ test('a photo taken on the phone goes into the request the laptop sends', async 
   await expect(laptop.page.getByText(/Envoi automatique activé/)).toBeVisible();
   await pass(laptop.page, 1);
 
-  // The phone joins with the same Google account: it receives the settings and does not send.
   const phone = await newDevice(browser, world, { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
   await open(phone.page, '/settings/?tab=connections');
   await phone.page.getByLabel(/Identifiant client/).first().fill(CLIENT_ID);
@@ -71,6 +69,13 @@ test('a photo taken on the phone goes into the request the laptop sends', async 
   await pass(phone.page, 1);
   await phone.page.evaluate(() => document.querySelector<HTMLAnchorElement>('a[href$="/expenses/"], a[href$="/expenses"]')!.click());
   await expect(phone.page.getByRole('region', { name: 'Réglages' }).getByText(BOSS)).toBeVisible();
+  return { laptop, phone };
+}
+
+test('a photo taken on the phone goes into the request the laptop sends', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const world: World = { google: new FakeGoogle(), sent: [] };
+  const { laptop, phone } = await laptopAndPhone(browser, world);
 
   // Drive refuses the photo at first: the expense reaches the laptop without it, and waits there.
   world.google.uploadError = { status: 403, reason: 'storageQuotaExceeded' };
@@ -84,6 +89,10 @@ test('a photo taken on the phone goes into the request the laptop sends', async 
   await pass(laptop.page, 4);
   await expect(laptop.page.getByText('Taxi Fictif').first()).toBeVisible();
   await expect(laptop.page.getByText(/1 dépense attend un justificatif resté sur un autre appareil/)).toBeVisible();
+  await laptop.page.getByRole('button', { name: 'Modifier Taxi Fictif' }).click();
+  await expect(laptop.page.getByRole('dialog').getByText(/recu\.png, sur un autre appareil/)).toBeVisible();
+  await laptop.page.keyboard.press('Escape');
+  await expect(laptop.page.getByRole('dialog')).toHaveCount(0);
   await pass(laptop.page, 12);
   expect(world.sent).toHaveLength(0);
 
@@ -94,15 +103,6 @@ test('a photo taken on the phone goes into the request the laptop sends', async 
   await expect(phone.page.getByText('Justificatifs pas encore copiés dans votre Drive', { exact: true })).toHaveCount(0);
   await pass(laptop.page, 4);
   await expect(laptop.page.getByText(/attend un justificatif/)).toHaveCount(0);
-
-  // He can look at it on the laptop before it leaves.
-  await laptop.page.getByRole('button', { name: 'Modifier Taxi Fictif' }).click();
-  await expect(laptop.page.getByRole('dialog').getByText('recu.png')).toBeVisible();
-  await expect(laptop.page.getByRole('dialog').locator('img').first()).toBeVisible();
-  await laptop.page.keyboard.press('Escape');
-  await expect(laptop.page.getByRole('dialog')).toHaveCount(0);
-
-  await pass(laptop.page, 14);
   await expect.poll(() => world.sent.length).toBe(1);
   const m = await PostalMime.parse(world.sent[0]);
   expect(m.to).toEqual([{ address: BOSS, name: 'Marc Béché' }]);
@@ -116,6 +116,42 @@ test('a photo taken on the phone goes into the request the laptop sends', async 
   await expect(phone.page.getByText('1 demande envoyée')).toBeVisible();
   expect(expenseRows(world.google)).toHaveLength(1);
   expect(world.google.calls.some((c) => c.url.pathname.includes('permission'))).toBe(false);
+  expect([...laptop.errors, ...phone.errors]).toEqual([]);
+  await laptop.context.close();
+  await phone.context.close();
+});
+
+test('after a break the laptop reads what the phone did before it sends', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const world: World = { google: new FakeGoogle(), sent: [] };
+  const { laptop, phone } = await laptopAndPhone(browser, world);
+
+  // The laptop saves an expense, then its Google connection is lost; the request is overdue.
+  await addExpense(laptop.page, 'Hôtel Fictif', '120', false);
+  await laptop.page.clock.runFor(1_000);
+  await laptop.page.reload();
+  await expect(laptop.page.getByText('Reconnectez Google pour envoyer')).toBeVisible();
+  await laptop.page.clock.fastForward('30:00');
+
+  // Meanwhile: one expense added on the phone, another one sent from there by hand.
+  await addExpense(phone.page, 'Taxi Fictif', '15');
+  await pass(phone.page, 1);
+  await addExpense(phone.page, 'Péage Fictif', '4', false);
+  await phone.page.getByRole('checkbox', { name: 'Sélectionner Péage Fictif' }).check();
+  await phone.page.getByRole('button', { name: 'Envoyer avec Gmail' }).first().click();
+  await expect.poll(() => world.sent.length).toBe(1);
+  await pass(phone.page, 1);
+
+  await laptop.page.getByRole('button', { name: 'Reconnecter Google' }).first().click();
+  await pass(laptop.page, 1);
+  await expect.poll(() => world.sent.length).toBe(2);
+  const [byHand, automatic] = await Promise.all(world.sent.map((m) => PostalMime.parse(m)));
+  expect(byHand.subject).toBe('Note de frais NF-2026-001 (EUR 4)');
+  // One e-mail with both expenses, the photo included, under the next reference.
+  expect(automatic.subject).toBe('Note de frais NF-2026-002 (EUR 135)');
+  expect(automatic.attachments.map((a) => a.filename)).toEqual(['NF-2026-002.xlsx', '2026-12-02 Taxi Fictif.png']);
+  await pass(laptop.page, 15);
+  expect(world.sent).toHaveLength(2);
   expect([...laptop.errors, ...phone.errors]).toEqual([]);
   await laptop.context.close();
   await phone.context.close();

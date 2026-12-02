@@ -11,6 +11,8 @@
  * The receipts are attached from this browser, or from his Drive when another device added them
  * (useReceiptCopies.ts copies them there). An automatic request never leaves without a receipt that
  * exists: the expense waits until the file can be had, and the screen says so.
+ * Before anything is sent the workbook is read, so that what his other devices added or already sent
+ * is known here; if it cannot be read, the request leaves all the same.
  * Nothing runs in the demo workspace. The sending itself is lib/actions/sendClaim.ts.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -23,6 +25,7 @@ import { autoSendBlockers, autoSendPlan, canSendOnClick, pendingExpenses, RETRY_
 import { fmtMoney } from '@/lib/format';
 import { isNeedsReconnect, type Bilingual } from '@/lib/google/http';
 import { loadReceipt } from '@/lib/receipts';
+import { settingsOf } from '@/lib/settings';
 import { getActiveWorkspace } from '@/lib/store/persistence';
 import { exclusively } from '@/lib/store/tabLock';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
@@ -31,6 +34,9 @@ import { useReceiptCopies } from './useReceiptCopies';
 const DEVICE_KEY = 'tradedesk.v1.deviceId';
 const LOCK_NAME = 'tradedesk-expense-send';
 const TICK_MS = 30_000;
+/** The longest an automatic request, and a click, wait for the workbook to be read. */
+const READ_AUTO_MS = 20_000;
+const READ_CLICK_MS = 8_000;
 
 /** This browser's id: random, kept in this browser only, used to name the one device that sends. */
 function readDeviceId(): string | null {
@@ -185,7 +191,7 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
     return {
       store,
       client: g.sendClient,
-      settings: ref.current.settings,
+      settings: settingsOf(store.getDb(), new Date().toISOString().slice(0, 10)),
       today: new Date().toISOString().slice(0, 10),
       now: () => new Date().toISOString(),
       from: g.email,
@@ -193,6 +199,15 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
       simulateOutage: ref.current.ops.simulateOutage.gmail,
     };
   }, [store]);
+
+  /** Reads what his other devices changed. Never fails: sending does not depend on the workbook. */
+  const catchUp = useCallback(async (maxMs: number) => {
+    const g = ref.current.google;
+    if (!g.workbook || g.phase !== 'connected') return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([g.syncNow().catch(() => undefined), new Promise<void>((r) => (timer = setTimeout(r, maxMs)))]);
+    clearTimeout(timer);
+  }, []);
 
   const who = (s = ref.current.settings) => s.manager_name.trim() || s.expenses.manager_email;
 
@@ -237,8 +252,11 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
     setBusy(true);
     try {
       await exclusively(LOCK_NAME, async () => {
-        const s = ref.current.settings;
+        await catchUp(READ_AUTO_MS);
         const now = new Date().toISOString();
+        // Read from the data itself: the reading may just have changed the settings too.
+        const s = settingsOf(store.getDb(), now.slice(0, 10));
+        if (holdsRef.current > 0 || s.expenses.sending !== 'auto' || s.expenses.sender_device !== deviceId || getActiveWorkspace() !== 'local') return;
         const p = autoSendPlan(store.getDb(), s.expenses, now, now.slice(0, 10), ref.current.receiptHolds);
         for (const c of p.retry) {
           const d = deps();
@@ -269,6 +287,7 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
           if (holdsRef.current > 0 || !q.due || !q.ready.length || getActiveWorkspace() !== 'local') return;
           const claim = createClaim(store, q.ready.map((x) => x.expense_id), s, now.slice(0, 10), store.getDb().fxRates, { actor: 'system', source: 'expenses:auto-send' }, { sendMethod: 'auto' });
           reportAuto(await sendClaimWithGmail(d, claim.claim_id, 'auto'), null);
+          void ref.current.google.syncNow(); // his other devices learn it at once
         }
       });
     } catch (err) {
@@ -277,9 +296,11 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [store, deps, reportAuto, toast, t]);
+  }, [store, deps, catchUp, deviceId, reportAuto, toast, t]);
 
-  const shouldRun = active && (plan.due || plan.retry.length > 0);
+  // Just connected: first the workbook is found (or could not be).
+  const settled = google.setup.state === 'ready' || google.setup.state === 'error';
+  const shouldRun = active && settled && (plan.due || plan.retry.length > 0);
   useEffect(() => {
     if (shouldRun) void runAuto();
   }, [shouldRun, nowIso, runAuto]);
@@ -304,27 +325,29 @@ export function ExpenseSenderProvider({ children }: { children: ReactNode }) {
   const sendClaim = useCallback(
     (claimId: string) =>
       guarded<SendResult>(async () => {
+        await catchUp(READ_CLICK_MS);
         const d = deps();
         return d ? sendClaimWithGmail(d, claimId, 'gmail') : { status: 'failed', reference: null, error: NO_GMAIL, reconnect: true };
       }, { status: 'failed', reference: null, error: BUSY, reconnect: false }),
-    [guarded, deps],
+    [guarded, deps, catchUp],
   );
 
   const sendExpenses = useCallback(
     (expenseIds: string[]) =>
       guarded<SendResult>(async () => {
+        await catchUp(READ_CLICK_MS);
         const d = deps();
         if (!d) return { status: 'failed', reference: null, error: NO_GMAIL, reconnect: true };
         let claimId: string;
         try {
-          claimId = createClaim(store, expenseIds, ref.current.settings, new Date().toISOString().slice(0, 10), store.getDb().fxRates, { actor: 'user', source: 'expenses:gmail-send' }).claim_id;
+          claimId = createClaim(store, expenseIds, d.settings, new Date().toISOString().slice(0, 10), store.getDb().fxRates, { actor: 'user', source: 'expenses:gmail-send' }).claim_id;
         } catch {
           // The only refusals: nothing left to claim in the selection, or already in a request.
           return { status: 'failed', reference: null, error: { fr: 'Ces dépenses sont déjà dans une demande.', en: 'These expenses are already in a request.' }, reconnect: false };
         }
         return sendClaimWithGmail(d, claimId, 'gmail');
       }, { status: 'failed', reference: null, error: BUSY, reconnect: false }),
-    [guarded, deps, store],
+    [guarded, deps, catchUp, store],
   );
 
   const sendReminder = useCallback(

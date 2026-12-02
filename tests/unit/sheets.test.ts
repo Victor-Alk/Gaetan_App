@@ -134,6 +134,38 @@ describe('sync', () => {
     expect(again.rowsUpdated).toBe(0);
   });
 
+  it('two devices stop writing once they agree, whatever their version numbers', async () => {
+    let clock = NOW;
+    const device = (db: Db) => ({ store: new TradeStore(db, { now: () => new Date(clock) }), base: null as Db | null });
+    const a = device(buildDemoDb(TODAY));
+    const transport = new InMemoryTransport();
+    const sync = async (d: ReturnType<typeof device>) => {
+      const r = await runSync({ transport, sink: storeSink(d.store), base: d.base, now: clock, retry: quiet });
+      d.base = r.base;
+      return r;
+    };
+    await sync(a);
+    const b = device({ ...emptyDb(), settings: a.store.getDb().settings });
+    b.base = b.store.getDb();
+    await sync(b);
+
+    clock = `${TODAY}T11:00:00.000Z`;
+    const id = a.store.getDb().bookings[0].booking_id;
+    a.store.update('bookings', id, { notes: 'Depuis l’ordinateur' }, { actor: 'user', source: 'test' });
+    a.store.update('bookings', id, { notes: 'Corrigé' }, { actor: 'user', source: 'test' });
+    expect((await sync(a)).rowsUpdated).toBe(1);
+    clock = `${TODAY}T11:03:00.000Z`;
+    for (let i = 0; i < 3; i++) for (const d of [b, a]) expect((await sync(d)).rowsUpdated).toBe(0);
+    expect(b.store.get('bookings', id)!.notes).toBe('Corrigé');
+
+    // A change on the second device still reaches the first, and is written once.
+    b.store.update('bookings', id, { notes: 'Depuis le téléphone' }, { actor: 'user', source: 'test' });
+    const writes: number[] = [];
+    for (const d of [b, a, b, a]) writes.push((await sync(d)).rowsUpdated);
+    expect(writes).toEqual([1, 0, 0, 0]);
+    expect(a.store.get('bookings', id)!.notes).toBe('Depuis le téléphone');
+  });
+
   it('reports a conflict when the same field changed on both sides, and overwrites neither', async () => {
     const { store, transport, sync, base } = await initialised();
     const b = booking(store, 'DMB-260038');

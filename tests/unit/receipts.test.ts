@@ -133,6 +133,49 @@ describe('copying receipts to Drive', () => {
   });
 });
 
+describe('a copy whose Drive id never reached the workbook', () => {
+  it('is found by its mark, for the receipts the next request needs', async () => {
+    const { g, client, target } = await drive();
+    const phone = device();
+    const x = phone.photo('téléphone fermé trop tôt');
+    const old = phone.photo('déjà demandé', { status: 'claimed' });
+    await copyReceiptsToDrive({ store: phone.store, drive: target, files: phone.files });
+
+    // The laptop has the rows, not the Drive ids.
+    const laptop = device();
+    for (const r of [x, old]) laptop.add({ ...r });
+    expect(await copyReceiptsToDrive({ store: laptop.store, drive: target, files: laptop.files })).toEqual({ copied: 1, error: null, reconnect: false });
+    expect(laptop.row(x.expense_id)).toMatchObject({ receipt_drive_id: phone.row(x.expense_id).receipt_drive_id, updated_at: x.updated_at });
+    expect(laptop.row(old.expense_id).receipt_drive_id).toBeNull(); // not needed now: no search for it
+    expect(uploads(g)).toHaveLength(2);
+    // Opened by hand, it is found all the same; with an outdated id too.
+    expect((await loadReceipt(laptop.row(old.expense_id), client, { files: laptop.files }))!.type).toBe('image/jpeg');
+    const other = device();
+    expect(await loadReceipt({ ...x, receipt_drive_id: phone.row(old.expense_id).receipt_drive_id }, client, { files: other.files })).toMatchObject({ name: 'IMG_0001.jpg' });
+    expect([...other.kept.values()].map((f) => f.size)).toEqual([JPEG('téléphone fermé trop tôt').length]);
+  });
+
+  it('a search that fails is not a problem to show, an expired connection is', async () => {
+    const { target } = await drive();
+    const laptop = device();
+    laptop.add({ receipt_id: 'a'.repeat(64) });
+    const client = (status: number) => googleFetch(async () => 't', { fetchImpl: (async () => new Response('{}', { status })) as typeof fetch, retry: { retries: 0 } });
+    expect(await copyReceiptsToDrive({ store: laptop.store, drive: { ...target, client: client(503) }, files: laptop.files })).toEqual({ copied: 0, error: null, reconnect: false });
+    const expired = googleFetch(async () => { throw new NeedsReconnect('expired'); }, { retry: { retries: 0 } });
+    expect((await copyReceiptsToDrive({ store: laptop.store, drive: { ...target, client: expired }, files: laptop.files })).reconnect).toBe(true);
+  });
+
+  it('the simulated outage keeps the receipts here and says so', async () => {
+    const { g, target } = await drive();
+    const d = device();
+    const calls = g.calls.length;
+    expect(await copyReceiptsToDrive({ store: d.store, drive: target, files: d.files, simulateOutage: true })).toMatchObject({ copied: 0, error: null });
+    d.photo('reçu');
+    expect((await copyReceiptsToDrive({ store: d.store, drive: target, files: d.files, simulateOutage: true })).error!.fr).toContain('Panne Google Drive simulée');
+    expect(g.calls.length).toBe(calls);
+  });
+});
+
 describe('fetching a receipt', () => {
   it('reads this browser first, then Drive, and keeps what it fetched', async () => {
     const { g, client, target } = await drive();
@@ -197,10 +240,14 @@ describe('from the phone to the laptop', () => {
     expect(autoSendPlan(laptop.store.getDb(), settings.expenses, later, TODAY).due).toBe(true);
 
     // Copied by the phone, it reaches the laptop and goes into the e-mail.
+    phone.at(`${TODAY}T09:08:00.000Z`);
+    laptop.at(`${TODAY}T09:09:00.000Z`);
     await copyReceiptsToDrive({ store: phone.store, drive: target, files: phone.files });
     await sync(phone);
     await sync(laptop);
     expect(laptop.row(x.expense_id).receipt_drive_id).toBe(phone.row(x.expense_id).receipt_drive_id);
+    // The note about the copy does not restart the delay on the laptop either.
+    expect(laptop.row(x.expense_id).updated_at).toBe(x.updated_at);
     const claim = createClaim(laptop.store, [x.expense_id], settings, TODAY, [], ctx, { sendMethod: 'auto' });
     const sent: string[] = [];
     const gmail = googleFetch(async () => 't', {

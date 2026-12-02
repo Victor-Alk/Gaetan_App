@@ -1,5 +1,13 @@
 # Features: implemented, partial, planned
 
+## Version 0.4.1, 2 December 2026
+
+| Area | What changed | Tested |
+|---|---|---|
+| Sending with several devices | Before a request leaves, the workbook is read: what the phone added joins the same e-mail, and what was already sent from the phone is not sent again. If the workbook cannot be read, the request leaves all the same | Browser: a laptop reconnecting after a break while the phone was used (simulated Google) |
+| Receipts | A photo copied to Drive is found even when the phone closed before telling the workbook; its arrival no longer restarts the 10 minutes; "Envoyer sans justificatif" for an expense that waits for its receipt | Unit + browser |
+| Workbook | Two devices that agree no longer rewrite each other's rows at every reading | Unit |
+
 ## Version 0.4.0, 2 December 2026
 
 | Area | What changed | Tested |

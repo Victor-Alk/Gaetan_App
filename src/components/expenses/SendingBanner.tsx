@@ -5,7 +5,7 @@
  *  - what stops it (no address, Google not connected, permission missing…) and the one button that
  *    fixes it, with what will leave as soon as it is fixed;
  *  - requests whose sending failed, and expenses held back (no exchange rate, no amount, a receipt
- *    that is still on another device);
+ *    that is still on another device: he may send it without);
  *  - receipts of this device that are not in his Drive yet, when another device sends.
  * One quiet line when nothing is waiting. Nothing at all when he sends the requests himself.
  */
@@ -155,6 +155,12 @@ export function SendingBanner() {
   const unavailable = plan.held.filter((h) => h.reason === 'receipt_unavailable');
   // The receipts of this phone are useful to the sending device only once they are in his Drive.
   const stuckHere = blockers.includes('other_device') && sender.receiptsToCopy > 0 && google.phase !== 'connected';
+  const without = (list: typeof plan.held) =>
+    sender.canSendNow ? (
+      <button type="button" disabled={busy} onClick={() => void sender.sendExpenses(list.map((h) => h.expense.expense_id)).then(report)} className="font-medium text-accent hover:underline disabled:opacity-45">
+        {t('Send without the receipt', 'Envoyer sans justificatif')}
+      </button>
+    ) : null;
   const pairs = [...new Set(noRate.map((h) => h.expense.currency).filter(Boolean))].map((c) => `${c} → ${currency}`).join(', ');
 
   return (
@@ -222,7 +228,8 @@ export function SendingBanner() {
           {t(
             `${plural(elsewhere.length, 'expense waits', 'expenses wait')} for a receipt still on another device. Open TradeDesk there with Google connected, or attach it here.`,
             `${plural(elsewhere.length, 'dépense attend', 'dépenses attendent')} un justificatif resté sur un autre appareil. Ouvrez-y TradeDesk avec Google connecté, ou joignez-le ici.`,
-          )}
+          )}{' '}
+          {without(elsewhere)}
         </HeldLine>
       ) : null}
       {unavailable.length ? (
@@ -230,7 +237,8 @@ export function SendingBanner() {
           {t(
             `${plural(unavailable.length, 'expense waits', 'expenses wait')} for a receipt that could not be read from your Drive. TradeDesk tries again every 10 minutes; if it was deleted there, attach it again.`,
             `${plural(unavailable.length, 'dépense attend', 'dépenses attendent')} un justificatif illisible dans votre Drive. TradeDesk réessaie toutes les 10 minutes ; s’il y a été supprimé, joignez-le de nouveau.`,
-          )}
+          )}{' '}
+          {without(unavailable)}
         </HeldLine>
       ) : null}
       {noAmount.length ? <HeldLine>{t(`${plural(noAmount.length, 'expense has', 'expenses have')} no amount yet: complete it in the list.`, `${plural(noAmount.length, 'dépense n’a', 'dépenses n’ont')} pas encore de montant : complétez-la dans la liste.`)}</HeldLine> : null}
