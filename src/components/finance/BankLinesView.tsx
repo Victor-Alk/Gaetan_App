@@ -58,14 +58,14 @@ function UsageBar({ u }: { u: FacilityUsage }) {
           ) : null}
         </div>
         <div className="absolute top-0 h-5 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: w(u.threshold) }} aria-hidden />
-        <div className="absolute top-5 -translate-x-1/2 whitespace-nowrap text-[11.5px] text-ink-2" style={{ left: w(u.threshold) }} aria-hidden>
+        <div className="absolute top-5 -translate-x-1/2 whitespace-nowrap text-[12.5px] text-ink-2" style={{ left: w(u.threshold) }} aria-hidden>
           {t(`alert ${pct(u.threshold, 'en')}`, `alerte ${pct(u.threshold, 'fr')}`)}
         </div>
         {scale > 100 ? (
           <div className="absolute top-0 h-5 w-px bg-line-strong" style={{ left: w(100) }} aria-hidden />
         ) : null}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-muted">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="inline-block size-2.5 rounded-[3px]" style={{ background: fill }} />
           {t(`Used today ${pct(u.usedPct, 'en')}`, `Utilisé aujourd'hui ${pct(u.usedPct, 'fr')}`)}
@@ -110,10 +110,10 @@ function DrawingRow({ d, line, flags, cur, onEdit, onMark }: { d: FacilityDrawin
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Badge tone={tone}>{label(DrawingStatus, d.status, lang)}</Badge>
-          <span className="text-[13.5px] font-medium text-ink">{d.reference ?? t('No reference', 'Sans référence')}</span>
-          {d.deal_id ? <DealRef id={d.deal_id} className="text-[13px] text-ink-2" /> : <span className="text-[12.5px] text-faint">{t('No deal', 'Sans affaire')}</span>}
+          <span className="text-[14.5px] font-medium text-ink">{d.reference ?? t('No reference', 'Sans référence')}</span>
+          {d.deal_id ? <DealRef id={d.deal_id} className="text-[14px] text-ink-2" /> : <span className="text-[13.5px] text-faint">{t('No deal', 'Sans affaire')}</span>}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-muted">
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13.5px] text-muted">
           <span className={cx(line?.late && 'font-medium text-wait')}>{when}{line?.late ? t(', not recorded as drawn', ', pas encore enregistré comme tiré') : ''}</span>
           {d.status === 'drawn' || d.status === 'planned' ? (
             d.expected_repayment_date ? (
@@ -129,8 +129,8 @@ function DrawingRow({ d, line, flags, cur, onEdit, onMark }: { d: FacilityDrawin
       </div>
       <div className="flex items-center justify-between gap-3 sm:justify-end">
         <div className="text-right">
-          <div className="whitespace-nowrap text-[14px] text-ink font-tabular">{d.amount === null ? <span className="text-wait">{t('amount not recorded', 'montant non enregistré')}</span> : fmtMoney(d.amount, d.currency ?? cur ?? '', lang)}</div>
-          {line?.conversion && cur ? <div className="whitespace-nowrap text-[12px] text-muted font-tabular">≈ {fmtMoney(line.amount, cur, lang)}</div> : null}
+          <div className="whitespace-nowrap text-[15px] text-ink font-tabular">{d.amount === null ? <span className="text-wait">{t('amount not recorded', 'montant non enregistré')}</span> : fmtMoney(d.amount, d.currency ?? cur ?? '', lang)}</div>
+          {line?.conversion && cur ? <div className="whitespace-nowrap text-[13px] text-muted font-tabular">≈ {fmtMoney(line.amount, cur, lang)}</div> : null}
           {flags.unconverted ? <Badge tone="wait">{t(`not counted, no ${d.currency}→${cur} rate`, `non compté, pas de taux ${d.currency}→${cur}`)}</Badge> : null}
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -187,7 +187,7 @@ function FacilityPanel({ u, onDialog }: { u: FacilityUsage; onDialog: (d: Dialog
           <Avatar name={f.bank_name} id={f.facility_id} size={40} square />
           <div className="min-w-0">
             <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{f.bank_name}</h2>
-            <p className="text-[13px] text-muted">{[f.facility_name, label(FacilityType, f.facility_type, lang)].filter(Boolean).join(', ')}</p>
+            <p className="text-[14px] text-muted">{[f.facility_name, label(FacilityType, f.facility_type, lang)].filter(Boolean).join(', ')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2 self-start">
@@ -212,7 +212,7 @@ function FacilityPanel({ u, onDialog }: { u: FacilityUsage; onDialog: (d: Dialog
 
       <div className="flex flex-col gap-3 px-5 pb-5">
         <UsageBar u={u} />
-        <p className={cx('text-[14px] leading-relaxed', u.level === 'over' ? 'text-ink' : 'text-ink-2')}>{l(u.reason)}</p>
+        <p className={cx('text-[15px] leading-relaxed', u.level === 'over' ? 'text-ink' : 'text-ink-2')}>{l(u.reason)}</p>
         {u.expiry ? (
           <Notice tone={u.expiry.expired ? 'alert' : 'wait'} title={u.expiry.expired ? t('Line expired', 'Ligne expirée') : t('Expires soon', 'Échéance proche')}>
             {u.expiry.expired
@@ -223,14 +223,14 @@ function FacilityPanel({ u, onDialog }: { u: FacilityUsage; onDialog: (d: Dialog
           </Notice>
         ) : null}
         {u.notes.length ? (
-          <ul className="flex list-disc flex-col gap-1 pl-4 text-[12.5px] text-muted marker:text-faint">
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-[13.5px] text-muted marker:text-faint">
             {u.notes.map((n, i) => (
               <li key={i}>{l(n)}</li>
             ))}
           </ul>
         ) : null}
         {u.conversions.length ? (
-          <p className="text-[12.5px] text-muted">
+          <p className="text-[13.5px] text-muted">
             {u.conversions.map((c) => t(`Converted at 1 ${c.from} = ${c.rate} ${c.to}`, `Converti à 1 ${c.from} = ${String(c.rate).replace('.', ',')} ${c.to}`) + (c.date ? ` (${fmtDate(c.date, lang, { withYear: c.date.slice(0, 4) !== today.slice(0, 4) })})` : '')).join(' ; ')}
           </p>
         ) : null}
@@ -238,7 +238,7 @@ function FacilityPanel({ u, onDialog }: { u: FacilityUsage; onDialog: (d: Dialog
 
       <div className="border-t border-line">
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
-          <h3 className="text-[13.5px] font-semibold text-ink-2">{t('Drawings', 'Tirages')}</h3>
+          <h3 className="text-[14.5px] font-semibold text-ink-2">{t('Drawings', 'Tirages')}</h3>
           <Button size="sm" variant="ghost" icon={<Plus size={14} />} onClick={() => onDialog({ kind: 'drawing', facility: f, drawing: null })}>
             {t('Add a drawing', 'Ajouter un tirage')}
           </Button>
@@ -250,11 +250,11 @@ function FacilityPanel({ u, onDialog }: { u: FacilityUsage; onDialog: (d: Dialog
             ))}
           </ul>
         ) : (
-          <p className="px-5 pb-4 text-[13px] text-muted">{t('Nothing drawn or planned on this line.', 'Rien de tiré ni de prévu sur cette ligne.')}</p>
+          <p className="px-5 pb-4 text-[14px] text-muted">{t('Nothing drawn or planned on this line.', 'Rien de tiré ni de prévu sur cette ligne.')}</p>
         )}
         {past.length ? (
           <div className="border-t border-line">
-            <button type="button" onClick={() => setHistory((h) => !h)} aria-expanded={history} className="w-full px-5 py-3 text-left text-[13px] font-medium text-accent hover:underline">
+            <button type="button" onClick={() => setHistory((h) => !h)} aria-expanded={history} className="w-full px-5 py-3 text-left text-[14px] font-medium text-accent hover:underline">
               {history ? t('Hide repaid and cancelled drawings', 'Masquer les tirages remboursés et annulés') : t(`Show ${past.length} repaid or cancelled drawing${past.length > 1 ? 's' : ''}`, `Voir ${past.length} tirage${past.length > 1 ? 's' : ''} remboursé${past.length > 1 ? 's' : ''} ou annulé${past.length > 1 ? 's' : ''}`)}
             </button>
             {history ? (

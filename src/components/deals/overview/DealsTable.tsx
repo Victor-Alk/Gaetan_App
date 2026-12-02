@@ -52,7 +52,7 @@ export function DealsTable({
 
   return (
     <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
-      <table className="border-collapse text-[13.5px]" style={{ width: total, tableLayout: 'fixed' }}>
+      <table className="border-collapse text-[14.5px]" style={{ width: total, tableLayout: 'fixed' }}>
         <colgroup>
           {columns.map((c) => (
             <col key={c.key} style={{ width: widths[c.key] ?? c.width }} />
@@ -65,7 +65,7 @@ export function DealsTable({
                 key={c.key}
                 scope="col"
                 aria-sort={sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                className={cx('relative select-none whitespace-nowrap px-3 py-2.5 text-[12.5px] font-normal text-muted', c.align === 'right' && 'text-right', i === 0 && 'sticky left-0 z-20 bg-surface shadow-[1px_0_0_var(--color-line)]')}
+                className={cx('relative select-none whitespace-nowrap px-3 py-2.5 text-[13.5px] font-normal text-muted', c.align === 'right' && 'text-right', i === 0 && 'sticky left-0 z-20 bg-surface shadow-[1px_0_0_var(--color-line)]')}
               >
                 {c.sort ? (
                   <button type="button" onClick={() => onSort(c.key)} className={cx('inline-flex max-w-full items-center gap-1 hover:text-ink', c.align === 'right' && 'flex-row-reverse')}>
@@ -99,7 +99,7 @@ export function DealsTable({
                 {columns.map((c, i) => (
                   <td
                     key={c.key}
-                    className={cx(pad, 'overflow-hidden align-middle', c.align === 'right' && 'text-right font-tabular', i === 0 && 'sticky left-0 z-[1] bg-surface shadow-[1px_0_0_var(--color-line)] group-hover:bg-[#f4f6f5]')}
+                    className={cx(pad, 'overflow-hidden align-middle', c.align === 'right' && 'text-right font-tabular', i === 0 && 'sticky left-0 z-[1] bg-surface shadow-[1px_0_0_var(--color-line)] group-hover:bg-canvas')}
                   >
                     {c.cell(v, ctx)}
                   </td>

@@ -40,7 +40,7 @@ function Stations({ view, size, onOpen }: { view: DealView; size: 'lg' | 'md'; o
           >
             {size === 'lg' ? (
               // The station's state, shown on hover or focus (and read as the button's name).
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-left text-[12.5px] leading-snug text-canvas opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-left text-[13.5px] leading-snug text-canvas opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <span className="block font-medium">{s.title}</span>{' '}
                 <span className="flex items-center gap-1.5 text-canvas/85">
                   <Dot tone={tone} className={tone === 'na' ? 'bg-canvas/40' : undefined} />
@@ -74,7 +74,7 @@ export function DealRoute({ view, onOpen }: { view: DealView; onOpen: (k: TrackK
       <div className="-ml-1 sm:hidden">
         <Stations view={view} size="md" onOpen={onOpen} />
       </div>
-      <p className="mt-3 flex min-h-[21px] items-baseline gap-2 text-[13.5px]">
+      <p className="mt-3 flex min-h-[21px] items-baseline gap-2 text-[14.5px]">
         <Dot tone={trackTone(cell.state)} className="translate-y-[-1px] self-center" />
         {allDone ? (
           <span className="text-ink-2">{lang === 'fr' ? 'Toutes les étapes sont terminées.' : 'Every station is done.'}</span>
@@ -104,17 +104,17 @@ function TaskAction({ task, others, openComposer, onOthers }: { task: Task; othe
   return (
     <div className={cx('flex h-full flex-col', leaving && 'animate-done')}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
+        <h2 className="text-[14px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
         {others ? (
-          <button type="button" onClick={onOthers} className="text-[13px] text-accent hover:underline">
+          <button type="button" onClick={onOthers} className="text-[14px] text-accent hover:underline">
             {t(`${others} more task${others > 1 ? 's' : ''}`, `${others} autre${others > 1 ? 's' : ''} tâche${others > 1 ? 's' : ''}`)}
           </button>
         ) : null}
       </div>
-      <p className="mt-2 text-[16px] font-medium leading-snug text-ink" title={why ? l(why) : undefined}>
+      <p className="mt-2 text-[17px] font-medium leading-snug text-ink" title={why ? l(why) : undefined}>
         {describeTask(task, index, settings, lang)}
       </p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
         {due ? (
           <span className={cx('inline-flex items-center gap-1.5', due.late ? 'font-medium text-alert' : due.tone === 'wait' ? 'text-wait' : 'text-muted')}>
             <Dot tone={due.late ? 'alert' : due.tone === 'wait' ? 'wait' : 'na'} />
@@ -158,9 +158,9 @@ export function NextActionCard({ view, openComposer, onOthers, onComplete }: { v
           <TaskAction key={task.task_id} task={task} others={view.openTasks.length - 1} openComposer={openComposer} onOthers={onOthers} />
         ) : completion.ok && !view.deal.archived ? (
           <div className="flex h-full flex-col">
-            <h2 className="text-[13px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
-            <p className="mt-2 text-[16px] font-medium text-ink">{t('Everything is done. You can close the deal.', "Tout est fait. Vous pouvez clôturer l'affaire.")}</p>
-            <p className="mt-1 text-[13px] text-muted">{t('It moves to the archived deals; nothing is deleted.', "Elle passe dans les affaires archivées ; rien n'est supprimé.")}</p>
+            <h2 className="text-[14px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
+            <p className="mt-2 text-[17px] font-medium text-ink">{t('Everything is done. You can close the deal.', "Tout est fait. Vous pouvez clôturer l'affaire.")}</p>
+            <p className="mt-1 text-[14px] text-muted">{t('It moves to the archived deals; nothing is deleted.', "Elle passe dans les affaires archivées ; rien n'est supprimé.")}</p>
             <div className="mt-auto pt-4">
               <Button variant="secondary" icon={<CheckCircle2 size={15} />} onClick={onComplete}>
                 {t('Complete the deal', "Terminer l'affaire")}
@@ -169,10 +169,10 @@ export function NextActionCard({ view, openComposer, onOthers, onComplete }: { v
           </div>
         ) : (
           <div className="flex h-full flex-col">
-            <h2 className="text-[13px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
-            <p className="mt-2 text-[16px] font-medium text-ink">{t('Nothing to chase right now.', "Rien à relancer pour l'instant.")}</p>
+            <h2 className="text-[14px] font-medium text-muted">{t('Next action', 'Prochaine action')}</h2>
+            <p className="mt-2 text-[17px] font-medium text-ink">{t('Nothing to chase right now.', "Rien à relancer pour l'instant.")}</p>
             {worst.state !== 'done' && worst.state !== 'na' ? (
-              <p className="mt-1 text-[13px] text-muted">
+              <p className="mt-1 text-[14px] text-muted">
                 {t('Still open:', 'Encore en cours :')} {s.title.toLowerCase()}, {s.state.toLowerCase()}.
               </p>
             ) : null}

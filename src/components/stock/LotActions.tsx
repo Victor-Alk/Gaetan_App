@@ -75,10 +75,10 @@ export function SplitDialog({ lot, onClose, onDone }: { lot: Lot; onClose: () =>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="text-[13.5px] text-ink-2">
+        <p className="text-[14.5px] text-ink-2">
           {t('The part you take off becomes a new lot with the same quality, warehouse and deal. It starts unallocated.', "La partie retirée devient un nouveau lot avec la même qualité, le même entrepôt et la même affaire. Il n'est affecté à aucune expédition.")}
         </p>
-        <div className="rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[13px] text-ink-2">
+        <div className="rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[14px] text-ink-2">
           {t('Now', 'Actuellement')} : <span className="font-tabular text-ink">{fmtKg(ours, lang)}</span>, {lot.bags !== null ? t(`${fmtNumber(lot.bags, lang, 0)} bags`, `${fmtNumber(lot.bags, lang, 0)} sacs`) : t('bags unknown', 'sacs inconnus')}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -166,7 +166,7 @@ export function MergeDialog({ lots, onClose, onDone }: { lots: Lot[]; onClose: (
       <div className="flex flex-col gap-4">
         <ul className="divide-y divide-line rounded-[var(--radius-control)] bg-sunken">
           {lots.map((l) => (
-            <li key={l.lot_id} className="flex items-center justify-between gap-3 px-3 py-2 text-[13.5px]">
+            <li key={l.lot_id} className="flex items-center justify-between gap-3 px-3 py-2 text-[14.5px]">
               <span className="min-w-0 truncate text-ink">
                 {l.lot_reference} <span className="text-muted">{l.warehouse ?? t('no warehouse', 'sans entrepôt')}</span>
               </span>
@@ -202,7 +202,7 @@ export function MergeDialog({ lots, onClose, onDone }: { lots: Lot[]; onClose: (
                 },
               ]}
             />
-            <p className="text-[12.5px] text-muted">
+            <p className="text-[13.5px] text-muted">
               {t('A quality value is kept only when every lot has it, so a partly tested lot is never shown as tested. The original lots are archived and stay linked to the new one.', "Une valeur de qualité n'est gardée que si chaque lot l'a : un lot testé en partie n'apparaît jamais comme testé. Les lots d'origine sont archivés et restent liés au nouveau lot.")}
             </p>
           </>
@@ -288,7 +288,7 @@ export function AllocateDialog({ lots, onClose, onDone }: { lots: Lot[]; onClose
           <Notice tone="wait">{t(`Only lots in stock can be allocated: ${notInStock.map((l) => l.lot_reference).join(', ')} left the warehouse.`, `Seuls les lots en stock peuvent être affectés : ${notInStock.map((l) => l.lot_reference).join(', ')} a quitté l'entrepôt.`)}</Notice>
         ) : null}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[13px] font-medium text-ink-2">
+          <legend className="mb-2 text-[14px] font-medium text-ink-2">
             {showAll
               ? t('Open shipments', 'Expéditions en cours')
               : dealIds.length === 1
@@ -296,7 +296,7 @@ export function AllocateDialog({ lots, onClose, onDone }: { lots: Lot[]; onClose
                 : t('Shipments of these deals', 'Expéditions de ces affaires')}
           </legend>
           {shipments.length === 0 ? (
-            <p className="rounded-[var(--radius-control)] bg-sunken px-3 py-3 text-[13px] text-muted">
+            <p className="rounded-[var(--radius-control)] bg-sunken px-3 py-3 text-[14px] text-muted">
               {showAll ? t('No open shipment is recorded.', "Aucune expédition en cours n'est enregistrée.") : t('No open shipment on this deal yet. Show all shipments, or create the shipment from the deal first.', "Aucune expédition en cours sur cette affaire. Affichez toutes les expéditions, ou créez d'abord l'expédition depuis l'affaire.")}
             </p>
           ) : (
@@ -306,17 +306,17 @@ export function AllocateDialog({ lots, onClose, onDone }: { lots: Lot[]; onClose
                 <label key={s.shipment_id} className={cx('flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] px-3 py-2.5 ring-1 ring-inset transition-colors', choice === s.shipment_id ? 'bg-accent-soft ring-accent/40' : 'ring-line hover:bg-raised')}>
                   <input type="radio" name="shipment" value={s.shipment_id} checked={choice === s.shipment_id} onChange={() => setChoice(s.shipment_id)} className="mt-1 accent-[var(--color-accent)]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] font-medium text-ink">{x.title}</span>
-                    <span className="block text-[12.5px] text-muted">{[x.detail, x.status].filter(Boolean).join(', ')}</span>
+                    <span className="block text-[14.5px] font-medium text-ink">{x.title}</span>
+                    <span className="block text-[13.5px] text-muted">{[x.detail, x.status].filter(Boolean).join(', ')}</span>
                   </span>
-                  {current.has(s.shipment_id) ? <span className="shrink-0 text-[12px] text-info">{t('current', 'actuelle')}</span> : null}
+                  {current.has(s.shipment_id) ? <span className="shrink-0 text-[13px] text-info">{t('current', 'actuelle')}</span> : null}
                 </label>
               );
             })
           )}
         </fieldset>
         {dealIds.length ? <Checkbox label={t('Show the shipments of every deal', 'Afficher les expéditions de toutes les affaires')} checked={showAll} onChange={setShowAll} /> : null}
-        {lots.length > 1 ? <p className="text-[12.5px] text-muted">{t('If one lot cannot be allocated, none is.', "Si un lot ne peut pas être affecté, aucun ne l'est.")}</p> : null}
+        {lots.length > 1 ? <p className="text-[13.5px] text-muted">{t('If one lot cannot be allocated, none is.', "Si un lot ne peut pas être affecté, aucun ne l'est.")}</p> : null}
         {error ? <Notice tone="alert">{error}</Notice> : null}
       </div>
     </Modal>

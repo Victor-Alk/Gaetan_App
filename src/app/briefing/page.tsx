@@ -42,7 +42,7 @@ function LineText({ line }: { line: BriefingLine }) {
         <span className="text-ink">{l(line.text)}</span>
       )}
       {line.details.map((d, k) => (
-        <span key={k} className="mt-1 block text-[13.5px] leading-snug text-muted">
+        <span key={k} className="mt-1 block text-[14.5px] leading-snug text-muted">
           {l(d)}
         </span>
       ))}
@@ -57,16 +57,16 @@ function BriefingBlock({ s, id }: { s: BriefingSection; id: string }) {
     <section aria-labelledby={id} className="mt-10 break-inside-avoid-page first:mt-0">
       <h2 id={id} className="flex items-baseline gap-2.5 text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink">
         {l(HEADINGS[s.key] ?? s.title)}
-        {s.lines.length ? <span className={cx('font-tabular text-[14px] font-normal', urgent ? 'text-alert' : 'text-muted')}>{s.lines.length}</span> : null}
+        {s.lines.length ? <span className={cx('font-tabular text-[15px] font-normal', urgent ? 'text-alert' : 'text-muted')}>{s.lines.length}</span> : null}
       </h2>
-      {s.note ? <p className="mt-1 text-[13.5px] text-muted">{l(s.note)}</p> : null}
+      {s.note ? <p className="mt-1 text-[14.5px] text-muted">{l(s.note)}</p> : null}
       {!s.lines.length ? (
-        <p className="mt-3 text-[15px] text-muted">{l(NOTHING_TO_REPORT)}</p>
+        <p className="mt-3 text-[16px] text-muted">{l(NOTHING_TO_REPORT)}</p>
       ) : s.numbered ? (
         <ol className="mt-4 flex flex-col gap-4">
           {s.lines.map((line, j) => (
-            <li key={j} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 text-[15px] leading-[1.55]">
-              <span aria-hidden className={cx('mt-px inline-flex size-6 items-center justify-center rounded-full font-tabular text-[12px] font-semibold print:ring-1 print:ring-ink', urgent ? 'bg-alert-soft text-alert' : 'bg-sunken text-ink-2')}>
+            <li key={j} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 text-[16px] leading-[1.55]">
+              <span aria-hidden className={cx('mt-px inline-flex size-6 items-center justify-center rounded-full font-tabular text-[13px] font-semibold print:ring-1 print:ring-ink', urgent ? 'bg-alert-soft text-alert' : 'bg-sunken text-ink-2')}>
                 {j + 1}
               </span>
               <span className="min-w-0">
@@ -78,7 +78,7 @@ function BriefingBlock({ s, id }: { s: BriefingSection; id: string }) {
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {s.lines.map((line, j) => (
-            <li key={j} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 text-[15px] leading-[1.55]">
+            <li key={j} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 text-[16px] leading-[1.55]">
               <span className="flex justify-center pt-[9px]">
                 <Dot tone={LINE_TONE[line.tone]} />
               </span>
@@ -126,9 +126,9 @@ export default function BriefingPage() {
       <article className="rounded-[var(--radius-card)] bg-surface px-5 py-9 panel sm:px-14 sm:py-14 print:rounded-none print:px-0 print:py-0 print:shadow-none">
         <div className="mx-auto max-w-[68ch]">
           <header className="mb-10 border-b border-line pb-8">
-            <p className="text-[13.5px] text-muted">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
+            <p className="text-[14.5px] text-muted">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
             <h1 className="mt-1 text-display font-semibold tracking-[-0.02em] text-ink">{t('Daily briefing', 'Briefing du jour')}</h1>
-            <p className="mt-4 text-[16.5px] leading-[1.6] text-ink-2">
+            <p className="mt-4 text-[17px] leading-[1.6] text-ink-2">
               {n
                 ? t(`${n} active deal${n > 1 ? 's' : ''}${a ? `, ${a} of which need${a === 1 ? 's' : ''} your attention` : ''}.`, `${n} affaire${n > 1 ? 's' : ''} active${n > 1 ? 's' : ''}${a ? `, dont ${a} ${a > 1 ? 'demandent' : 'demande'} votre attention` : ''}.`)
                 : null}{' '}
@@ -140,7 +140,7 @@ export default function BriefingPage() {
             <BriefingBlock key={s.key} s={s} id={`briefing-${s.key}`} />
           ))}
 
-          <p className="mt-12 border-t border-line pt-4 text-[12.5px] leading-relaxed text-muted">
+          <p className="mt-12 border-t border-line pt-4 text-[13.5px] leading-relaxed text-muted">
             {t(
               `Prepared by TradeDesk on ${date} from deals, tasks, documents, payments and the activity log. Nothing is invented: an empty section says so. Developments are counted from ${longDate(briefing.since, lang)}.`,
               `Préparé par TradeDesk le ${date} à partir des affaires, relances, documents, paiements et de l’historique des modifications. Rien n’est inventé : une section vide le dit. Les évolutions sont comptées depuis le ${longDate(briefing.since, lang)}.`,

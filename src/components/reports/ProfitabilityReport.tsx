@@ -37,7 +37,7 @@ const LAGOON = 'var(--color-accent)';
 const KELP = 'var(--color-accent-2)';
 const ALERT = 'var(--color-alert)';
 
-export const TH = 'px-4 py-2.5 text-[12.5px] font-medium text-muted whitespace-nowrap';
+export const TH = 'px-4 py-2.5 text-[13.5px] font-medium text-muted whitespace-nowrap';
 export const TD = 'px-4 py-3 align-top';
 
 export function useProfitRows(includeClosed: boolean): ProfitRow[] {
@@ -126,8 +126,8 @@ function GpChart({ currency, rows }: { currency: string; rows: ProfitRow[] }) {
   return (
     <Card>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[14px] font-semibold text-ink">{t(`Deals in ${currency}`, `Affaires en ${currency}`)}</h3>
-        <div className="flex items-center gap-4 text-[12.5px] text-muted">
+        <h3 className="text-[15px] font-semibold text-ink">{t(`Deals in ${currency}`, `Affaires en ${currency}`)}</h3>
+        <div className="flex items-center gap-4 text-[13.5px] text-muted">
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-[3px]" style={{ background: LAGOON }} />
             {t('Expected', 'Prévue')}
@@ -141,15 +141,15 @@ function GpChart({ currency, rows }: { currency: string; rows: ProfitRow[] }) {
       <div className="h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 6, right: 2, bottom: 0, left: 0 }} barGap={2} barCategoryGap="24%">
-            <XAxis dataKey="code" tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickMargin={8} />
-            <YAxis tick={{ fontSize: 11, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} tickFormatter={compact} />
+            <XAxis dataKey="code" tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis tick={{ fontSize: 12.5, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} tickFormatter={compact} />
             <ReferenceLine y={0} stroke="var(--color-line-strong)" />
             <Tooltip
               cursor={{ fill: 'var(--color-accent-soft)' }}
               contentStyle={{
                 borderRadius: 10,
                 boxShadow: '0 12px 32px rgba(0,0,0,0.35)', background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)',
-                fontSize: 12.5,
+                fontSize: 13.5,
                 padding: '8px 12px',
               }}
               labelStyle={{
@@ -169,7 +169,7 @@ function GpChart({ currency, rows }: { currency: string; rows: ProfitRow[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-3 text-[12px] text-muted">
+      <p className="mt-3 text-[13px] text-muted">
         {t(
           `${nGp} deal(s) with an expected gross profit, ${nActual} fully invoiced. Each currency has its own chart: amounts in different currencies are never put on one scale.`,
           `${nGp} affaire(s) avec une marge prévue, ${nActual} entièrement facturée(s). Chaque devise a son propre graphique : des devises différentes ne partagent jamais une échelle.`,
@@ -284,7 +284,7 @@ export function ProfitabilityReport() {
           <Section title={t('By deal', 'Par affaire')} description={t('Amounts in each deal’s currency. Anything still missing is written under the deal.', 'Montants dans la devise de chaque affaire. Ce qui manque encore est écrit sous l’affaire.')}>
             <Card padded={false}>
               <div className="scroll-thin overflow-x-auto">
-                <table className="w-full text-[13.5px]">
+                <table className="w-full text-[14.5px]">
                   <thead>
                     <tr className="border-b border-line text-left">
                       <th className={cx(TH, 'sticky left-0 z-10 bg-surface')}>{t('Deal', 'Affaire')}</th>
@@ -307,7 +307,7 @@ export function ProfitabilityReport() {
                               <Link href={routes.deal(deal.deal_id)} className="whitespace-nowrap font-medium text-ink hover:text-accent hover:underline">
                                 {deal.deal_reference}
                               </Link>
-                              <div className="flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted">
+                              <div className="flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-muted">
                                 <span className="mr-1.5">{fmtQty(f.quantity, f.unit, lang)}</span>
                                 <Dot tone={f.complete ? 'ok' : 'wait'} />
                                 {f.complete ? t('complete', 'complète') : t('incomplete', 'incomplète')}
@@ -320,7 +320,7 @@ export function ProfitabilityReport() {
                             <td className={cx(TD, 'whitespace-nowrap text-right font-tabular')}>
                               <span className={cx('font-semibold', f.expectedGrossProfit !== null && f.expectedGrossProfit < 0 ? 'text-alert' : 'text-ink')}>{fmtMoney(f.expectedGrossProfit, f.currency, lang)}</span>
                               {f.marginPct !== null || f.profitPerUnit !== null ? (
-                                <span className="block text-[12.5px] text-muted">
+                                <span className="block text-[13.5px] text-muted">
                                   {[f.marginPct !== null ? `${fmtNumber(f.marginPct, lang, 1)} %` : null, f.profitPerUnit !== null ? `${fmtMoney(f.profitPerUnit, f.currency, lang)}/${f.unit ?? ''}` : null].filter(Boolean).join(', ')}
                                 </span>
                               ) : null}
@@ -331,7 +331,7 @@ export function ProfitabilityReport() {
                             <tr className="border-b border-line last:border-0">
                               <td className="sticky left-0 z-[1] bg-surface" />
                               <td colSpan={6} className="px-4 pb-3 pt-0">
-                                <ul className="flex flex-col gap-0.5 text-[12.5px] leading-snug text-muted">
+                                <ul className="flex flex-col gap-0.5 text-[13.5px] leading-snug text-muted">
                                   {notes.map((n, i) => (
                                     <li key={i} className="flex items-start gap-2">
                                       <span aria-hidden className="mt-[6px] inline-block size-1.5 shrink-0 rounded-full bg-wait" />
@@ -354,7 +354,7 @@ export function ProfitabilityReport() {
           <Section title={t('Totals per currency', 'Totaux par devise')} description={t('Never added across currencies.', 'Jamais additionnés entre devises.')}>
             <Card padded={false}>
               <div className="scroll-thin overflow-x-auto">
-                <table className="w-full text-[13.5px]">
+                <table className="w-full text-[14.5px]">
                   <thead>
                     <tr className="border-b border-line text-left">
                       <th className={TH}>{t('Currency', 'Devise')}</th>
@@ -378,11 +378,11 @@ export function ProfitabilityReport() {
                         <td className={cx(TD, 'whitespace-nowrap text-right font-tabular')}>{fmtMoney(c.costsConfirmed, c.currency, lang)}</td>
                         <td className={cx(TD, 'whitespace-nowrap text-right font-tabular')}>
                           <span className="font-semibold text-ink">{fmtMoney(c.gp, c.currency, lang)}</span>
-                          {c.withGp < c.deals ? <span className="block text-[12.5px] text-muted">{t(`${c.withGp} of ${c.deals} deals`, `${c.withGp} affaires sur ${c.deals}`)}</span> : null}
+                          {c.withGp < c.deals ? <span className="block text-[13.5px] text-muted">{t(`${c.withGp} of ${c.deals} deals`, `${c.withGp} affaires sur ${c.deals}`)}</span> : null}
                         </td>
                         <td className={cx(TD, 'whitespace-nowrap text-right font-tabular')}>
                           {c.withActual ? fmtMoney(c.actual, c.currency, lang) : <span className="text-faint">—</span>}
-                          <span className="block text-[12.5px] text-muted">{t(`${c.withActual} of ${c.deals} invoiced`, `${c.withActual} sur ${c.deals} facturées`)}</span>
+                          <span className="block text-[13.5px] text-muted">{t(`${c.withActual} of ${c.deals} invoiced`, `${c.withActual} sur ${c.deals} facturées`)}</span>
                         </td>
                       </tr>
                     ))}
@@ -390,14 +390,14 @@ export function ProfitabilityReport() {
                 </table>
               </div>
               {missingGp.length ? (
-                <p className="border-t border-line px-4 py-2.5 text-[12.5px] text-muted">
+                <p className="border-t border-line px-4 py-2.5 text-[13.5px] text-muted">
                   {t('Not in the gross profit totals (sale or purchase value missing):', 'Hors totaux de marge (valeur de vente ou d’achat manquante) :')} {missingGp.map((r) => r.deal.deal_reference).join(', ')}
                 </p>
               ) : null}
             </Card>
           </Section>
 
-          <p className="max-w-[75ch] text-[12.5px] leading-relaxed text-muted">
+          <p className="max-w-[75ch] text-[13.5px] leading-relaxed text-muted">
             {t(
               'Expected gross profit = expected revenue − purchase − all recorded costs (estimated and confirmed) − other payments to providers, in the deal currency. Actual gross profit uses invoices and confirmed costs only. A missing cost is never counted as zero: the deal is marked incomplete.',
               'Marge brute prévue = CA prévu − achat − tous les coûts enregistrés (estimés et confirmés) − autres paiements aux prestataires, dans la devise de l’affaire. La marge réelle n’utilise que les factures et les coûts confirmés. Un coût manquant n’est jamais compté comme zéro : l’affaire est marquée incomplète.',

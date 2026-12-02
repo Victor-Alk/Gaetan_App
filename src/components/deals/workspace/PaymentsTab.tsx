@@ -63,7 +63,7 @@ function RecordPaymentDialog({ payment, onClose }: { payment: Payment; onClose: 
       }
     >
       <div className="flex flex-col gap-3">
-        <div className="text-[13px] text-ink-2">
+        <div className="text-[14px] text-ink-2">
           {payment.payment_reference ? <span className="font-medium text-ink">{payment.payment_reference} </span> : null}
           {t('Due', 'Dû')} {fmtMoney(payment.amount_due, payment.currency, lang)}
           {payment.amount_paid ? `, ${t('already paid', 'déjà payé')} ${fmtMoney(payment.amount_paid, payment.currency, lang)}` : ''}
@@ -163,9 +163,9 @@ export function PaymentsTab({ view }: TabProps) {
       >
         {list.length ? (
           <div className={cx(SURFACE, 'scroll-thin overflow-x-auto')}>
-            <table className="w-full min-w-[820px] border-collapse text-[13.5px]">
+            <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
               <thead>
-                <tr className="border-b border-line text-left text-[12.5px] text-muted">
+                <tr className="border-b border-line text-left text-[13.5px] text-muted">
                   <th className="px-4 py-2.5 font-normal">{incoming ? t('From', 'De') : t('To', 'À')}</th>
                   <th className="px-4 py-2.5 font-normal">{t('What', 'Objet')}</th>
                   <th className="px-4 py-2.5 font-normal">{t('Due', 'Échéance')}</th>
@@ -188,17 +188,17 @@ export function PaymentsTab({ view }: TabProps) {
                       <td className="px-4 py-3">
                         <div>{p.payment_type ? label(PaymentType, p.payment_type, lang) : <span className="text-faint">—</span>}</div>
                         {p.payment_reference || p.bank_reference ? (
-                          <div className="text-[12.5px] text-muted">
+                          <div className="text-[13.5px] text-muted">
                             {[p.payment_reference, p.bank_reference ? t(`bank ref. ${p.bank_reference}`, `réf. bancaire ${p.bank_reference}`) : null].filter(Boolean).join(', ')}
                           </div>
                         ) : null}
-                        {p.notes ? <div className="max-w-[240px] truncate text-[12.5px] text-muted" title={p.notes}>{p.notes}</div> : null}
+                        {p.notes ? <div className="max-w-[240px] truncate text-[13.5px] text-muted" title={p.notes}>{p.notes}</div> : null}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 font-tabular">
                         {p.due_date ? (
                           <>
                             <div className={cx(late && 'font-medium text-alert')}>{fmtDate(p.due_date, lang)}</div>
-                            {isOpen ? <div className={cx('text-[12.5px]', late ? 'text-alert' : 'text-muted')}>{fmtRelative(p.due_date, today, lang)}</div> : null}
+                            {isOpen ? <div className={cx('text-[13.5px]', late ? 'text-alert' : 'text-muted')}>{fmtRelative(p.due_date, today, lang)}</div> : null}
                           </>
                         ) : (
                           <span className="text-faint">{t('not set', 'non fixée')}</span>
@@ -207,7 +207,7 @@ export function PaymentsTab({ view }: TabProps) {
                       <td className="whitespace-nowrap px-4 py-3 text-right font-tabular">{fmtMoney(p.amount_due, p.currency, lang)}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-tabular">
                         {p.amount_paid !== null ? fmtMoney(p.amount_paid, p.currency, lang) : <span className="text-faint">—</span>}
-                        {p.payment_date ? <div className="text-[12.5px] text-muted">{fmtDate(p.payment_date, lang)}</div> : null}
+                        {p.payment_date ? <div className="text-[13.5px] text-muted">{fmtDate(p.payment_date, lang)}</div> : null}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-medium font-tabular">{p.amount_due !== null && isOpen ? fmtMoney(outstanding(p), p.currency, lang) : <span className="font-normal text-faint">—</span>}</td>
                       <td className="px-4 py-3">
@@ -267,9 +267,9 @@ export function PaymentsTab({ view }: TabProps) {
       >
         {costs.length ? (
           <div className={cx(SURFACE, 'scroll-thin overflow-x-auto')}>
-            <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
+            <table className="w-full min-w-[640px] border-collapse text-[14.5px]">
               <thead>
-                <tr className="border-b border-line text-left text-[12.5px] text-muted">
+                <tr className="border-b border-line text-left text-[13.5px] text-muted">
                   <th className="px-4 py-2.5 font-normal">{t('Category', 'Catégorie')}</th>
                   <th className="px-4 py-2.5 font-normal">{t('Description', 'Description')}</th>
                   <th className="px-4 py-2.5 font-normal">{t('Paid to', 'Payé à')}</th>
@@ -287,15 +287,15 @@ export function PaymentsTab({ view }: TabProps) {
                       <td className="px-4 py-3">{label(CostCategory, c.category, lang)}</td>
                       <td className="px-4 py-3">
                         {c.description ?? <span className="text-faint">—</span>}
-                        {lot ? <div className="text-[12.5px] text-muted">{t('Lot', 'Lot')} {lot}</div> : null}
+                        {lot ? <div className="text-[13.5px] text-muted">{t('Lot', 'Lot')} {lot}</div> : null}
                       </td>
                       <td className="px-4 py-3">
                         <CompanyLink id={c.counterparty_id} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-tabular">
                         {c.amount !== null ? fmtMoney(c.amount, c.currency, lang) : <span className="text-wait">{t('not known', 'inconnu')}</span>}
-                        {line?.conversion && line.inDealCurrency !== null ? <div className="text-[12.5px] text-muted">≈ {fmtMoney(line.inDealCurrency, deal.currency, lang)}</div> : null}
-                        {c.amount !== null && c.currency !== deal.currency && line?.inDealCurrency === null ? <div className="text-[12.5px] text-wait">{t('no rate', 'pas de taux')}</div> : null}
+                        {line?.conversion && line.inDealCurrency !== null ? <div className="text-[13.5px] text-muted">≈ {fmtMoney(line.inDealCurrency, deal.currency, lang)}</div> : null}
+                        {c.amount !== null && c.currency !== deal.currency && line?.inDealCurrency === null ? <div className="text-[13.5px] text-wait">{t('no rate', 'pas de taux')}</div> : null}
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-2">
@@ -337,9 +337,9 @@ export function PaymentsTab({ view }: TabProps) {
         }
       >
         {!deal.currency ? (
-          <div className="text-[13.5px] text-muted">{t('Set the deal currency to convert other currencies.', 'Définissez la devise de l’affaire pour convertir les autres devises.')}</div>
+          <div className="text-[14.5px] text-muted">{t('Set the deal currency to convert other currencies.', 'Définissez la devise de l’affaire pour convertir les autres devises.')}</div>
         ) : neededRates.length ? (
-          <ul className="flex flex-col gap-2 text-[13.5px]">
+          <ul className="flex flex-col gap-2 text-[14.5px]">
             {neededRates.map((r) => (
               <li key={r.from} className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">
@@ -357,10 +357,10 @@ export function PaymentsTab({ view }: TabProps) {
             ))}
           </ul>
         ) : (
-          <div className="text-[13.5px] text-muted">{t(`Everything is in ${deal.currency}: no conversion needed.`, `Tout est en ${deal.currency} : aucune conversion nécessaire.`)}</div>
+          <div className="text-[14.5px] text-muted">{t(`Everything is in ${deal.currency}: no conversion needed.`, `Tout est en ${deal.currency} : aucune conversion nécessaire.`)}</div>
         )}
         {fin.warnings.length ? (
-          <ul className="mt-3 flex flex-col gap-1 text-[13px] text-wait">
+          <ul className="mt-3 flex flex-col gap-1 text-[14px] text-wait">
             {fin.warnings.map((w, i) => (
               <li key={i}>{l(w)}</li>
             ))}

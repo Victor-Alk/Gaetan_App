@@ -24,7 +24,7 @@ export function useNow(everyMs = 30_000): number {
   return now;
 }
 
-const BASE = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] transition-colors';
+const BASE = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13.5px] transition-colors';
 
 export function SyncPill() {
   const { t, lang } = useT();

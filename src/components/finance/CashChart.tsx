@@ -33,7 +33,7 @@ export function CashChart({ fc }: { fc: CashForecast }) {
     const y = Number(p.y ?? 0);
     return (
       <g transform={`translate(${x},${y})`}>
-        <text dy={12} textAnchor="middle" fontSize={11} fill={d?.bucket.kind === 'overdue' ? 'var(--color-alert)' : 'var(--color-muted)'}>
+        <text dy={12} textAnchor="middle" fontSize={12} fill={d?.bucket.kind === 'overdue' ? 'var(--color-alert)' : 'var(--color-muted)'}>
           {p.payload?.value}
         </text>
         {d && !d.bucket.complete ? <circle cx={0} cy={22} r={2.5} fill="var(--color-wait)" /> : null}
@@ -48,7 +48,7 @@ export function CashChart({ fc }: { fc: CashForecast }) {
           <ComposedChart data={data} stackOffset="sign" margin={{ top: 8, right: 4, bottom: 4, left: 0 }} barCategoryGap="22%">
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="label" tick={renderTick} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={6} height={32} />
-            <YAxis tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={46} tickCount={5} tickFormatter={(v: number) => fmtAxis(v, lang)} />
+            <YAxis tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={46} tickCount={5} tickFormatter={(v: number) => fmtAxis(v, lang)} />
             <ReferenceLine y={0} stroke="var(--color-line-strong)" />
             <Tooltip
               cursor={{ fill: 'var(--color-accent-soft)' }}
@@ -58,7 +58,7 @@ export function CashChart({ fc }: { fc: CashForecast }) {
                 const b = d.bucket;
                 const unconv = Object.entries(b.unconverted);
                 return (
-                  <div className="min-w-[190px] rounded-[var(--radius-control)] bg-raised px-3 py-2 text-[12.5px] text-ink-2 shadow-lg ring-1 ring-inset ring-line-strong">
+                  <div className="min-w-[190px] rounded-[var(--radius-control)] bg-raised px-3 py-2 text-[13.5px] text-ink-2 shadow-lg ring-1 ring-inset ring-line-strong">
                     <div className="mb-1 font-medium text-ink">{b.kind === 'overdue' ? t('Overdue (dated before today)', "En retard (daté d'avant aujourd'hui)") : t(`Week of ${fmtDate(b.start, lang, { withYear: false })} to ${fmtDate(b.end, lang, { withYear: false })}`, `Semaine du ${fmtDate(b.start, lang, { withYear: false })} au ${fmtDate(b.end, lang, { withYear: false })}`)}</div>
                     <div className="flex justify-between gap-4">
                       <span>{t('In', 'Entrées')}</span>
@@ -88,7 +88,7 @@ export function CashChart({ fc }: { fc: CashForecast }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-muted">
+      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="inline-block size-2.5 rounded-[3px] bg-ok" />
           {t('Money in', 'Entrées')}

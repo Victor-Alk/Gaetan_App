@@ -161,12 +161,12 @@ export function StockScreen() {
 
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <FilterChips<Filter> label={t('Lot status', 'Statut des lots')} value={filter} onChange={(f) => setFilter(f)} options={FILTERS.map((f) => ({ key: f, label: chipLabel[f], count: counts[f], tone: f === 'gaps' ? 'alert' : f === 'untested' ? 'wait' : undefined }))} />
-        <label className="flex shrink-0 items-center gap-2 text-[13px] text-muted">
+        <label className="flex shrink-0 items-center gap-2 text-[14px] text-muted">
           {t('Commodity', 'Produit')}
           <select
             value={commodity}
             onChange={(e) => setCommodity(e.target.value)}
-            className="h-9 rounded-full border border-line-strong bg-surface px-3 pr-8 text-[13.5px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="h-9 rounded-full border border-line-strong bg-surface px-3 pr-8 text-[14.5px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           >
             <option value="all">{t('All commodities', 'Tous les produits')}</option>
             {commodityIds.map((id) => (
@@ -212,7 +212,7 @@ export function StockScreen() {
               onOpen={(l) => setOpen(l.lot_id)}
             />
           ))}
-          <p className="text-[12.5px] text-muted">
+          <p className="text-[13.5px] text-muted">
             {t(
               'Quality averages are weighted by net weight and count only lots in stock that have both the figure and a net weight. "In store" counts days since the lot was received.',
               'Les moyennes de qualité sont pondérées par le poids net et ne comptent que les lots en stock qui ont à la fois le chiffre et un poids net. « En magasin » compte les jours depuis la réception du lot.',
@@ -224,7 +224,7 @@ export function StockScreen() {
       {selectedLots.length ? (
         <div className="sticky bottom-24 z-20 mt-6 lg:bottom-6">
           <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-card)] bg-raised px-4 py-3 shadow-2xl ring-1 ring-inset ring-accent/30">
-            <span className="mr-auto text-[13.5px] text-ink">
+            <span className="mr-auto text-[14.5px] text-ink">
               {t(`${selectedLots.length} lot${selectedLots.length > 1 ? 's' : ''} selected`, `${selectedLots.length} lot${selectedLots.length > 1 ? 's' : ''} sélectionné${selectedLots.length > 1 ? 's' : ''}`)}
               <span className="text-muted">{selectedKg.every((v) => v !== null) ? `, ${fmtMt(selectedKg.reduce<number>((s, v) => s + v!, 0), lang)}` : t(', a weight is unknown', ', un poids est inconnu')}</span>
             </span>

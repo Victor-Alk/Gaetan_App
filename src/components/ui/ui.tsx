@@ -66,7 +66,7 @@ export function trackTone(state: TrackState): Tone {
 
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[1px] text-[12px] font-medium ring-1 ring-inset ring-current/10', TONE_CLASSES[tone], className)}>
+    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[1px] text-[13px] font-medium ring-1 ring-inset ring-current/10', TONE_CLASSES[tone], className)}>
       {children}
     </span>
   );
@@ -82,7 +82,7 @@ export function TrackPill({ cell, compact = false }: { cell: TrackCell; compact?
   const tone = trackTone(cell.state);
   const detail = cell.detail ? l(cell.detail) : undefined;
   return (
-    <span title={detail ? `${l(cell.label)} — ${detail}` : l(cell.label)} className={cx('inline-flex max-w-full items-center gap-1.5 whitespace-nowrap text-[13px]', tone === 'na' ? 'text-faint' : tone === 'alert' ? 'font-medium text-alert' : 'text-ink-2')} data-state={cell.state}>
+    <span title={detail ? `${l(cell.label)} — ${detail}` : l(cell.label)} className={cx('inline-flex max-w-full items-center gap-1.5 whitespace-nowrap text-[14px]', tone === 'na' ? 'text-faint' : tone === 'alert' ? 'font-medium text-alert' : 'text-ink-2')} data-state={cell.state}>
       <Dot tone={tone} />
       <span className="truncate">{l(cell.label)}</span>
       {!compact && detail ? <span className="hidden truncate text-muted xl:inline">({detail})</span> : null}
@@ -161,7 +161,7 @@ export function JourneyRail({ tracks, size = 'sm', className, animate = false }:
         })}
       </svg>
       {size === 'lg' ? (
-        <div className="relative mt-1.5 text-[11.5px]" style={{ width }}>
+        <div className="relative mt-1.5 text-[12.5px]" style={{ width }}>
           {cells.map((c, i) => (
             <span key={c.key} className={cx('absolute -translate-x-1/2 whitespace-nowrap', c.state === 'attention' ? 'font-semibold text-alert' : c.state === 'na' ? 'text-faint' : 'text-muted')} style={{ left: pad + gap * i }}>
               {SHORT[c.key][lang]}
@@ -198,7 +198,7 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
       {...rest}
       className={cx(
         'inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[color,background-color,box-shadow,filter] disabled:cursor-not-allowed disabled:opacity-45',
-        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4.5 text-[14px]',
+        size === 'sm' ? 'h-8 px-3 text-[14px]' : 'h-10 px-4.5 text-[15px]',
         BTN[variant],
         className,
       )}
@@ -210,7 +210,7 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
 }
 
 export function ButtonLink({ href, variant = 'secondary', size = 'md', className, icon, children, external }: { href: string; variant?: ButtonVariant; size?: 'sm' | 'md'; className?: string; icon?: ReactNode; children: ReactNode; external?: boolean }) {
-  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[color,background-color,box-shadow,filter]', size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4.5 text-[14px]', BTN[variant], className);
+  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[color,background-color,box-shadow,filter]', size === 'sm' ? 'h-8 px-3 text-[14px]' : 'h-10 px-4.5 text-[15px]', BTN[variant], className);
   if (external)
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -233,9 +233,9 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: React
   return (
     <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <div className="mb-1.5 text-[13px] text-muted">{eyebrow}</div> : null}
-        <h1 className="text-title font-light tracking-[-0.025em] text-ink">{title}</h1>
-        {subtitle ? <p className="mt-1.5 max-w-[70ch] text-[14px] text-muted">{subtitle}</p> : null}
+        {eyebrow ? <div className="mb-1.5 text-[14px] text-muted">{eyebrow}</div> : null}
+        <h1 className="text-title font-medium tracking-[-0.025em] text-ink">{title}</h1>
+        {subtitle ? <p className="mt-1.5 max-w-[70ch] text-[15px] text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -250,7 +250,7 @@ export function Section({ title, action, children, className, id, description }:
         <header className="mb-3 flex items-baseline justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{title}</h2>
-            {description ? <p className="mt-0.5 text-[13px] text-muted">{description}</p> : null}
+            {description ? <p className="mt-0.5 text-[14px] text-muted">{description}</p> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </header>
@@ -279,24 +279,24 @@ export function EmptyState({ title, children, icon, action }: { title: ReactNode
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
       {icon ? <div className="text-faint">{icon}</div> : null}
-      <div className="text-[15px] font-medium text-ink-2">{title}</div>
-      {children ? <div className="max-w-md text-[13.5px] text-muted">{children}</div> : null}
+      <div className="text-[16px] font-medium text-ink-2">{title}</div>
+      {children ? <div className="max-w-md text-[14.5px] text-muted">{children}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
 
 /**
- * A headline figure: a number with its meaning, set light and large on a quiet panel, with an
+ * A headline figure: a number with its meaning, set large on a quiet panel, with an
  * optional trend line of its recent values.
  */
 export function Figure({ value, label, tone = 'neutral', href, hint, spark, highlight = false }: { value: ReactNode; label: ReactNode; tone?: Tone; href?: string; hint?: ReactNode; spark?: number[]; highlight?: boolean }) {
   const body = (
     <div className={cx('group panel flex h-full min-w-0 flex-col rounded-[var(--radius-card)] px-5 pb-4 pt-4 transition-shadow', href && 'hover:ring-lagoon', highlight && 'ring-lagoon')}>
-      <span className="text-[13px] text-muted">{label}</span>
-      <span className={cx('mt-1 font-light tracking-[-0.035em] font-tabular', typeof value === 'string' && value.length > 10 ? 'text-[26px] leading-[1.15]' : 'text-display', highlight ? 'text-lagoon' : tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
-      <div className="mt-auto flex items-end justify-between gap-3 pt-1">
-        {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : <span />}
+      <span className="text-[14px] text-muted">{label}</span>
+      <span className={cx('mt-1 font-medium tracking-[-0.035em] font-tabular', typeof value === 'string' && value.length > 10 ? 'text-[22px] leading-[1.15] sm:text-[26px]' : 'text-display', highlight ? 'text-lagoon' : tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
+      <div className="mt-auto flex items-end justify-between gap-x-3 gap-y-1.5 pt-1 max-sm:flex-wrap">
+        {hint ? <span className="text-[13.5px] text-muted">{hint}</span> : <span />}
         {spark && spark.length > 1 ? <Sparkline values={spark} tone={tone === 'neutral' ? 'accent' : tone} /> : null}
       </div>
     </div>
@@ -314,13 +314,13 @@ export function Figure({ value, label, tone = 'neutral', href, hint, spark, high
 export function KpiTile({ label, value, hint, tone = 'neutral', href, icon }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: Tone; href?: string; icon?: ReactNode }) {
   const body = (
     <div className={cx('panel flex h-full flex-col justify-between gap-1.5 rounded-[var(--radius-card)] px-4 py-3 transition-shadow', href && 'hover:ring-lagoon')}>
-      <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
+      <div className="flex items-center justify-between gap-2 text-[14px] text-muted">
         <span className="min-w-0">{label}</span>
         {icon ? <span className={cx('shrink-0', tone === 'neutral' ? 'text-faint' : TONE_TEXT[tone])}>{icon}</span> : null}
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2">
-        <span className={cx('font-tabular font-light leading-tight tracking-[-0.03em]', typeof value === 'string' && value.length > 12 ? 'text-[21px]' : 'text-[26px]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
-        {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
+        <span className={cx('font-tabular font-medium leading-tight tracking-[-0.03em]', typeof value === 'string' && value.length > 12 ? 'text-[21px]' : 'text-[26px]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
+        {hint ? <span className="text-[13.5px] text-muted">{hint}</span> : null}
       </div>
     </div>
   );
@@ -343,10 +343,10 @@ export function Tabs<K extends string>({ tabs, value, onChange, className }: { t
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] transition-colors', value === t.key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink-2')}
+          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[15px] transition-colors', value === t.key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink-2')}
         >
           {t.label}
-          {t.count !== undefined && t.count > 0 ? <span className={cx('rounded-full px-1.5 text-[11.5px] font-tabular', value === t.key ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted')}>{t.count}</span> : null}
+          {t.count !== undefined && t.count > 0 ? <span className={cx('rounded-full px-1.5 text-[12.5px] font-tabular', value === t.key ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted')}>{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -362,7 +362,7 @@ export function Segmented<K extends string>({ options, value, onChange, size = '
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={cx('inline-flex items-center gap-1.5 rounded-full font-medium transition-colors', size === 'sm' ? 'px-2.5 py-1 text-[12.5px]' : 'px-3.5 py-1.5 text-[13px]', value === o.key ? 'bg-raised text-ink shadow-sm ring-1 ring-inset ring-line-strong' : 'text-muted hover:text-ink-2')}
+          className={cx('inline-flex items-center gap-1.5 rounded-full font-medium transition-colors', size === 'sm' ? 'px-2.5 py-1 text-[13.5px]' : 'px-3.5 py-1.5 text-[14px]', value === o.key ? 'bg-raised text-ink shadow-sm ring-1 ring-inset ring-line-strong' : 'text-muted hover:text-ink-2')}
         >
           {o.icon}
           {o.label}
@@ -378,8 +378,8 @@ export function DetailList({ items, columns = 2 }: { items: { label: ReactNode; 
     <dl className={cx('grid gap-x-8 gap-y-3.5', columns === 1 ? 'grid-cols-1' : columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')}>
       {items.map((it, i) => (
         <div key={i} className={cx('min-w-0', it.wide && 'sm:col-span-full')}>
-          <dt className="text-[12.5px] text-muted">{it.label}</dt>
-          <dd className="mt-0.5 break-words text-[14px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
+          <dt className="text-[13.5px] text-muted">{it.label}</dt>
+          <dd className="mt-0.5 break-words text-[15px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
         </div>
       ))}
     </dl>
@@ -388,12 +388,12 @@ export function DetailList({ items, columns = 2 }: { items: { label: ReactNode; 
 
 /** Codes that must be read character by character (containers, IMO). References use the body face. */
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx('font-mono text-[12.5px]', className)}>{children}</span>;
+  return <span className={cx('font-mono text-[13.5px]', className)}>{children}</span>;
 }
 
 export function Notice({ tone = 'info', title, children, action }: { tone?: Tone; title?: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className={cx('flex flex-col gap-2 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] ring-1 ring-inset ring-current/15 sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
+    <div className={cx('flex flex-col gap-2 rounded-[var(--radius-card)] px-4 py-3 text-[14.5px] ring-1 ring-inset ring-current/15 sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
       <div className="min-w-0">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className="text-ink-2">{children}</div> : null}
@@ -411,7 +411,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-1 flex items-center justify-between">
-      <h3 className="text-[13.5px] font-semibold text-ink-2">{children}</h3>
+      <h3 className="text-[14.5px] font-semibold text-ink-2">{children}</h3>
       {action}
     </div>
   );
@@ -465,7 +465,7 @@ export function Delta({ pct, lowerIsBetter = false, className }: { pct: number |
   const good = flat ? null : lowerIsBetter ? !up : up;
   const n = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1 }).format(Math.abs(pct));
   return (
-    <span className={cx('inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-medium font-tabular', good === null ? 'text-muted' : good ? 'text-ok' : 'text-alert', className)}>
+    <span className={cx('inline-flex items-center gap-0.5 whitespace-nowrap text-[13px] font-medium font-tabular', good === null ? 'text-muted' : good ? 'text-ok' : 'text-alert', className)}>
       {flat ? '=' : up ? '▲' : '▼'} {n} %
     </span>
   );

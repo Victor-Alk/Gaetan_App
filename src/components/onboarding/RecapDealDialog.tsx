@@ -126,7 +126,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
             <Button variant="ghost" icon={<ArrowLeft size={15} />} className="mr-auto" onClick={() => (setProposal(null), setForm(null))}>
               {t('Back to the message', 'Retour au message')}
             </Button>
-            {tried && blocked ? <span className="text-[12.5px] text-alert">{t('Some choices are missing above.', 'Des choix manquent ci-dessus.')}</span> : null}
+            {tried && blocked ? <span className="text-[13.5px] text-alert">{t('Some choices are missing above.', 'Des choix manquent ci-dessus.')}</span> : null}
             <Button variant="primary" onClick={create}>
               {t('Create the deal', 'Créer l’affaire')}
             </Button>
@@ -147,7 +147,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
         <Review proposal={proposal!} form={form!} setForm={(f) => setForm(f)} text={text ?? ''} errors={tried ? errors : {}} failure={failure} />
       ) : (
         <div className="flex flex-col gap-4">
-          <p className="max-w-[68ch] text-[14px] text-ink-2">
+          <p className="max-w-[68ch] text-[15px] text-ink-2">
             {t(
               'Paste the recap you received on WhatsApp or by e-mail. TradeDesk picks out the deal details and shows you where each one comes from; you check everything before the deal is created.',
               'Collez le récapitulatif reçu sur WhatsApp ou par e-mail. TradeDesk en tire les informations de l’affaire et montre d’où vient chacune ; vous vérifiez tout avant la création.',
@@ -161,7 +161,7 @@ export function RecapDealDialog({ open, onClose, onCreated, initialText }: Recap
             placeholder={lang === 'fr' ? EXAMPLE_FR : EXAMPLE_EN}
             hint={t('Read in this browser only. Nothing is created before you confirm.', 'Lu dans ce navigateur uniquement. Rien n’est créé avant votre accord.')}
           />
-          <button type="button" onClick={() => setText(lang === 'fr' ? EXAMPLE_FR : EXAMPLE_EN)} className="self-start text-[13px] font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setText(lang === 'fr' ? EXAMPLE_FR : EXAMPLE_EN)} className="self-start text-[14px] font-medium text-accent hover:underline">
             {t('Try with an example', 'Essayer avec un exemple')}
           </button>
         </div>
@@ -214,7 +214,7 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
       <div className="flex min-w-0 flex-col gap-7">
         <div className="flex flex-col gap-3">
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             {understood
               ? understood === 1
                 ? t('TradeDesk understood 1 detail. Check it, fill in the rest, then create the deal.', 'TradeDesk a compris 1 information. Vérifiez-la, complétez le reste, puis créez l’affaire.')
@@ -289,7 +289,7 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
 
         <Group title={t('Notes', 'Notes')} single>
           {kept.length ? (
-            <ul className="flex flex-col gap-2 text-[13.5px]">
+            <ul className="flex flex-col gap-2 text-[14.5px]">
               {kept.map((k) => (
                 <li key={k.key} className="min-w-0">
                   <span className="text-muted">{l(KEPT_LABELS[k.key])} : </span>
@@ -312,7 +312,7 @@ function Review({ proposal: p, form, setForm, text, errors, failure }: { proposa
 function Group({ title, children, single }: { title: ReactNode; children: ReactNode; single?: boolean }) {
   return (
     <section className="min-w-0">
-      <h3 className="mb-3 text-[14.5px] font-semibold text-ink">{title}</h3>
+      <h3 className="mb-3 text-[15.5px] font-semibold text-ink">{title}</h3>
       <div className={cx('grid gap-x-5 gap-y-4', single ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2')}>{children}</div>
     </section>
   );
@@ -324,7 +324,7 @@ function EvidenceLine({ e, repeat = false }: { e: Evidence; repeat?: boolean }) 
   const note = e.note ? translateRecapText(e.note, lang) : null;
   const how = e.certainty === 'inferred' ? t(`deduced${note ? `: ${note}` : ''}`, `déduit${note ? ` : ${note}` : ''}`) : note;
   return (
-    <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-[12px] leading-snug text-muted">
+    <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-muted">
       <Quote size={11} aria-hidden className="mt-[3px] shrink-0 text-faint" />
       <span className="min-w-0 break-words">
         {repeat ? <span>{t('Same words as above', 'Même passage que ci-dessus')}</span> : <span className="text-ink-2">{e.evidence}</span>}
@@ -344,11 +344,11 @@ function OriginalMessage({ text }: { text: string }) {
   return (
     <aside className="order-first min-w-0 lg:order-none">
       <details ref={ref} className="group rounded-[var(--radius-card)] bg-sunken/70 lg:sticky lg:top-0" open>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[13px] font-medium text-ink-2 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium text-ink-2 [&::-webkit-details-marker]:hidden">
           {t('The message', 'Le message')}
           <ChevronDown size={16} className="text-muted transition-transform group-open:rotate-180" />
         </summary>
-        <p className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words px-4 pb-4 text-[13px] leading-relaxed text-ink-2 lg:max-h-[60vh]">{text}</p>
+        <p className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words px-4 pb-4 text-[14px] leading-relaxed text-ink-2 lg:max-h-[60vh]">{text}</p>
       </details>
     </aside>
   );
@@ -374,15 +374,15 @@ function PartyPicker({ role, party, extra, choice, onChange, evidence, error }: 
   return (
     <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="text-[13px] font-medium text-ink-2">{title}</span>
+        <span className="text-[14px] font-medium text-ink-2">{title}</span>
         {party ? (
-          <span className="text-[12.5px] text-muted">
+          <span className="text-[13.5px] text-muted">
             {t('In the message: ', 'Dans le message : ')}
             <span className="text-ink-2">{t(`“${party.name}”`, `« ${party.name} »`)}</span>
             {party.company ? null : t(', not yet in your companies', ', pas encore dans vos sociétés')}
           </span>
         ) : (
-          <span className="text-[12.5px] text-muted">{t('Not named in the message', 'Pas cité dans le message')}</span>
+          <span className="text-[13.5px] text-muted">{t('Not named in the message', 'Pas cité dans le message')}</span>
         )}
       </div>
       <div className={cx('flex flex-col divide-y divide-line rounded-[var(--radius-control)] ring-1 ring-inset', error ? 'ring-alert/60' : 'ring-line-strong')}>
@@ -395,7 +395,7 @@ function PartyPicker({ role, party, extra, choice, onChange, evidence, error }: 
             title={
               <>
                 <span className="text-ink">{t(`Link to ${s.name}`, `Lier à ${s.name}`)}</span>
-                {s.why ? <span className="block text-[12px] text-muted">{translateRecapText(s.why, lang)}</span> : null}
+                {s.why ? <span className="block text-[13px] text-muted">{translateRecapText(s.why, lang)}</span> : null}
               </>
             }
           />
@@ -433,7 +433,7 @@ function PartyPicker({ role, party, extra, choice, onChange, evidence, error }: 
         ) : null}
         <Option name={groupName} checked={choice.mode === 'none'} onSelect={() => (setOther(false), onChange({ mode: 'none' }))} title={<span className="text-ink">{t('None for now', 'Aucune pour l’instant')}</span>} />
       </div>
-      {error ? <span className="text-[12px] text-alert">{error}</span> : evidence ? <EvidenceLine e={evidence} /> : null}
+      {error ? <span className="text-[13px] text-alert">{error}</span> : evidence ? <EvidenceLine e={evidence} /> : null}
     </div>
   );
 }
@@ -441,7 +441,7 @@ function PartyPicker({ role, party, extra, choice, onChange, evidence, error }: 
 function Option({ name, checked, onSelect, title, children }: { name: string; checked: boolean; onSelect: () => void; title: ReactNode; children?: ReactNode }) {
   return (
     <div className={cx('transition-colors', checked ? 'bg-accent-soft/50' : 'hover:bg-canvas')}>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3.5 py-2.5 text-[13.5px]">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3.5 py-2.5 text-[14.5px]">
         <input type="radio" name={name} checked={checked} onChange={onSelect} className="mt-[3px] size-4 shrink-0 accent-[var(--color-accent)]" />
         <span className="min-w-0 flex-1">{title}</span>
       </label>

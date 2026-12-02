@@ -74,7 +74,7 @@ export function CarrierTrackingPanel({ info }: { info: VoyageInfo }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-[13px] leading-snug text-ink-2">
+      <p className="text-[14px] leading-snug text-ink-2">
         {t(
           'Ask the shipping line directly: its Track & Trace API gives the container’s steps, the vessel and the ETA. Nothing changes on the shipment until you tick and apply.',
           'Interrogez directement la compagnie maritime : son API Track & Trace donne les étapes du conteneur, le navire et l’ETA. Rien ne change sur l’expédition tant que vous n’avez pas coché et appliqué.',
@@ -118,7 +118,7 @@ export function CarrierTrackingPanel({ info }: { info: VoyageInfo }) {
           onFetch={ask}
         />
       ) : (
-        <p className="text-[12.5px] text-muted">{t('Choose the carrier to ask its API or open its tracking page.', 'Choisissez le transporteur pour interroger son API ou ouvrir sa page de suivi.')}</p>
+        <p className="text-[13.5px] text-muted">{t('Choose the carrier to ask its API or open its tracking page.', 'Choisissez le transporteur pour interroger son API ou ouvrir sa page de suivi.')}</p>
       )}
 
       <div role="status" aria-live="polite" className="empty:hidden">

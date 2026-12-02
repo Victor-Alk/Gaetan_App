@@ -26,16 +26,16 @@ export function ContactStrip({ tasks, max = 10 }: { tasks: Task[]; max?: number 
           <a key={g.key} href={`#group-${g.key}`} className="group flex w-[64px] shrink-0 flex-col items-center gap-1.5 text-center" title={`${c.company_name}: ${g.tasks.length} ${t(g.tasks.length > 1 ? 'follow-ups' : 'follow-up', g.tasks.length > 1 ? 'relances' : 'relance')}`}>
             <span className="relative">
               <Avatar name={c.company_name} id={c.company_id} photoId={c.photo_id} driveId={c.photo_drive_id} size={50} ring={g.overdue ? 'alert' : 'wait'} />
-              <span className="absolute -bottom-1 -right-1 min-w-[20px] rounded-full bg-canvas px-1 text-center text-[11px] font-semibold leading-5 text-ink ring-1 ring-line-strong font-tabular">{g.tasks.length}</span>
+              <span className="absolute -bottom-1 -right-1 min-w-[20px] rounded-full bg-canvas px-1 text-center text-[12px] font-semibold leading-5 text-ink ring-1 ring-line-strong font-tabular">{g.tasks.length}</span>
             </span>
-            <span className="w-full truncate text-[12px] text-ink-2 group-hover:text-ink">{first}</span>
+            <span className="w-full truncate text-[13px] text-ink-2 group-hover:text-ink">{first}</span>
           </a>
         );
       })}
       {more > 0 ? (
         <a href="#todo" className="flex w-[64px] shrink-0 flex-col items-center gap-1.5 text-center">
-          <span className="inline-flex size-[50px] items-center justify-center rounded-full text-[13px] font-medium text-muted ring-1 ring-dashed ring-line-strong">+{more}</span>
-          <span className="text-[12px] text-muted">{t('more', 'autres')}</span>
+          <span className="inline-flex size-[50px] items-center justify-center rounded-full text-[14px] font-medium text-muted ring-1 ring-dashed ring-line-strong">+{more}</span>
+          <span className="text-[13px] text-muted">{t('more', 'autres')}</span>
         </a>
       ) : null}
     </nav>

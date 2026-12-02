@@ -30,21 +30,21 @@ export function SaveBar({ dirty, onSave, onReset, error, saveLabel }: { dirty: b
   const toast = useToast();
   if (!dirty && !error)
     return (
-      <div className="flex items-center justify-end gap-1.5 text-[12.5px] text-muted">
+      <div className="flex items-center justify-end gap-1.5 text-[13.5px] text-muted">
         <Check size={14} className="text-ok" />
         {t('All changes saved', 'Tout est enregistré')}
       </div>
     );
   return (
     <div className="sticky bottom-[72px] z-20 flex flex-wrap items-center justify-end gap-2 rounded-[var(--radius-card)] bg-ink px-4 py-2.5 text-canvas shadow-xl shadow-black/40 lg:bottom-4">
-      <span className={cx('mr-auto text-[13px]', error ? 'text-alert' : 'text-canvas/80')}>{error ?? t('Unsaved changes', 'Modifications non enregistrées')}</span>
-      <button type="button" onClick={onReset} disabled={!dirty} className="h-8 rounded-[var(--radius-control)] px-3 text-[13px] font-medium text-canvas/80 hover:bg-canvas/10 hover:text-on-solid disabled:opacity-40">
+      <span className={cx('mr-auto text-[14px]', error ? 'text-alert' : 'text-canvas/80')}>{error ?? t('Unsaved changes', 'Modifications non enregistrées')}</span>
+      <button type="button" onClick={onReset} disabled={!dirty} className="h-8 rounded-[var(--radius-control)] px-3 text-[14px] font-medium text-canvas/80 hover:bg-canvas/10 hover:text-on-solid disabled:opacity-40">
         {t('Discard', 'Annuler')}
       </button>
       <button
         type="button"
         disabled={!dirty || !!error}
-        className="h-8 rounded-[var(--radius-control)] bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-45"
+        className="h-8 rounded-[var(--radius-control)] bg-canvas px-3.5 text-[14px] font-semibold text-ink transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-45"
         onClick={() => {
           onSave();
           toast(t('Settings saved.', 'Paramètres enregistrés.'));
@@ -63,7 +63,7 @@ export function Section({ title, description, children, action, bare }: { title:
       <header className="mb-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-heading font-semibold text-ink">{title}</h3>
-          {description ? <p className="mt-0.5 max-w-[68ch] text-[13px] leading-snug text-muted">{description}</p> : null}
+          {description ? <p className="mt-0.5 max-w-[68ch] text-[14px] leading-snug text-muted">{description}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </header>
@@ -77,8 +77,8 @@ export function SettingRow({ title, hint, children }: { title: ReactNode; hint?:
   return (
     <div className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="min-w-0">
-        <div className="text-[14px] text-ink">{title}</div>
-        {hint ? <div className="text-[12.5px] leading-snug text-muted">{hint}</div> : null}
+        <div className="text-[15px] text-ink">{title}</div>
+        {hint ? <div className="text-[13.5px] leading-snug text-muted">{hint}</div> : null}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -99,9 +99,9 @@ export function Switch({ checked, onChange, label, hint, disabled }: { checked: 
       >
         <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
       </button>
-      <span className="text-[14px]">
+      <span className="text-[15px]">
         <span className="text-ink">{label}</span>
-        {hint ? <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{hint}</span> : null}
+        {hint ? <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{hint}</span> : null}
       </span>
     </label>
   );

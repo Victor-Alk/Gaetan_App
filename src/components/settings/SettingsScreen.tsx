@@ -60,7 +60,7 @@ export function SettingsScreen() {
 
       <div ref={chips} className="scroll-thin -mx-4 mb-8 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden" role="navigation" aria-label={t('Settings groups', 'Groupes de paramètres')}>
         {GROUPS.map((g) => (
-          <Link key={g.key} href={href(g.key)} scroll={false} aria-current={g.key === tab ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors', g.key === tab ? 'bg-ink text-canvas' : 'text-ink-2 hover:bg-sunken')}>
+          <Link key={g.key} href={href(g.key)} scroll={false} aria-current={g.key === tab ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[14.5px] transition-colors', g.key === tab ? 'bg-ink text-canvas' : 'text-ink-2 hover:bg-sunken')}>
             {t(g.en, g.fr)}
           </Link>
         ))}
@@ -78,7 +78,7 @@ export function SettingsScreen() {
                     href={href(g.key)}
                     scroll={false}
                     aria-current={active ? 'page' : undefined}
-                    className={cx('flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-[14px] transition-colors', active ? 'bg-surface font-medium text-ink panel' : 'text-ink-2 hover:bg-sunken')}
+                    className={cx('flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-[15px] transition-colors', active ? 'bg-surface font-medium text-ink panel' : 'text-ink-2 hover:bg-sunken')}
                   >
                     <Icon size={16} strokeWidth={1.8} className={active ? 'text-accent' : 'text-muted'} />
                     {t(g.en, g.fr)}
@@ -92,7 +92,7 @@ export function SettingsScreen() {
         <div className="min-w-0 max-w-[52rem]">
           <header className="mb-8">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">{t(group.en, group.fr)}</h2>
-            <p className="mt-1 max-w-[68ch] text-[14px] text-muted">{t(group.aboutEn, group.aboutFr)}</p>
+            <p className="mt-1 max-w-[68ch] text-[15px] text-muted">{t(group.aboutEn, group.aboutFr)}</p>
           </header>
           {tab === 'general' ? <GeneralSettings /> : null}
           {tab === 'connections' ? <ConnectionsSettings /> : null}

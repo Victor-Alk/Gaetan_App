@@ -87,7 +87,7 @@ function VersionDialog({ contract, onClose, onCreated }: { contract: Contract; o
         </>
       }
     >
-      <div className="flex flex-col gap-3 text-[13px] text-ink-2">
+      <div className="flex flex-col gap-3 text-[14px] text-ink-2">
         <p>
           {t(
             `A copy of ${contract.contract_reference ?? 'this contract'} v${contract.version_number} is created as v${contract.version_number + 1}, "being prepared", linked to the previous one. You can then edit it.`,
@@ -134,13 +134,13 @@ export function ContractsTab({ view }: TabProps) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h3 className={cx('text-[14.5px] font-semibold', isCurrent ? 'text-ink' : 'text-muted')}>{c.contract_reference ?? t('(no reference)', '(sans référence)')}</h3>
-              <span className="text-[13px] text-muted">{t(`version ${c.version_number}`, `version ${c.version_number}`)}</span>
+              <h3 className={cx('text-[15.5px] font-semibold', isCurrent ? 'text-ink' : 'text-muted')}>{c.contract_reference ?? t('(no reference)', '(sans référence)')}</h3>
+              <span className="text-[14px] text-muted">{t(`version ${c.version_number}`, `version ${c.version_number}`)}</span>
               {c.contract_type !== 'contract' ? <Badge tone="neutral">{label(ContractType, c.contract_type, lang)}</Badge> : null}
               <Badge tone={contractTone(c.contract_status)}>{label(ContractStatus, c.contract_status, lang)}</Badge>
-              {isCurrent && many ? <span className="text-[12.5px] font-medium text-accent">{t('in force', 'en vigueur')}</span> : null}
+              {isCurrent && many ? <span className="text-[13.5px] font-medium text-accent">{t('in force', 'en vigueur')}</span> : null}
             </div>
-            {meta.length ? <div className="mt-0.5 text-[13px] text-muted">{meta.join(', ')}</div> : null}
+            {meta.length ? <div className="mt-0.5 text-[14px] text-muted">{meta.join(', ')}</div> : null}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {c.contract_status !== 'signed' && c.contract_status !== 'superseded' && c.contract_status !== 'cancelled' ? (
@@ -190,12 +190,12 @@ export function ContractsTab({ view }: TabProps) {
           </Fact>
         </div>
         {c.quality_specifications ? (
-          <p className="mt-3 max-w-[75ch] text-[13.5px] text-ink-2">
+          <p className="mt-3 max-w-[75ch] text-[14.5px] text-ink-2">
             <span className="text-muted">{t('Specifications:', 'Spécifications :')} </span>
             {c.quality_specifications}
           </p>
         ) : null}
-        {generated ? <p className="mt-2 text-[13px] text-muted">{t('Prepared with the contract generator (text kept in the notes).', 'Préparé avec le générateur (texte conservé dans les notes).')}</p> : c.notes ? <p className="mt-2 max-w-[75ch] whitespace-pre-line text-[13.5px] text-ink-2">{c.notes}</p> : null}
+        {generated ? <p className="mt-2 text-[14px] text-muted">{t('Prepared with the contract generator (text kept in the notes).', 'Préparé avec le générateur (texte conservé dans les notes).')}</p> : c.notes ? <p className="mt-2 max-w-[75ch] whitespace-pre-line text-[14.5px] text-ink-2">{c.notes}</p> : null}
       </article>
     );
   };
@@ -234,7 +234,7 @@ export function ContractsTab({ view }: TabProps) {
       })}
       <Section title={t('Prepare or check a contract', 'Préparer ou vérifier un contrat')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-          <p className="max-w-[70ch] text-[13.5px] text-muted">
+          <p className="max-w-[70ch] text-[14.5px] text-muted">
             {t(
               'Prepare a contract from your approved template (Settings) with the deal values filled in, or check a contract received from a counterparty clause by clause. Unknown values stay marked [MISSING]. Legal wording is never changed automatically.',
               'Préparez un contrat à partir de votre modèle approuvé (Paramètres) avec les valeurs de l’affaire, ou vérifiez clause par clause un contrat reçu. Les valeurs inconnues restent marquées [MISSING]. La rédaction juridique n’est jamais modifiée automatiquement.',

@@ -77,8 +77,8 @@ export function RemindersSettings() {
             return (
               <li key={i.key} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
                 <div className="min-w-0">
-                  <div className="text-[14px] text-ink">{title}</div>
-                  <div className="text-[12.5px] leading-snug text-muted">{help}</div>
+                  <div className="text-[15px] text-ink">{title}</div>
+                  <div className="text-[13.5px] leading-snug text-muted">{help}</div>
                 </div>
                 <NumberField label={<span className="sr-only">{title}</span>} value={Number.isFinite(v) ? v : null} onChange={(n) => setInterval(i.key, n)} step={1} suffix={i.unit === 'working' ? t('working d', 'j ouvrés') : t('days', 'jours')} className="w-36 shrink-0" />
               </li>
@@ -92,13 +92,13 @@ export function RemindersSettings() {
           {DAYS.map((d) => {
             const off = draft.weekend.includes(d.dow);
             return (
-              <button key={d.dow} type="button" aria-pressed={off} title={off ? t('Day off', 'Jour de repos') : t('Working day', 'Jour ouvré')} onClick={() => setDraft((x) => ({ ...x, weekend: off ? x.weekend.filter((w) => w !== d.dow) : [...x.weekend, d.dow].sort() }))} className={cx('rounded-full px-3 py-1.5 text-[13px] ring-1 ring-inset transition-colors', off ? 'bg-accent-soft font-medium text-accent ring-accent/30' : 'text-ink-2 ring-line-strong hover:bg-sunken')}>
+              <button key={d.dow} type="button" aria-pressed={off} title={off ? t('Day off', 'Jour de repos') : t('Working day', 'Jour ouvré')} onClick={() => setDraft((x) => ({ ...x, weekend: off ? x.weekend.filter((w) => w !== d.dow) : [...x.weekend, d.dow].sort() }))} className={cx('rounded-full px-3 py-1.5 text-[14px] ring-1 ring-inset transition-colors', off ? 'bg-accent-soft font-medium text-accent ring-accent/30' : 'text-ink-2 ring-line-strong hover:bg-sunken')}>
                 {lang === 'fr' ? d.fr : d.en}
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-[12.5px] text-muted">{t(`Days off: ${DAYS.filter((d) => draft.weekend.includes(d.dow)).map((d) => d.en.toLowerCase()).join(', ') || 'none'}.`, `Jours de repos : ${DAYS.filter((d) => draft.weekend.includes(d.dow)).map((d) => d.fr.toLowerCase()).join(', ') || 'aucun'}.`)}</p>
+        <p className="mt-3 text-[13.5px] text-muted">{t(`Days off: ${DAYS.filter((d) => draft.weekend.includes(d.dow)).map((d) => d.en.toLowerCase()).join(', ') || 'none'}.`, `Jours de repos : ${DAYS.filter((d) => draft.weekend.includes(d.dow)).map((d) => d.fr.toLowerCase()).join(', ') || 'aucun'}.`)}</p>
       </Section>
 
       <Section title={t('Public holidays', 'Jours fériés')} description={t('No reminder falls due on these days.', 'Aucun rappel ne tombe ces jours-là.')}>
@@ -118,7 +118,7 @@ export function RemindersSettings() {
             </Button>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="h-10 rounded-[var(--radius-control)] border border-line-strong bg-surface px-2.5 text-[14px]" aria-label={t('Year', 'Année')}>
+            <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="h-10 rounded-[var(--radius-control)] border border-line-strong bg-surface px-2.5 text-[15px]" aria-label={t('Year', 'Année')}>
               {[thisYear - 1, thisYear, thisYear + 1, thisYear + 2].map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -130,10 +130,10 @@ export function RemindersSettings() {
             </Button>
           </div>
         </div>
-        <p className="mt-2 text-[12.5px] text-muted">{t('The button adds the fixed holidays and those tied to Easter; the lunar ones are added by hand.', 'Le bouton ajoute les fériés fixes et ceux liés à Pâques ; les fêtes lunaires s’ajoutent à la main.')}</p>
+        <p className="mt-2 text-[13.5px] text-muted">{t('The button adds the fixed holidays and those tied to Easter; the lunar ones are added by hand.', 'Le bouton ajoute les fériés fixes et ceux liés à Pâques ; les fêtes lunaires s’ajoutent à la main.')}</p>
         <ul className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
           {visible.map((d) => (
-            <li key={d} className="flex items-center justify-between gap-2 border-b border-line py-2 text-[13.5px]">
+            <li key={d} className="flex items-center justify-between gap-2 border-b border-line py-2 text-[14.5px]">
               <span className="min-w-0">
                 <span className="font-tabular text-ink">{formatDate(d, lang)}</span> <span className="text-muted">{names.get(d) ?? ''}</span>
               </span>
@@ -144,12 +144,12 @@ export function RemindersSettings() {
           ))}
         </ul>
         {draft.holidays.some((d) => d < `${thisYear}-01-01`) ? (
-          <label className="mt-2 flex items-center gap-1.5 text-[12px] text-muted">
+          <label className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
             <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} className="accent-[var(--color-accent)]" />
             {t('Show past years', 'Afficher les années passées')}
           </label>
         ) : null}
-        {!visible.length ? <p className="mt-2 text-[13px] text-muted">{t('No holiday recorded.', 'Aucun jour férié enregistré.')}</p> : null}
+        {!visible.length ? <p className="mt-2 text-[14px] text-muted">{t('No holiday recorded.', 'Aucun jour férié enregistré.')}</p> : null}
       </Section>
       <SaveBar dirty={dirty} onReset={reset} error={error} onSave={() => updateSettings({ reminders: draft.reminders, weekend: draft.weekend, holidays: draft.holidays })} />
     </div>

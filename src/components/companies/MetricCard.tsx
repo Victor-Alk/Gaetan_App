@@ -80,12 +80,12 @@ export function InfoTip({ label, title, children, className }: { label: string; 
         aria-expanded={open}
         aria-label={label}
         title={title}
-        className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold leading-none ring-1 ring-inset transition-colors', open ? 'bg-accent text-on-solid ring-accent' : 'text-muted ring-line-strong hover:text-accent hover:ring-accent/50')}
+        className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold leading-none ring-1 ring-inset transition-colors', open ? 'bg-accent text-on-solid ring-accent' : 'text-muted ring-line-strong hover:text-accent hover:ring-accent/50')}
       >
         ?
       </button>
       {pos ? (
-        <span role="dialog" aria-label={label} style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: 'min(296px, calc(100vw - 24px))', maxHeight: '60vh', overflowY: 'auto' }} className="fixed z-50 block whitespace-normal rounded-[var(--radius-card)] bg-surface p-3.5 text-left text-[12.5px] font-normal leading-snug text-ink-2 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
+        <span role="dialog" aria-label={label} style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: 'min(296px, calc(100vw - 24px))', maxHeight: '60vh', overflowY: 'auto' }} className="fixed z-50 block whitespace-normal rounded-[var(--radius-card)] bg-surface p-3.5 text-left text-[13.5px] font-normal leading-snug text-ink-2 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
           {children}
         </span>
       ) : null}
@@ -107,7 +107,7 @@ export function MetricExplain({ metric }: { metric: Metric }) {
       {metric.samples.length ? (
         <span className="scroll-thin mt-2 block max-h-44 overflow-y-auto border-t border-line pt-2">
           {metric.samples.slice(0, 50).map((s, i) => (
-            <span key={i} className="flex justify-between gap-3 py-0.5 text-[12px]">
+            <span key={i} className="flex justify-between gap-3 py-0.5 text-[13px]">
               <span className="min-w-0 truncate">
                 {s.dealId ? (
                   <Link className="text-ink-2 hover:text-accent hover:underline" href={routes.deal(s.dealId)}>
@@ -146,8 +146,8 @@ export function StatFigure({ value, label, hint, tone }: { value: ReactNode; lab
   return (
     <div className="flex min-w-0 flex-col">
       <span className={cx('font-tabular text-[22px] font-semibold leading-tight tracking-[-0.01em]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
-      <span className="mt-1 text-[13px] text-ink-2">{label}</span>
-      {hint ? <span className="text-[12px] text-muted">{hint}</span> : null}
+      <span className="mt-1 text-[14px] text-ink-2">{label}</span>
+      {hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
     </div>
   );
 }
@@ -160,20 +160,20 @@ export function MetricFigure({ metric, extra }: { metric: Metric; extra?: ReactN
   return (
     <div className="flex min-w-0 flex-col">
       {metric.value === null ? (
-        <span className="flex min-h-[27.5px] items-end text-[14px] font-medium leading-tight text-faint">{t('Not enough data', 'Pas assez de données')}</span>
+        <span className="flex min-h-[27.5px] items-end text-[15px] font-medium leading-tight text-faint">{t('Not enough data', 'Pas assez de données')}</span>
       ) : (
         <span className="flex items-baseline gap-1.5">
           <span className="font-tabular text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink">{fmtNumber(metric.value, lang, 1)}</span>
-          <span className="text-[13px] text-muted">{unit(metric)}</span>
+          <span className="text-[14px] text-muted">{unit(metric)}</span>
         </span>
       )}
-      <span className="mt-1 text-[13px] leading-snug text-ink-2">
+      <span className="mt-1 text-[14px] leading-snug text-ink-2">
         {l(metric.label)}{' '}
         <InfoTip className="ml-0.5" label={t('How this is calculated', 'Mode de calcul')} title={`${l(metric.formula)} (n = ${metric.n})`}>
           <MetricExplain metric={metric} />
         </InfoTip>
       </span>
-      <span className="text-[12px] text-muted">
+      <span className="text-[13px] text-muted">
         {metric.n ? sample(metric) : t('nothing recorded yet', 'rien d’enregistré')}
         {extra ? <>, {extra}</> : null}
       </span>

@@ -56,7 +56,7 @@ export function AiStatusLine({ compact = false }: { compact?: boolean }) {
         : t(`AI reading on (${settings.ai.model}): ${fmtMoney(used, 'USD', lang)} of ${fmtMoney(budget, 'USD', lang)} used this month.`, `Lecture IA active (${settings.ai.model}) : ${fmtMoney(used, 'USD', lang)} sur ${fmtMoney(budget, 'USD', lang)} utilisés ce mois-ci.`);
   const tone = !s.hasKey || !s.consent ? 'text-muted' : over ? 'text-wait' : 'text-ok';
   return (
-    <div className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]', tone)}>
+    <div className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]', tone)}>
       <Bot size={15} className="shrink-0" />
       <span>{text}</span>
       {!compact ? (
@@ -90,7 +90,7 @@ export function JobProgress({ steps, running }: { steps: JobStep[]; running: boo
       <span className="relative h-1 w-24 shrink-0 overflow-hidden rounded-full bg-sunken sm:w-32" role="progressbar" aria-valuemin={0} aria-valuemax={STEP_ORDER.length} aria-valuenow={finished} aria-label={t('Processing steps', 'Étapes du traitement')}>
         <span className={cx('absolute inset-y-0 left-0 rounded-full transition-[width] duration-500', failed ? 'bg-alert' : 'bg-info')} style={{ width: `${Math.max(pct, 6)}%` }} />
       </span>
-      <span className={cx('min-w-0 truncate text-[12.5px]', failed ? 'text-alert' : 'text-muted')}>
+      <span className={cx('min-w-0 truncate text-[13.5px]', failed ? 'text-alert' : 'text-muted')}>
         {running && !failed ? <Loader2 size={12} className="mr-1 inline animate-spin align-[-2px] text-info" /> : null}
         {now ?? t(`${finished} of ${STEP_ORDER.length} steps`, `${finished} étapes sur ${STEP_ORDER.length}`)}
       </span>
@@ -150,7 +150,7 @@ export function useFieldDisplay() {
 export function WarningList({ items, tone }: { items: string[]; tone: 'alert' | 'wait' }) {
   if (!items.length) return null;
   return (
-    <ul className={cx('flex flex-col gap-2 rounded-[10px] px-3.5 py-3 text-[13px] leading-snug', tone === 'alert' ? 'bg-alert-soft text-alert' : 'bg-wait-soft text-wait')}>
+    <ul className={cx('flex flex-col gap-2 rounded-[10px] px-3.5 py-3 text-[14px] leading-snug', tone === 'alert' ? 'bg-alert-soft text-alert' : 'bg-wait-soft text-wait')}>
       {items.map((a, i) => (
         <li key={i} className="flex gap-2">
           <CircleAlert size={15} className="mt-[1px] shrink-0" />

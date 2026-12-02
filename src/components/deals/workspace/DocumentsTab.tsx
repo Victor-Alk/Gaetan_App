@@ -41,7 +41,7 @@ function statusInfo(item: ChecklistItem, due: boolean, t: (en: string, fr: strin
 
 function DocCell({ doc, kind, onOpen }: { doc: TradeDocument | null; kind: 'draft' | 'final'; onOpen: (d: TradeDocument) => void }) {
   const { t, lang } = useT();
-  if (!doc) return <span className="text-[13px] text-faint">{kind === 'draft' ? t('No draft yet', 'Pas encore de provisoire') : t('No final yet', 'Pas encore de définitif')}</span>;
+  if (!doc) return <span className="text-[14px] text-faint">{kind === 'draft' ? t('No draft yet', 'Pas encore de provisoire') : t('No final yet', 'Pas encore de définitif')}</span>;
   const dates: string[] = [];
   if (doc.received_date) dates.push(`${t('received', 'reçu le')} ${fmtDate(doc.received_date, lang, { withYear: false })}`);
   if (doc.sent_to_customer_date) dates.push(`${t('sent to the customer', 'envoyé au client le')} ${fmtDate(doc.sent_to_customer_date, lang, { withYear: false })}`);
@@ -52,16 +52,16 @@ function DocCell({ doc, kind, onOpen }: { doc: TradeDocument | null; kind: 'draf
   if (doc.original_document_released_date) dates.push(`${t('released', 'libéré le')} ${fmtDate(doc.original_document_released_date, lang, { withYear: false })}`);
   return (
     <div className="min-w-0">
-      <button type="button" onClick={() => onOpen(doc)} className="inline-flex max-w-full items-center gap-1.5 text-left text-[13.5px] font-medium text-ink hover:text-accent hover:underline">
+      <button type="button" onClick={() => onOpen(doc)} className="inline-flex max-w-full items-center gap-1.5 text-left text-[14.5px] font-medium text-ink hover:text-accent hover:underline">
         <FileText size={14} className="shrink-0 text-muted" />
         <span className="truncate">
           v{doc.document_version}
           {doc.document_reference ? ` · ${doc.document_reference}` : ''}
         </span>
       </button>
-      {doc.document_status !== 'received' ? <div className="mt-0.5 text-[12.5px] text-ink-2">{label(DocumentStatus, doc.document_status, lang)}</div> : null}
-      {dates.length ? <div className="mt-0.5 text-[12.5px] text-muted">{dates.join(', ')}</div> : null}
-      {doc.document_status === 'corrections_requested' && doc.correction_details ? <div className="mt-0.5 text-[12.5px] text-alert">{doc.correction_details}</div> : null}
+      {doc.document_status !== 'received' ? <div className="mt-0.5 text-[13.5px] text-ink-2">{label(DocumentStatus, doc.document_status, lang)}</div> : null}
+      {dates.length ? <div className="mt-0.5 text-[13.5px] text-muted">{dates.join(', ')}</div> : null}
+      {doc.document_status === 'corrections_requested' && doc.correction_details ? <div className="mt-0.5 text-[13.5px] text-alert">{doc.correction_details}</div> : null}
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function DocumentsTab({ view }: TabProps) {
             title={
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                 {cl.shipment ? `${t('Lot', 'Lot')} ${cl.shipment.shipment_reference ?? ''}` : t('Deal documents', "Documents de l'affaire")}
-                <span className="text-[13px] font-normal text-muted">
+                <span className="text-[14px] font-normal text-muted">
                   {t(`${counts.received} of ${counts.active} received`, `${counts.received} sur ${counts.active} reçus`)}
                   {cl.due ? '' : t(', not expected before loading', ', pas attendus avant le chargement')}
                 </span>
@@ -159,7 +159,7 @@ export function DocumentsTab({ view }: TabProps) {
             }
             padded={false}
           >
-            <div className="mt-2 hidden grid-cols-[minmax(170px,1.1fr)_1fr_1fr_minmax(170px,0.9fr)] gap-4 border-y border-line px-4 py-2 text-[12.5px] text-muted md:grid">
+            <div className="mt-2 hidden grid-cols-[minmax(170px,1.1fr)_1fr_1fr_minmax(170px,0.9fr)] gap-4 border-y border-line px-4 py-2 text-[13.5px] text-muted md:grid">
               <span>{t('Document', 'Document')}</span>
               <span>{t('Draft', 'Provisoire')}</span>
               <span>{t('Final', 'Définitif')}</span>
@@ -173,8 +173,8 @@ export function DocumentsTab({ view }: TabProps) {
                 <Fragment key={req.required_document_id}>
                   <div className={cx('grid grid-cols-1 gap-2 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[minmax(170px,1.1fr)_1fr_1fr_minmax(170px,0.9fr)] md:gap-4', item.status === 'waived' && 'opacity-70')}>
                     <div className="min-w-0">
-                      <div className="text-[14px] font-medium text-ink">{label(DocumentType, item.type, lang)}</div>
-                      <div className="text-[12.5px] text-muted">
+                      <div className="text-[15px] font-medium text-ink">{label(DocumentType, item.type, lang)}</div>
+                      <div className="text-[13.5px] text-muted">
                         {[
                           label(RequirementSource, req.requirement_source, lang),
                           req.required_for !== 'other' ? t(`for the ${req.required_for}`, req.required_for === 'customer' ? 'pour le client' : req.required_for === 'bank' ? 'pour la banque' : 'pour la douane') : null,
@@ -184,18 +184,18 @@ export function DocumentsTab({ view }: TabProps) {
                           .filter(Boolean)
                           .join(', ')}
                       </div>
-                      {req.waived_reason ? <div className="text-[12.5px] text-muted">{t('Waived:', 'Dispensé :')} {req.waived_reason}</div> : null}
+                      {req.waived_reason ? <div className="text-[13.5px] text-muted">{t('Waived:', 'Dispensé :')} {req.waived_reason}</div> : null}
                     </div>
                     <div className="min-w-0">
-                      <span className="mb-0.5 block text-[12px] text-muted md:hidden">{t('Draft', 'Provisoire')}</span>
+                      <span className="mb-0.5 block text-[13px] text-muted md:hidden">{t('Draft', 'Provisoire')}</span>
                       <DocCell doc={item.latestDraft} kind="draft" onOpen={setOpen} />
                     </div>
                     <div className="min-w-0">
-                      <span className="mb-0.5 block text-[12px] text-muted md:hidden">{t('Final', 'Définitif')}</span>
+                      <span className="mb-0.5 block text-[13px] text-muted md:hidden">{t('Final', 'Définitif')}</span>
                       <DocCell doc={item.latestFinal} kind="final" onOpen={setOpen} />
                     </div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className={cx('inline-flex items-start gap-2 text-[13.5px]', info.tone === 'alert' ? 'font-medium text-alert' : info.tone === 'na' ? 'text-muted' : 'text-ink-2')}>
+                      <span className={cx('inline-flex items-start gap-2 text-[14.5px]', info.tone === 'alert' ? 'font-medium text-alert' : info.tone === 'na' ? 'text-muted' : 'text-ink-2')}>
                         <Dot tone={info.tone} className="mt-[6px]" />
                         {info.text}
                       </span>
@@ -205,8 +205,8 @@ export function DocumentsTab({ view }: TabProps) {
                   {showHistory ? (
                     <div className="border-b border-line bg-canvas/50 px-4 py-3">
                       <div className="mb-1.5 flex items-center justify-between">
-                        <span className="text-[13px] font-medium text-ink-2">{t('Versions', 'Versions')}</span>
-                        <button type="button" className="text-[13px] text-accent hover:underline" onClick={() => setHistory((h) => { const n = new Set(h); n.delete(req.required_document_id); return n; })}>
+                        <span className="text-[14px] font-medium text-ink-2">{t('Versions', 'Versions')}</span>
+                        <button type="button" className="text-[14px] text-accent hover:underline" onClick={() => setHistory((h) => { const n = new Set(h); n.delete(req.required_document_id); return n; })}>
                           {t('Hide', 'Masquer')}
                         </button>
                       </div>
@@ -214,14 +214,14 @@ export function DocumentsTab({ view }: TabProps) {
                         {[...item.versions]
                           .sort((a, b) => b.document_version - a.document_version)
                           .map((d) => (
-                            <li key={d.document_id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                            <li key={d.document_id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px]">
                               <button type="button" className="font-medium text-ink hover:text-accent hover:underline" onClick={() => setOpen(d)}>
                                 {t(`Version ${d.document_version}`, `Version ${d.document_version}`)}
                               </button>
                               <span className="text-muted">
                                 {[label(DocumentStage, d.document_stage, lang).toLowerCase(), label(DocumentStatus, d.document_status, lang).toLowerCase(), `${t('received', 'reçu le')} ${fmtDate(d.received_date, lang)}`].join(', ')}
                               </span>
-                              {d.stored_filename ? <span className="truncate text-[12.5px] text-faint">{d.stored_filename}</span> : null}
+                              {d.stored_filename ? <span className="truncate text-[13.5px] text-faint">{d.stored_filename}</span> : null}
                             </li>
                           ))}
                       </ul>
@@ -242,13 +242,13 @@ export function DocumentsTab({ view }: TabProps) {
           <Card padded={false}>
             <ul className="divide-y divide-line">
               {others.map((d) => (
-                <li key={d.document_id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-3 text-[13.5px]">
+                <li key={d.document_id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-3 text-[14.5px]">
                   <button type="button" className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-accent hover:underline" onClick={() => setOpen(d)}>
                     <FileText size={14} className="text-muted" />
                     {label(DocumentType, d.document_type, lang)}
                   </button>
                   <span className="text-muted">{[d.document_reference, `${label(DocumentStage, d.document_stage, lang).toLowerCase()} v${d.document_version}`, label(DocumentStatus, d.document_status, lang).toLowerCase()].filter(Boolean).join(', ')}</span>
-                  <span className="ml-auto text-[13px] text-muted">{fmtDate(d.received_date, lang)}</span>
+                  <span className="ml-auto text-[14px] text-muted">{fmtDate(d.received_date, lang)}</span>
                 </li>
               ))}
             </ul>

@@ -72,8 +72,8 @@ export function OptionsStep({
                     {on ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[14px] font-medium text-ink">{c.title}</span>
-                    <span className="block text-[12.5px] text-muted">{c.hint}</span>
+                    <span className="block text-[15px] font-medium text-ink">{c.title}</span>
+                    <span className="block text-[13.5px] text-muted">{c.hint}</span>
                   </span>
                 </button>
               );

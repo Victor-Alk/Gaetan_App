@@ -96,7 +96,7 @@ export function CarrierProposals({ info, lookup }: { info: VoyageInfo; lookup: C
 
   if (!proposals.length) {
     return (
-      <p className="flex items-start gap-1.5 text-[13px] text-ok">
+      <p className="flex items-start gap-1.5 text-[14px] text-ok">
         <Check size={14} className="mt-[2px] shrink-0" aria-hidden />
         {t('The shipment already matches what the carrier says.', 'L’expédition correspond déjà à ce que dit le transporteur.')}
       </p>
@@ -119,10 +119,10 @@ export function CarrierProposals({ info, lookup }: { info: VoyageInfo; lookup: C
                 <input type="checkbox" checked={isTicked(p)} onChange={(e) => setTicks((s) => ({ ...s, [key]: e.target.checked }))} className="mt-[3px] size-4 shrink-0 rounded border-line-strong accent-[var(--color-accent)]" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                    <span className="text-[13.5px] font-medium text-ink">{PROPOSAL_FIELD_LABELS[p.field][lang]}</span>
+                    <span className="text-[14.5px] font-medium text-ink">{PROPOSAL_FIELD_LABELS[p.field][lang]}</span>
                     {p.conflict ? <Badge tone="wait">{t('Replaces a recorded value', 'Remplace une valeur enregistrée')}</Badge> : null}
                   </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px]">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[14px]">
                     <span className="text-muted">
                       {show(p, p.current)}
                       {fromBooking ? ` ${t('(booking)', '(réservation)')}` : ''}
@@ -131,11 +131,11 @@ export function CarrierProposals({ info, lookup }: { info: VoyageInfo; lookup: C
                     <span className="sr-only">{t('becomes', 'devient')}</span>
                     <span className="break-words font-medium text-ink">{show(p, p.proposed)}</span>
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-muted" title={p.evidence.text}>
+                  <span className="mt-0.5 block text-[13px] text-muted" title={p.evidence.text}>
                     {evidence(p)}
                   </span>
                   {notes.map((n) => (
-                    <span key={n} className="mt-0.5 block text-[12px] text-wait">
+                    <span key={n} className="mt-0.5 block text-[13px] text-wait">
                       {noteText(n)}
                     </span>
                   ))}
@@ -146,7 +146,7 @@ export function CarrierProposals({ info, lookup }: { info: VoyageInfo; lookup: C
         })}
       </ul>
 
-      <div className="flex flex-col gap-1 text-[12px] text-muted">
+      <div className="flex flex-col gap-1 text-[13px] text-muted">
         <span>{t('Ticked: values that fill a gap or revise an estimate. Unticked: values that would replace one you recorded.', 'Cochées : les valeurs qui complètent un vide ou révisent une estimation. Non cochées : celles qui remplaceraient une valeur saisie.')}</span>
         {etaTicked ? <span>{t('The first ETA is kept to measure the delay; the change is added to the ETA history.', 'La première ETA est conservée pour mesurer le retard ; le changement s’ajoute à l’historique des ETA.')}</span> : null}
         {vesselChanges && info.shipment.vessel_mmsi ? (

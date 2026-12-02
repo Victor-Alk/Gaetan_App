@@ -84,11 +84,11 @@ export function ClauseResults({ results, showSame: initialShowSame = false }: { 
       {shown.map((r) => (
         <div key={r.key} className="rounded-lg border border-line bg-surface p-2.5">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="text-[12.5px] font-semibold text-ink">{r.number ? `${t('Clause', 'Clause')} ${r.number}` : t('Opening part', 'Partie introductive')}</span>
-            {r.heading ? <span className="text-[12px] text-muted">{r.heading}</span> : null}
+            <span className="text-[13.5px] font-semibold text-ink">{r.number ? `${t('Clause', 'Clause')} ${r.number}` : t('Opening part', 'Partie introductive')}</span>
+            {r.heading ? <span className="text-[13px] text-muted">{r.heading}</span> : null}
             <Badge tone={STATUS_TONE[r.status]}>{statusLabel[r.status]}</Badge>
           </div>
-          <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink-2">
+          <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink-2">
             {r.diff.map((d, i) => (
               <span
                 key={i}
@@ -164,7 +164,7 @@ export function ContractGenerator({ deal, contracts, initialDirection, onClose }
       title={t('Prepare a contract from a template', 'Préparer un contrat à partir d’un modèle')}
       footer={
         <>
-          <span className="mr-auto hidden text-[12px] text-muted sm:inline">{t('Nothing is signed or sent by TradeDesk.', "TradeDesk ne signe et n'envoie rien.")}</span>
+          <span className="mr-auto hidden text-[13px] text-muted sm:inline">{t('Nothing is signed or sent by TradeDesk.', "TradeDesk ne signe et n'envoie rien.")}</span>
           <Button variant="ghost" onClick={onClose}>
             {t('Close', 'Fermer')}
           </Button>
@@ -206,7 +206,7 @@ export function ContractGenerator({ deal, contracts, initialDirection, onClose }
                 </Badge>
               ))}
             </span>
-            <span className="mt-1 block text-[12px]">{t('They stay visible as [MISSING: …] until you fill them in the deal, the contract or the text below.', "Elles restent visibles sous la forme [MISSING: …] jusqu'à ce que vous les complétiez dans l'affaire, le contrat ou le texte ci-dessous.")}</span>
+            <span className="mt-1 block text-[13px]">{t('They stay visible as [MISSING: …] until you fill them in the deal, the contract or the text below.', "Elles restent visibles sous la forme [MISSING: …] jusqu'à ce que vous les complétiez dans l'affaire, le contrat ou le texte ci-dessous.")}</span>
           </Notice>
         ) : (
           <Notice tone="ok">{t('Every placeholder has a value.', 'Chaque champ a une valeur.')}</Notice>
@@ -226,7 +226,7 @@ export function ContractGenerator({ deal, contracts, initialDirection, onClose }
         {edited ? (
           <div className="flex flex-col gap-2 rounded-lg border border-line bg-canvas/50 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+              <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink">
                 <FileCheck2 size={15} /> {t('Your edits compared with the template', 'Vos modifications comparées au modèle')}
               </span>
               <Button
@@ -244,7 +244,7 @@ export function ContractGenerator({ deal, contracts, initialDirection, onClose }
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-1.5 rounded-lg bg-sunken p-3 text-[12.5px] text-ink-2">
+        <div className="flex flex-col gap-1.5 rounded-lg bg-sunken p-3 text-[13.5px] text-ink-2">
           <div>
             {t('"Save contract record" creates', '« Enregistrer le contrat » crée')}{' '}
             <strong>
@@ -308,7 +308,7 @@ export function ClauseCheck({ deal, contracts, onClose, initialText }: { deal: D
         </div>
         <Checkbox label={t("Fill the template with this deal's values before comparing", 'Remplir le modèle avec les valeurs de cette affaire avant la comparaison')} checked={fillValues} onChange={setFillValues} hint={t('Otherwise the placeholders themselves are compared.', 'Sinon, les champs eux-mêmes sont comparés.')} />
         <TextArea label={t('Contract text to check', 'Texte du contrat à vérifier')} value={text} onChange={setText} rows={10} mono />
-        {results ? <ClauseResults results={results} /> : <div className="text-[13px] text-muted">{t('Paste or load a contract text to see the comparison.', 'Collez ou chargez un texte de contrat pour voir la comparaison.')}</div>}
+        {results ? <ClauseResults results={results} /> : <div className="text-[14px] text-muted">{t('Paste or load a contract text to see the comparison.', 'Collez ou chargez un texte de contrat pour voir la comparaison.')}</div>}
       </div>
     </Modal>
   );

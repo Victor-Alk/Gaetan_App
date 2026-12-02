@@ -104,7 +104,7 @@ function trackColumn(key: (typeof TRACK_ORDER)[number]): DealColumn {
         <div className="flex min-w-0 flex-col gap-0.5">
           <TrackPill cell={pretty} compact />
           {detail ? (
-            <span className="truncate pl-3.5 text-[12px] text-muted" title={detail}>
+            <span className="truncate pl-3.5 text-[13px] text-muted" title={detail}>
               {detail}
             </span>
           ) : null}
@@ -125,14 +125,14 @@ export const DEAL_COLUMNS: DealColumn[] = [
     cell: (v, ctx) => (
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <Link href={routes.deal(v.deal.deal_id)} className="truncate text-[13.5px] font-semibold text-ink hover:text-accent hover:underline">
+          <Link href={routes.deal(v.deal.deal_id)} className="truncate text-[14.5px] font-semibold text-ink hover:text-accent hover:underline">
             {v.deal.deal_reference}
           </Link>
           {needsAttention(v) ? <Dot tone="alert" className="shrink-0" /> : null}
           {needsAttention(v) ? <span className="sr-only">{ctx.t('Needs attention', 'À traiter')}</span> : null}
         </div>
         {dealNameOf(v) ? (
-          <div className="truncate text-[12.5px] text-muted" title={dealNameOf(v) ?? undefined}>
+          <div className="truncate text-[13.5px] text-muted" title={dealNameOf(v) ?? undefined}>
             {dealNameOf(v)}
           </div>
         ) : null}
@@ -146,7 +146,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     defaultVisible: true,
     sort: (v, ctx) => ctx.index.companies.get(v.deal.supplier_id ?? '')?.company_name ?? null,
     cell: (v) => (
-      <div className="truncate text-[12.5px]">
+      <div className="truncate text-[13.5px]">
         <CompanyLink id={v.deal.supplier_id} />
       </div>
     ),
@@ -158,7 +158,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     defaultVisible: true,
     sort: (v, ctx) => ctx.index.companies.get(v.deal.customer_id ?? '')?.company_name ?? null,
     cell: (v) => (
-      <div className="truncate text-[12.5px]">
+      <div className="truncate text-[13.5px]">
         <CompanyLink id={v.deal.customer_id} />
       </div>
     ),
@@ -169,7 +169,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     width: 96,
     defaultVisible: true,
     sort: (v, ctx) => productOf(v, ctx.index, ctx.lang),
-    cell: (v, ctx) => <span className="truncate text-[12.5px]">{productOf(v, ctx.index, ctx.lang) ?? <Dashed />}</span>,
+    cell: (v, ctx) => <span className="truncate text-[13.5px]">{productOf(v, ctx.index, ctx.lang) ?? <Dashed />}</span>,
   },
   {
     key: 'quantity',
@@ -178,7 +178,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     defaultVisible: true,
     align: 'right',
     sort: (v) => quantityOf(v),
-    cell: (v, ctx) => <span className="font-tabular text-[12.5px]">{fmtQty(quantityOf(v), v.deal.quantity_unit, ctx.lang)}</span>,
+    cell: (v, ctx) => <span className="font-tabular text-[13.5px]">{fmtQty(quantityOf(v), v.deal.quantity_unit, ctx.lang)}</span>,
   },
   ...TRACK_ORDER.map(trackColumn),
   {
@@ -217,7 +217,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
       const sell = d.sales_incoterm ? `${d.sales_incoterm} ${d.sales_named_place ?? ''}`.trim() : null;
       if (!buy && !sell) return <Dashed />;
       return (
-        <div className="truncate text-[12.5px]" title={[buy && `${ctx.t('Buy', 'Achat')} ${buy}`, sell && `${ctx.t('Sell', 'Vente')} ${sell}`].filter(Boolean).join(', ')}>
+        <div className="truncate text-[13.5px]" title={[buy && `${ctx.t('Buy', 'Achat')} ${buy}`, sell && `${ctx.t('Sell', 'Vente')} ${sell}`].filter(Boolean).join(', ')}>
           {buy ? <span>{buy}</span> : null}
           {buy && sell ? <span className="text-faint"> → </span> : null}
           {sell ? <span>{sell}</span> : null}
@@ -235,7 +235,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
       const d = v.deal;
       if (!d.port_of_loading && !d.port_of_discharge) return <Dashed />;
       return (
-        <span className="truncate text-[12px]" title={`${d.port_of_loading ?? '?'} → ${d.port_of_discharge ?? '?'}`}>
+        <span className="truncate text-[13px]" title={`${d.port_of_loading ?? '?'} → ${d.port_of_discharge ?? '?'}`}>
           {portLabel(d.port_of_loading) || '?'} → {portLabel(d.port_of_discharge) || '?'}
         </span>
       );
@@ -249,7 +249,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     sort: (v) => etaOf(v),
     cell: (v, ctx) => {
       const eta = etaOf(v);
-      return eta ? <span className="font-tabular text-[12.5px]">{fmtDate(eta, ctx.lang, { withYear: false })}</span> : <Dashed />;
+      return eta ? <span className="font-tabular text-[13.5px]">{fmtDate(eta, ctx.lang, { withYear: false })}</span> : <Dashed />;
     },
   },
   {
@@ -258,7 +258,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     width: 130,
     defaultVisible: false,
     sort: (v) => v.deal.expected_shipment_date,
-    cell: (v, ctx) => (v.deal.expected_shipment_date ? <span className="font-tabular text-[12.5px]">{fmtDate(v.deal.expected_shipment_date, ctx.lang)}</span> : <Dashed />),
+    cell: (v, ctx) => (v.deal.expected_shipment_date ? <span className="font-tabular text-[13.5px]">{fmtDate(v.deal.expected_shipment_date, ctx.lang)}</span> : <Dashed />),
   },
   {
     key: 'values',
@@ -274,7 +274,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
       const pv = buy?.total_value ?? v.deal.purchase_contract_value;
       if (sv === null && pv === null) return <Dashed />;
       return (
-        <div className="flex flex-col text-[12px] font-tabular leading-tight">
+        <div className="flex flex-col text-[13px] font-tabular leading-tight">
           {sv !== null ? (
             <span className="truncate">
               <span className="text-muted">{ctx.t('Sale', 'Vente')} </span>
@@ -297,7 +297,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
     width: 120,
     defaultVisible: false,
     sort: (v) => v.lastActivity,
-    cell: (v, ctx) => (v.lastActivity ? <span className="text-[12.5px] text-muted">{fmtRelative(v.lastActivity, ctx.today, ctx.lang)}</span> : <Dashed />),
+    cell: (v, ctx) => (v.lastActivity ? <span className="text-[13.5px] text-muted">{fmtRelative(v.lastActivity, ctx.today, ctx.lang)}</span> : <Dashed />),
   },
 ];
 

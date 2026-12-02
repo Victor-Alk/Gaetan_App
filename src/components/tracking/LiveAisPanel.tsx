@@ -27,7 +27,7 @@ export function LiveAisMap({ imo, mmsi, height = 400 }: { imo: string | null; mm
   if (!shown) {
     return (
       <div className="flex flex-col items-start gap-2 rounded-lg bg-sunken/70 px-3.5 py-3 ring-1 ring-inset ring-line">
-        <div className="text-[13px] text-ink-2">
+        <div className="text-[14px] text-ink-2">
           {t('See where the vessel really is, from its latest AIS signal. The map loads from VesselFinder (internet connection needed).', "Voir où se trouve réellement le navire, d'après son dernier signal AIS. La carte est chargée depuis VesselFinder (connexion internet nécessaire).")}
         </div>
         <Button variant="primary" size="sm" icon={<Radar size={14} />} onClick={() => setShown(true)}>
@@ -51,7 +51,7 @@ export function LiveAisMap({ imo, mmsi, height = 400 }: { imo: string | null; mm
         className="w-full rounded-lg border border-line bg-sunken"
         style={{ height: Math.max(400, height) + 6 }}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
         <span>{t('Live data from VesselFinder. Their free service is for your own internal business use.', 'Données en direct de VesselFinder. Leur service gratuit est réservé à votre usage professionnel interne.')}</span>
         <label className="inline-flex cursor-pointer items-center gap-1.5">
           <input type="checkbox" checked={track} onChange={(e) => setTrack(e.target.checked)} className="accent-[var(--color-accent)]" />
@@ -59,7 +59,7 @@ export function LiveAisMap({ imo, mmsi, height = 400 }: { imo: string | null; mm
         </label>
       </div>
       {vf ? (
-        <div className="text-[12px] text-muted">
+        <div className="text-[13px] text-muted">
           {t('Map blank?', 'Carte vide ?')}{' '}
           <a href={vf} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">
             {t('Open the vessel on VesselFinder', 'Ouvrir le navire sur VesselFinder')}
@@ -88,7 +88,7 @@ export function VesselLinks({ imo }: { imo: string | null }) {
           MarineTraffic
         </ButtonLink>
       ) : null}
-      <span className="self-center text-[11.5px] text-faint">{t('Opens in a new tab', 'Ouvre un nouvel onglet')}</span>
+      <span className="self-center text-[12.5px] text-faint">{t('Opens in a new tab', 'Ouvre un nouvel onglet')}</span>
     </div>
   );
 }
@@ -141,7 +141,7 @@ export function TrackAnyVessel() {
       </form>
       {ok ? (
         <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-[14px]">
             <Badge tone="ok">{result.imo ? `IMO ${result.imo}` : `MMSI ${result.mmsi}`}</Badge>
             <span className="text-muted">{result.imo ? t('Valid IMO number (check digit correct).', 'Numéro IMO valide (clé de contrôle correcte).') : t('MMSI format is valid (the number itself cannot be checked offline).', 'Format MMSI valide (le numéro lui-même ne peut pas être vérifié hors ligne).')}</span>
           </div>

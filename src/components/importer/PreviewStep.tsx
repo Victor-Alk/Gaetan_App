@@ -68,7 +68,7 @@ export function PreviewStep({
           <Figure value={c.rowsWithWarnings} label={t('rows with remarks', 'lignes avec remarques')} tone={c.rowsWithWarnings ? 'wait' : 'neutral'} />
           <Figure value={notImported} label={t('rows not imported', 'lignes non importées')} tone={c.errors ? 'alert' : 'neutral'} hint={c.errors ? t(`${c.errors} with an error`, `dont ${c.errors} en erreur`) : undefined} />
         </div>
-        {extras.length ? <p className="text-[13.5px] text-ink-2">{t(`Also created: ${extras.join(', ')}.`, `Aussi créés : ${extras.join(', ')}.`)}</p> : null}
+        {extras.length ? <p className="text-[14.5px] text-ink-2">{t(`Also created: ${extras.join(', ')}.`, `Aussi créés : ${extras.join(', ')}.`)}</p> : null}
         {plan.warnings.length ? (
           <Notice tone="wait" title={t('About the whole file', 'À propos du fichier entier')}>
             <ul className="mt-0.5 flex flex-col gap-1">
@@ -90,7 +90,7 @@ export function PreviewStep({
               .filter((g) => g.list.length)
               .map((g) => (
                 <div key={g.key}>
-                  <h3 className="mb-2 text-[13.5px] font-semibold text-ink-2">{g.title}</h3>
+                  <h3 className="mb-2 text-[14.5px] font-semibold text-ink-2">{g.title}</h3>
                   <div className="rounded-[var(--radius-card)] panel">
                     <ul className="divide-y divide-line">
                       {g.list.map((co) => (
@@ -126,7 +126,7 @@ export function PreviewStep({
               ))}
             </ul>
           ) : (
-            <p className="px-5 py-6 text-center text-[13.5px] text-muted">
+            <p className="px-5 py-6 text-center text-[14.5px] text-muted">
               {filter === 'remarks' ? t('No remarks: every row reads cleanly.', 'Aucune remarque : chaque ligne se lit clairement.') : filter === 'skipped' ? t('Every row with data will be imported.', 'Chaque ligne remplie sera importée.') : t('No row to import.', 'Aucune ligne à importer.')}
             </p>
           )}
@@ -186,24 +186,24 @@ function CompanyRow({ company: co, decision, onDecide }: { company: PlannedCompa
     <li className="flex flex-col gap-2.5 px-4 py-3.5 sm:px-5">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="min-w-0">
-          <div className="break-words text-[14px] font-medium text-ink">{co.name}</div>
-          <div className="text-[12.5px] text-muted">
+          <div className="break-words text-[15px] font-medium text-ink">{co.name}</div>
+          <div className="text-[13.5px] text-muted">
             {rolesText(co.roles, lang)}, {rowsLabel}
             {co.spellings.length > 1 ? t(`, also written ${co.spellings.slice(1).map((s) => `“${s}”`).join(', ')}`, `, aussi écrit ${co.spellings.slice(1).map((s) => `« ${s} »`).join(', ')}`) : ''}
           </div>
         </div>
         {co.action === 'link' ? (
-          <div className="shrink-0 text-[13px] sm:max-w-[50%] sm:text-right">
+          <div className="shrink-0 text-[14px] sm:max-w-[50%] sm:text-right">
             <span className="text-ink-2">{t(`Linked to “${co.matchedName}”`, `Rattachée à « ${co.matchedName} »`)}</span>
-            {co.matchReason ? <div className="text-[12.5px] text-muted">{matchReasonShort(co.matchReason, lang)}</div> : null}
-            {co.rolesToAdd.length ? <div className="text-[12.5px] text-muted">{t(`Role added: ${rolesText(co.rolesToAdd, 'en').toLowerCase()}`, `Rôle ajouté : ${rolesText(co.rolesToAdd, 'fr').toLowerCase()}`)}</div> : null}
+            {co.matchReason ? <div className="text-[13.5px] text-muted">{matchReasonShort(co.matchReason, lang)}</div> : null}
+            {co.rolesToAdd.length ? <div className="text-[13.5px] text-muted">{t(`Role added: ${rolesText(co.rolesToAdd, 'en').toLowerCase()}`, `Rôle ajouté : ${rolesText(co.rolesToAdd, 'fr').toLowerCase()}`)}</div> : null}
           </div>
         ) : null}
       </div>
 
       {existing.length && co.decidedBy === 'automatic' && co.action === 'create' ? (
         <div className="flex flex-col gap-2 rounded-[10px] bg-wait-soft/60 px-3.5 py-3">
-          <div className="text-[13px] text-ink-2">
+          <div className="text-[14px] text-ink-2">
             {existing.length === 1
               ? t(`It may be “${existing[0].name}”, already in TradeDesk: ${similarityShort(existing[0].reason, existing[0].name, 'en')}.`, `C’est peut-être « ${existing[0].name} », déjà dans TradeDesk : ${similarityShort(existing[0].reason, existing[0].name, 'fr')}.`)
               : t('It may be a company already in TradeDesk:', 'C’est peut-être une société déjà dans TradeDesk :')}
@@ -222,7 +222,7 @@ function CompanyRow({ company: co, decision, onDecide }: { company: PlannedCompa
       ) : null}
 
       {inFile.length ? (
-        <div className="flex items-start gap-2 text-[12.5px] leading-snug text-wait">
+        <div className="flex items-start gap-2 text-[13.5px] leading-snug text-wait">
           <CircleAlert size={14} className="mt-[1px] shrink-0" />
           <span>
             {inFile.map((d) => `${t(`Looks like “${d.name}”`, `Ressemble à « ${d.name} »`)} (${importText(d.reason, lang)})`).join('. ')}.{' '}
@@ -232,20 +232,20 @@ function CompanyRow({ company: co, decision, onDecide }: { company: PlannedCompa
       ) : null}
 
       {co.warnings.map((w, i) => (
-        <div key={i} className="text-[12.5px] text-wait">
+        <div key={i} className="text-[13.5px] text-wait">
           {importText(w, lang)}
         </div>
       ))}
 
       {decision ? (
-        <div className="flex flex-wrap items-center gap-x-3 text-[12.5px] text-muted">
+        <div className="flex flex-wrap items-center gap-x-3 text-[13.5px] text-muted">
           <span>{decision.action === 'create' ? t('You chose to create it.', 'Vous avez choisi de la créer.') : t('You chose this company.', 'Vous avez choisi cette société.')}</span>
           <button type="button" className="font-medium text-accent hover:underline" onClick={() => onDecide(null)}>
             {t('Undo my choice', 'Annuler mon choix')}
           </button>
         </div>
       ) : co.action === 'link' && co.decidedBy === 'automatic' && /apart from the legal form/.test(co.matchReason ?? '') ? (
-        <button type="button" className="self-start text-[12.5px] font-medium text-accent hover:underline" onClick={() => onDecide({ action: 'create' })}>
+        <button type="button" className="self-start text-[13.5px] font-medium text-accent hover:underline" onClick={() => onDecide({ action: 'create' })}>
           {t('Not the same company? Create it separately', 'Pas la même société ? La créer à part')}
         </button>
       ) : null}
@@ -275,23 +275,23 @@ function RowItem({ row: r, excluded, onToggle }: { row: PlannedRow; excluded: bo
       )}
       <div className="min-w-0 flex-1">
         <label htmlFor={selectable ? id : undefined} className={cx('flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5', selectable && 'cursor-pointer')}>
-          <span className={cx('text-[14px] font-medium', off ? 'text-muted' : 'text-ink')}>{r.status === 'import' || r.skipReason === 'excluded' ? r.reference.value || t('No reference', 'Sans référence') : (rowText(r, 'deal_reference') ?? t(`Row ${r.rowNumber}`, `Ligne ${r.rowNumber}`))}</span>
+          <span className={cx('text-[15px] font-medium', off ? 'text-muted' : 'text-ink')}>{r.status === 'import' || r.skipReason === 'excluded' ? r.reference.value || t('No reference', 'Sans référence') : (rowText(r, 'deal_reference') ?? t(`Row ${r.rowNumber}`, `Ligne ${r.rowNumber}`))}</span>
           {r.status === 'import' && r.reference.source === 'generated' ? <Badge tone="neutral">{t('new reference', 'nouvelle référence')}</Badge> : null}
-          <span className="text-[12.5px] text-faint font-tabular">{t(`row ${r.rowNumber}`, `ligne ${r.rowNumber}`)}</span>
+          <span className="text-[13.5px] text-faint font-tabular">{t(`row ${r.rowNumber}`, `ligne ${r.rowNumber}`)}</span>
         </label>
         {who || what ? (
-          <div className={cx('text-[13px]', off ? 'text-muted' : 'text-ink-2')}>
+          <div className={cx('text-[14px]', off ? 'text-muted' : 'text-ink-2')}>
             {who}
             {who && what ? <span className="text-muted">{`, ${what}`}</span> : what}
           </div>
         ) : null}
-        {r.status === 'skip' && r.message ? <div className="mt-0.5 text-[12.5px] text-muted">{importText(r.message, lang)}</div> : null}
+        {r.status === 'skip' && r.message ? <div className="mt-0.5 text-[13.5px] text-muted">{importText(r.message, lang)}</div> : null}
         {r.status === 'error' ? (
-          <div className="mt-1 text-[12.5px] leading-snug text-alert">
+          <div className="mt-1 text-[13.5px] leading-snug text-alert">
             {importText(r.message, lang)}{' '}
             <details className="mt-0.5 inline text-muted">
               <summary className="inline cursor-pointer font-medium text-alert/90 underline-offset-2 hover:underline">{t('Details', 'Détails')}</summary>
-              <ul className="mt-1 break-words font-mono text-[11.5px] text-ink-2">
+              <ul className="mt-1 break-words font-mono text-[12.5px] text-ink-2">
                 {r.errors.map((e, i) => (
                   <li key={i}>{e}</li>
                 ))}
@@ -302,7 +302,7 @@ function RowItem({ row: r, excluded, onToggle }: { row: PlannedRow; excluded: bo
         {r.status === 'import' && r.warnings.length ? (
           <ul className="mt-1.5 flex flex-col gap-1">
             {r.warnings.map((w, i) => (
-              <li key={i} className="flex items-start gap-2 text-[12.5px] leading-snug text-ink-2">
+              <li key={i} className="flex items-start gap-2 text-[13.5px] leading-snug text-ink-2">
                 <Dot tone="wait" className="mt-[5px]" />
                 <span className="min-w-0">{importText(w, lang)}</span>
               </li>

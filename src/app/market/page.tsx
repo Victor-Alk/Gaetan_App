@@ -97,12 +97,12 @@ export default function MarketPage() {
               <ul className="mb-3 grid gap-2 sm:grid-cols-2">
                 {CCA_2026.map((p) => (
                   <li key={p.basis} className="rounded-[var(--radius-control)] bg-sunken px-3 py-2 ring-1 ring-inset ring-line">
-                    <div className="text-[13px] text-muted">{p.basis.replace(' (prix plancher officiel)', '')}</div>
-                    <div className="text-[18px] font-light tabular-nums text-ink">{p.price} FCFA/kg</div>
+                    <div className="text-[14px] text-muted">{p.basis.replace(' (prix plancher officiel)', '')}</div>
+                    <div className="text-[18px] font-medium tabular-nums text-ink">{p.price} FCFA/kg</div>
                   </li>
                 ))}
               </ul>
-              <p className="mb-3 text-[12.5px] text-muted">{t('As reported by the AIP press agency (6 Feb 2026) and Koaci (17 Feb 2026). Check them against the official communiqué before relying on them.', "D'après l'agence AIP (6 févr. 2026) et Koaci (17 févr. 2026). Vérifiez-les sur le communiqué officiel avant de vous y fier.")}</p>
+              <p className="mb-3 text-[13.5px] text-muted">{t('As reported by the AIP press agency (6 Feb 2026) and Koaci (17 Feb 2026). Check them against the official communiqué before relying on them.', "D'après l'agence AIP (6 févr. 2026) et Koaci (17 févr. 2026). Vérifiez-les sur le communiqué officiel avant de vous y fier.")}</p>
               <Button onClick={addCca} icon={<Plus size={15} />}>
                 {t('Add these prices', 'Ajouter ces prix')}
               </Button>
@@ -119,18 +119,18 @@ export default function MarketPage() {
               </Button>
             }
           >
-            <p className="-mt-1 mb-3 text-[12.5px] text-muted">
+            <p className="-mt-1 mb-3 text-[13.5px] text-muted">
               {last ? t(`Central-bank reference rates, last updated ${fmtDate(last, lang, { withYear: true })}.`, `Taux de référence des banques centrales, mis à jour le ${fmtDate(last, lang, { withYear: true })}.`) : t('Not updated automatically yet.', 'Pas encore mis à jour automatiquement.')}
               {status.state === 'error' ? <span className="block text-alert">{status.message}</span> : null}
             </p>
             <ul className="-mx-5 divide-y divide-line">
               {rates.map((r) => (
                 <li key={r.fx_id} className="flex items-baseline gap-3 px-5 py-2.5">
-                  <span className="w-24 shrink-0 text-[13.5px] text-ink">
+                  <span className="w-24 shrink-0 text-[14.5px] text-ink">
                     {r.from_currency} → {r.to_currency}
                   </span>
-                  <span className="flex-1 text-right text-[14px] tabular-nums text-ink">{new Intl.NumberFormat(locale, { maximumFractionDigits: r.rate < 0.01 ? 8 : 4 }).format(r.rate)}</span>
-                  <span className="w-[110px] shrink-0 text-right text-[12px] text-muted" title={r.source}>
+                  <span className="flex-1 text-right text-[15px] tabular-nums text-ink">{new Intl.NumberFormat(locale, { maximumFractionDigits: r.rate < 0.01 ? 8 : 4 }).format(r.rate)}</span>
+                  <span className="w-[110px] shrink-0 text-right text-[13px] text-muted" title={r.source}>
                     {r.source === FRANKFURTER_SOURCE ? t('auto', 'auto') : /BCEAO|parit/i.test(r.source) ? t('fixed parity', 'parité fixe') : t('typed', 'saisi')}, {fmtDate(r.rate_date, lang)}
                   </span>
                 </li>
@@ -150,12 +150,12 @@ export default function MarketPage() {
           </Card>
 
           <Card title={t('Cashew market reports', 'Bulletins du marché de la cajou')}>
-            <p className="mb-2 text-[13px] text-ink-2">{t('No free live feed exists for cashew. These paid sources publish prices you can record here:', "Il n'existe pas de flux gratuit en direct pour la cajou. Ces sources payantes publient des prix à enregistrer ici :")}</p>
-            <ul className="flex flex-col gap-2 text-[13px]">
+            <p className="mb-2 text-[14px] text-ink-2">{t('No free live feed exists for cashew. These paid sources publish prices you can record here:', "Il n'existe pas de flux gratuit en direct pour la cajou. Ces sources payantes publient des prix à enregistrer ici :")}</p>
+            <ul className="flex flex-col gap-2 text-[14px]">
               <SourceLink href="https://www.nkalo.com/" name="N'Kalô (Nitidæ)" detail={t('weekly bulletins in campaign, from €200 a year', 'bulletins hebdomadaires en campagne, à partir de 200 € par an')} />
               <SourceLink href="https://cashewbarometer.com/" name="Cashew Barometer (African Cashew Alliance)" detail={t('RCN and kernel dashboard, from $50 a year', 'tableau de bord noix brutes et amandes, à partir de 50 $ par an')} />
             </ul>
-            <p className="mt-3 text-[12px] text-muted">{t('Prices and terms read on 2 December 2026.', 'Prix et conditions relevés le 2 décembre 2026.')}</p>
+            <p className="mt-3 text-[13px] text-muted">{t('Prices and terms read on 2 December 2026.', 'Prix et conditions relevés le 2 décembre 2026.')}</p>
           </Card>
         </div>
       </div>
@@ -184,12 +184,12 @@ function ReferenceCard({ title, list, base, locale }: { title: string; list: Mar
     <Card title={title}>
       <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-1">
         <div>
-          <div className="text-[13px] text-muted">{t('Latest reference', 'Dernière référence')}</div>
-          <div className="text-display font-light tracking-[-0.035em] tabular-nums text-ink">
-            {latest.price !== null ? new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(latest.price) : '—'} <span className="text-[16px] text-muted">{latest.currency}/{latest.price_unit}</span>
+          <div className="text-[14px] text-muted">{t('Latest reference', 'Dernière référence')}</div>
+          <div className="text-display font-medium tracking-[-0.035em] tabular-nums text-ink">
+            {latest.price !== null ? new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(latest.price) : '—'} <span className="text-[17px] text-muted">{latest.currency}/{latest.price_unit}</span>
           </div>
         </div>
-        <div className="pb-1.5 text-[13px] text-ink-2">
+        <div className="pb-1.5 text-[14px] text-ink-2">
           {latest.basis ? <Badge tone="neutral">{latest.basis}</Badge> : null} <span className="text-muted">{fmtDate(latest.price_date, lang, { withYear: true })}</span>
         </div>
       </div>
@@ -198,9 +198,9 @@ function ReferenceCard({ title, list, base, locale }: { title: string; list: Mar
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={sameUnit.map((p) => ({ date: p.price_date, price: p.price }))} margin={{ top: 6, right: 10, bottom: 0, left: 4 }}>
               <CartesianGrid vertical={false} stroke="var(--color-line)" />
-              <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, lang)} tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={24} />
-              <YAxis tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={52} domain={['auto', 'auto']} />
-              <Tooltip contentStyle={{ background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', borderRadius: 12, fontSize: 12.5, color: 'var(--color-ink)' }} labelFormatter={(d) => fmtDate(String(d), lang, { withYear: true })} formatter={(v) => [`${v} ${latest.currency}/${latest.price_unit}`, t('Price', 'Prix')]} />
+              <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, lang)} tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={24} />
+              <YAxis tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={52} domain={['auto', 'auto']} />
+              <Tooltip contentStyle={{ background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', borderRadius: 12, fontSize: 13.5, color: 'var(--color-ink)' }} labelFormatter={(d) => fmtDate(String(d), lang, { withYear: true })} formatter={(v) => [`${v} ${latest.currency}/${latest.price_unit}`, t('Price', 'Prix')]} />
               <Line dataKey="price" type="monotone" stroke="var(--color-accent)" strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: 'var(--color-accent)' }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -209,20 +209,20 @@ function ReferenceCard({ title, list, base, locale }: { title: string; list: Mar
       <ul className="-mx-5 divide-y divide-line">
         {[...list].reverse().map((p) => (
           <li key={p.market_price_id} className="flex items-baseline gap-3 px-5 py-2.5">
-            <span className="w-24 shrink-0 text-[13px] text-muted">{fmtDate(p.price_date, lang)}</span>
+            <span className="w-24 shrink-0 text-[14px] text-muted">{fmtDate(p.price_date, lang)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] text-ink">{p.basis ?? '—'}</span>
-              <span className={cx('block truncate text-[12px] text-muted')} title={p.source}>
+              <span className="block truncate text-[14.5px] text-ink">{p.basis ?? '—'}</span>
+              <span className={cx('block truncate text-[13px] text-muted')} title={p.source}>
                 {p.source}
               </span>
             </span>
-            <span className="shrink-0 text-[14px] tabular-nums text-ink">
+            <span className="shrink-0 text-[15px] tabular-nums text-ink">
               {p.price !== null ? new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(p.price) : '—'} {p.currency}/{p.price_unit}
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[12px] text-muted">{t(`Positions are valued in ${base} against the latest reference.`, `Les positions sont évaluées en ${base} sur la dernière référence.`)}</p>
+      <p className="mt-3 text-[13px] text-muted">{t(`Positions are valued in ${base} against the latest reference.`, `Les positions sont évaluées en ${base} sur la dernière référence.`)}</p>
     </Card>
   );
 }
@@ -241,7 +241,7 @@ function AddPrice({ onClose }: { onClose: () => void }) {
       title={t('Add a reference price', 'Ajouter un prix de référence')}
       footer={
         <>
-          {error ? <span className="mr-auto text-[13px] text-alert">{error}</span> : null}
+          {error ? <span className="mr-auto text-[14px] text-alert">{error}</span> : null}
           <Button variant="ghost" onClick={onClose}>
             {t('Cancel', 'Annuler')}
           </Button>

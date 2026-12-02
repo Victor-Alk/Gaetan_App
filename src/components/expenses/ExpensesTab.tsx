@@ -209,7 +209,7 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
                 <button
                   type="button"
                   onClick={() => setSelected(selectableShown.every((x) => selected.has(x.expense_id)) ? new Set() : new Set(selectableShown.map((x) => x.expense_id)))}
-                  className="self-start whitespace-nowrap px-1 text-[13px] font-medium text-accent hover:underline sm:self-auto"
+                  className="self-start whitespace-nowrap px-1 text-[14px] font-medium text-accent hover:underline sm:self-auto"
                 >
                   {selectableShown.every((x) => selected.has(x.expense_id)) ? t('Clear the selection', 'Tout désélectionner') : t(`Select the ${selectableShown.length} to claim`, `Sélectionner les ${selectableShown.length} à réclamer`)}
                 </button>
@@ -221,8 +221,8 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
                 groups.map((g) => (
                   <div key={g.month || 'none'} className="border-b border-line last:border-0">
                     <div className="flex items-baseline justify-between gap-3 bg-sunken/40 px-4 py-2 sm:px-5">
-                      <h3 className="text-[13.5px] font-semibold text-ink-2">{monthLabel(g.month, lang)}</h3>
-                      <span className="text-right text-[12.5px] text-muted">
+                      <h3 className="text-[14.5px] font-semibold text-ink-2">{monthLabel(g.month, lang)}</h3>
+                      <span className="text-right text-[13.5px] text-muted">
                         <span className="font-tabular">{fmtMoney(g.totals.total, currency, lang)}</span>
                         {g.totals.unconverted.length ? t(` + ${g.totals.unconverted.length} not converted`, ` + ${g.totals.unconverted.length} non converties`) : ''}
                       </span>
@@ -255,16 +255,16 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
 
             {chosen.length ? (
               <div className="sticky bottom-[72px] z-20 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-card)] bg-ink px-4 py-3 text-canvas shadow-xl shadow-black/40 lg:bottom-4">
-                <span className="min-w-0 text-[13.5px]">
+                <span className="min-w-0 text-[14.5px]">
                   {t(`${chosen.length} selected, `, `${chosen.length} sélectionnée${chosen.length > 1 ? 's' : ''}, `)}
                   <span className="font-tabular font-semibold">{fmtMoney(chosenTotals.total, currency, lang)}</span>
                   {chosenTotals.unconverted.length ? <span className="text-canvas/75">{t(` and ${chosenTotals.unconverted.length} with no rate`, ` et ${chosenTotals.unconverted.length} sans taux`)}</span> : null}
                 </span>
                 <span className="ml-auto flex items-center gap-2">
-                  <button type="button" onClick={() => setSelected(new Set())} className="h-9 rounded-full px-3 text-[13px] font-medium text-canvas/80 hover:bg-canvas/10">
+                  <button type="button" onClick={() => setSelected(new Set())} className="h-9 rounded-full px-3 text-[14px] font-medium text-canvas/80 hover:bg-canvas/10">
                     {t('Clear', 'Désélectionner')}
                   </button>
-                  <button type="button" onClick={prepare} className="h-9 rounded-full bg-canvas px-4 text-[13.5px] font-semibold text-ink transition-colors hover:bg-accent-soft">
+                  <button type="button" onClick={prepare} className="h-9 rounded-full bg-canvas px-4 text-[14.5px] font-semibold text-ink transition-colors hover:bg-accent-soft">
                     {t('Prepare the request', 'Préparer la demande')}
                   </button>
                 </span>
@@ -297,10 +297,10 @@ export function ExpensesTab({ onGoToClaims }: { onGoToClaims: () => void }) {
             </>
           }
         >
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             {[archiving.vendor, archiving.description].filter(Boolean).join(', ') || t('This expense', 'Cette dépense')}, {fmtMoney(archiving.amount, archiving.currency, lang)}.
           </p>
-          <p className="mt-2 text-[13px] text-muted">{t('It leaves the lists and the totals; the history keeps a trace of it.', 'Elle disparaît des listes et des totaux ; l’historique en garde la trace.')}</p>
+          <p className="mt-2 text-[14px] text-muted">{t('It leaves the lists and the totals; the history keeps a trace of it.', 'Elle disparaît des listes et des totaux ; l’historique en garde la trace.')}</p>
         </Modal>
       ) : null}
     </div>
@@ -355,21 +355,21 @@ function ExpenseRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="break-words text-[14px] font-medium leading-snug text-ink">{title}</div>
-            {sub ? <div className="break-words text-[13px] leading-snug text-ink-2">{sub}</div> : null}
+            <div className="break-words text-[15px] font-medium leading-snug text-ink">{title}</div>
+            {sub ? <div className="break-words text-[14px] leading-snug text-ink-2">{sub}</div> : null}
           </div>
           <div className="shrink-0 text-right leading-tight">
-            <div className={cx('whitespace-nowrap font-tabular text-[14px] font-medium', amountTone === 'wait' ? 'text-wait' : 'text-ink')}>{x.amount === null ? t('no amount', 'sans montant') : fmtMoney(x.amount, x.currency, lang)}</div>
+            <div className={cx('whitespace-nowrap font-tabular text-[15px] font-medium', amountTone === 'wait' ? 'text-wait' : 'text-ink')}>{x.amount === null ? t('no amount', 'sans montant') : fmtMoney(x.amount, x.currency, lang)}</div>
             {other && x.amount !== null ? (
               converted !== null ? (
-                <div className="mt-0.5 whitespace-nowrap font-tabular text-[12px] text-muted">{t(`i.e. ${fmtMoney(converted, currency, lang)}`, `soit ${fmtMoney(converted, currency, lang)}`)}</div>
+                <div className="mt-0.5 whitespace-nowrap font-tabular text-[13px] text-muted">{t(`i.e. ${fmtMoney(converted, currency, lang)}`, `soit ${fmtMoney(converted, currency, lang)}`)}</div>
               ) : (
-                <div className="mt-0.5 whitespace-nowrap text-[12px] text-wait">{t(`no ${x.currency}→${currency} rate`, `pas de taux ${x.currency}→${currency}`)}</div>
+                <div className="mt-0.5 whitespace-nowrap text-[13px] text-wait">{t(`no ${x.currency}→${currency} rate`, `pas de taux ${x.currency}→${currency}`)}</div>
               )
             ) : null}
           </div>
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-muted">
           <ExpenseStatusBadge expense={x} claim={claim} />
           <span className="whitespace-nowrap font-tabular">{fmtDate(x.expense_date, lang, { withYear: false })}</span>
           {x.place ? <span>{x.place}</span> : null}
@@ -408,7 +408,7 @@ function CategoryBreakdown({ expenses, currency, year }: { expenses: Expense[]; 
             <li key={c.category ?? 'none'} className="flex items-center gap-3">
               <CategoryIcon category={c.category} size="sm" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2 text-[13px]">
+                <div className="flex items-baseline justify-between gap-2 text-[14px]">
                   <span className="truncate text-ink-2">{c.category ? label(ExpenseCategory, c.category, lang) : t('No category', 'Sans catégorie')}</span>
                   <span className="shrink-0 font-tabular text-ink">{fmtMoney(Math.round(c.total), currency, lang)}</span>
                 </div>
@@ -420,7 +420,7 @@ function CategoryBreakdown({ expenses, currency, year }: { expenses: Expense[]; 
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted">{t('No expense this year yet.', 'Aucune dépense cette année pour l’instant.')}</p>
+        <p className="text-[14px] text-muted">{t('No expense this year yet.', 'Aucune dépense cette année pour l’instant.')}</p>
       )}
     </Section>
   );

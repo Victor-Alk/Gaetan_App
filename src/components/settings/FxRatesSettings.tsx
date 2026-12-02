@@ -63,7 +63,7 @@ export function FxRatesSettings() {
           <TextField label={t('Source', 'Source')} value={source} onChange={setSource} placeholder={t('e.g. bank advice', 'ex. avis de la banque')} className="col-span-2 sm:col-span-4" />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-          {error ? <p className="mr-auto text-[13px] text-alert">{error}</p> : null}
+          {error ? <p className="mr-auto text-[14px] text-alert">{error}</p> : null}
           <Button variant="primary" icon={<Plus size={15} />} onClick={add}>
             {t('Record the rate', 'Enregistrer le taux')}
           </Button>
@@ -72,17 +72,17 @@ export function FxRatesSettings() {
 
       <Section title={t('Recorded rates', 'Taux enregistrés')} description={rows.length ? t('Most recent first. Withdrawing a rate archives it; it is not erased.', 'Les plus récents d’abord. Retirer un taux l’archive, il n’est pas effacé.') : undefined} bare>
         {rows.length === 0 ? (
-          <p className="text-[13.5px] text-muted">{t('No exchange rate recorded yet. Totals then stay in each currency.', 'Aucun taux enregistré pour l’instant. Les totaux restent alors dans chaque devise.')}</p>
+          <p className="text-[14.5px] text-muted">{t('No exchange rate recorded yet. Totals then stay in each currency.', 'Aucun taux enregistré pour l’instant. Les totaux restent alors dans chaque devise.')}</p>
         ) : (
           <div className="rounded-[var(--radius-card)] panel">
             <ul className="divide-y divide-line">
               {rows.map((r) => (
                 <li key={r.fx_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                   <div className="min-w-0">
-                    <div className="font-tabular text-[14px] text-ink">
+                    <div className="font-tabular text-[15px] text-ink">
                       1 {r.from_currency} = <span className="font-semibold">{fmtNumber(r.rate, lang, 6)}</span> {r.to_currency}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-muted">
                       <span className="font-tabular">{fmtDate(r.rate_date, lang)}</span>
                       <span>{r.source}</span>
                       {/demo/i.test(r.source) ? <Badge tone="wait">{t('illustrative', 'illustratif')}</Badge> : null}

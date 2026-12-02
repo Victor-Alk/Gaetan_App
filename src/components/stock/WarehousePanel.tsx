@@ -29,7 +29,7 @@ function QualityLine({ row, showCommodity }: { row: StockSummaryRow; showCommodi
   const same = counts.size <= 1;
   const n = known.length ? row.quality[known[0]].lots : 0;
   return (
-    <p className="text-[13px] leading-relaxed text-ink-2">
+    <p className="text-[14px] leading-relaxed text-ink-2">
       {showCommodity ? <span className="font-medium text-ink">{commodityName(index, row.commodity_id, lang) || t('No commodity', 'Sans produit')} </span> : null}
       {known.length === 0 ? (
         <span className="text-muted">{t('No quality test yet: no average to show.', 'Aucun test qualité : pas de moyenne à montrer.')}</span>
@@ -91,11 +91,11 @@ export function WarehousePanel({
       <header className="flex flex-col gap-3 px-5 pb-4 pt-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{name ?? t('No warehouse recorded', 'Entrepôt non renseigné')}</h2>
-          {place ? <p className="text-[13px] text-muted">{place}</p> : null}
+          {place ? <p className="text-[14px] text-muted">{place}</p> : null}
         </div>
         <div className="shrink-0 sm:text-right">
-          <div className="text-[22px] font-light leading-tight tracking-[-0.02em] text-ink font-tabular">{inStock ? fmtMt(netKg, lang) : '—'}</div>
-          <div className="text-[12.5px] text-muted">
+          <div className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink font-tabular">{inStock ? fmtMt(netKg, lang) : '—'}</div>
+          <div className="text-[13.5px] text-muted">
             {inStock
               ? t(`${inStock} lot${inStock > 1 ? 's' : ''} in stock${bags !== null ? `, ${fmtNumber(bags, lang, 0)} bags` : ''}`, `${inStock} lot${inStock > 1 ? 's' : ''} en stock${bags !== null ? `, ${fmtNumber(bags, lang, 0)} sacs` : ''}`)
               : t('Nothing in stock here', 'Rien en stock ici')}
@@ -108,7 +108,7 @@ export function WarehousePanel({
           {summaries.map((s) => (
             <QualityLine key={s.commodity_id ?? '-'} row={s} showCommodity={multiCommodity} />
           ))}
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-muted">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-muted">
             {oldest.length ? <span>{t(`Oldest lot received ${Math.max(...oldest)} days ago`, `Plus ancien lot reçu il y a ${Math.max(...oldest)} j`)}</span> : null}
             {gaps ? <span className="font-medium text-alert">{t(`${gaps} keeper weight gap${gaps > 1 ? 's' : ''} to check`, `${gaps} écart${gaps > 1 ? 's' : ''} de poids à vérifier`)}</span> : null}
             {untested ? <span className="font-medium text-wait">{t(`${untested} lot${untested > 1 ? 's' : ''} without a quality test`, `${untested} lot${untested > 1 ? 's' : ''} sans test qualité`)}</span> : null}
@@ -119,7 +119,7 @@ export function WarehousePanel({
       ) : null}
 
       <div className="scroll-thin overflow-x-auto border-t border-line">
-        <table className="w-full min-w-[940px] table-fixed border-collapse text-[13.5px]">
+        <table className="w-full min-w-[940px] table-fixed border-collapse text-[14.5px]">
           <caption className="sr-only">{t(`Lots in ${name ?? 'no warehouse'}`, `Lots de ${name ?? 'sans entrepôt'}`)}</caption>
           <colgroup>
             <col className="w-[210px]" />
@@ -191,7 +191,7 @@ export function WarehousePanel({
                         <button type="button" onClick={() => onOpen(lot)} className="text-left font-medium whitespace-nowrap text-ink hover:text-accent hover:underline">
                           {lot.lot_reference}
                         </button>
-                        <span className="whitespace-nowrap text-[12px] text-muted">{deal?.deal_reference ?? t('No deal', 'Sans affaire')}</span>
+                        <span className="whitespace-nowrap text-[13px] text-muted">{deal?.deal_reference ?? t('No deal', 'Sans affaire')}</span>
                       </span>
                     </div>
                   </td>
@@ -200,11 +200,11 @@ export function WarehousePanel({
                   </td>
                   <td className={cx(TD, 'text-right')}>
                     {lot.net_weight_kg === null ? (
-                      <span className="text-[12.5px] text-wait">{t('not weighed', 'non pesé')}</span>
+                      <span className="text-[13.5px] text-wait">{t('not weighed', 'non pesé')}</span>
                     ) : (
                       <span className="flex flex-col leading-tight">
                         <span className="whitespace-nowrap font-tabular text-ink">{fmtMt(lot.net_weight_kg, lang)}</span>
-                        <span className="whitespace-nowrap text-[12px] text-muted font-tabular">{fmtKg(lot.net_weight_kg, lang)}</span>
+                        <span className="whitespace-nowrap text-[13px] text-muted font-tabular">{fmtKg(lot.net_weight_kg, lang)}</span>
                       </span>
                     )}
                   </td>
@@ -230,7 +230,7 @@ export function WarehousePanel({
                   <td className={cx(TD, 'pr-5')}>
                     <span className="flex flex-col leading-tight">
                       <LotStatusText lot={lot} />
-                      {shipment ? <span className="whitespace-nowrap pl-3.5 text-[12px] text-muted">{shipment.shipment_reference ?? shipment.vessel_name}</span> : null}
+                      {shipment ? <span className="whitespace-nowrap pl-3.5 text-[13px] text-muted">{shipment.shipment_reference ?? shipment.vessel_name}</span> : null}
                     </span>
                   </td>
                 </tr>

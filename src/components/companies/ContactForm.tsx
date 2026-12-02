@@ -135,7 +135,7 @@ export function ContactForm({ open, onClose, companyId, contact }: { open: boole
                 ) : null}
               </div>
             ))}
-            <div className="mt-1 text-[12px]">{t('Edit that contact instead: one person, one contact.', 'Modifiez plutôt ce contact : une personne, un contact.')}</div>
+            <div className="mt-1 text-[13px]">{t('Edit that contact instead: one person, one contact.', 'Modifiez plutôt ce contact : une personne, un contact.')}</div>
           </Notice>
         ) : null}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

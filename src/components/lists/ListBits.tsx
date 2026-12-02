@@ -60,10 +60,10 @@ export function FilterChips<K extends string>({ options, value, onChange, label 
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.key)}
-            className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}
+            className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}
           >
             {o.label}
-            {o.count !== undefined ? <span className={cx('font-tabular text-[12px]', active ? 'text-accent/80' : o.count && o.tone ? cx(CHIP_TONE[o.tone], 'font-medium') : 'text-muted')}>{o.count}</span> : null}
+            {o.count !== undefined ? <span className={cx('font-tabular text-[13px]', active ? 'text-accent/80' : o.count && o.tone ? cx(CHIP_TONE[o.tone], 'font-medium') : 'text-muted')}>{o.count}</span> : null}
           </button>
         );
       })}
@@ -104,7 +104,7 @@ export function DateCell({ iso, late, soonDays = 0, muted, actual }: { iso: stri
   return (
     <span className="inline-flex flex-col leading-tight">
       <span className={cx('whitespace-nowrap font-tabular', late && past ? 'font-medium text-alert' : soon ? 'font-medium text-wait' : muted ? 'text-muted' : 'text-ink')}>{fmtDate(iso, lang, { withYear: iso.slice(0, 4) !== today.slice(0, 4) })}</span>
-      <span className="whitespace-nowrap text-[11.5px] text-muted">{actual ? (lang === 'fr' ? 'réel' : 'actual') : fmtRelative(iso, today, lang)}</span>
+      <span className="whitespace-nowrap text-[12.5px] text-muted">{actual ? (lang === 'fr' ? 'réel' : 'actual') : fmtRelative(iso, today, lang)}</span>
     </span>
   );
 }
@@ -113,7 +113,7 @@ export function DateCell({ iso, late, soonDays = 0, muted, actual }: { iso: stri
 export function CountLine({ shown, total, noun }: { shown: number; total: number; noun: string }) {
   const { t } = useT();
   return (
-    <span className="whitespace-nowrap text-[13px] text-muted">
+    <span className="whitespace-nowrap text-[14px] text-muted">
       {shown === total ? `${total} ${noun}` : t(`${shown} of ${total} ${noun}`, `${shown} sur ${total} ${noun}`)}
     </span>
   );
@@ -130,7 +130,7 @@ export function ListSearch({ value, onChange, placeholder }: { value: string; on
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full min-w-0 rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:h-9 sm:text-[13.5px]"
+        className="h-10 w-full min-w-0 rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[15px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:h-9 sm:text-[14.5px]"
       />
     </label>
   );

@@ -37,12 +37,12 @@ function Arrival({ v }: { v: VoyageInfo }) {
   return (
     <li className="py-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <Link href={routes.tracking(v.shipment.shipment_id)} className="min-w-0 truncate text-[14px] font-medium text-ink hover:text-accent">
+        <Link href={routes.tracking(v.shipment.shipment_id)} className="min-w-0 truncate text-[15px] font-medium text-ink hover:text-accent">
           {s.vessel_name ?? t('Vessel not named yet', 'Navire pas encore nommé')}
         </Link>
-        <span className={cx('shrink-0 font-tabular text-[13.5px]', passed ? 'font-medium text-wait' : 'text-ink')}>{eta ? fmtDate(eta, lang, { withYear: eta.slice(0, 4) !== today.slice(0, 4) }) : '—'}</span>
+        <span className={cx('shrink-0 font-tabular text-[14.5px]', passed ? 'font-medium text-wait' : 'text-ink')}>{eta ? fmtDate(eta, lang, { withYear: eta.slice(0, 4) !== today.slice(0, 4) }) : '—'}</span>
       </div>
-      <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[13px] text-muted">
+      <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[14px] text-muted">
         <span className="flex min-w-0 items-baseline gap-x-3">
           {port ? <span className="truncate">{t(`to ${shortPortName(port)}`, `vers ${shortPortName(port)}`)}</span> : null}
           {v.deal ? (
@@ -71,7 +71,7 @@ export function AtSea({ voyages, max = 4 }: { voyages: VoyageInfo[]; max?: numbe
     <Section
       title={t('At sea', 'En mer')}
       action={
-        <Link href={routes.tracking()} className="text-[13px] font-medium text-accent hover:underline">
+        <Link href={routes.tracking()} className="text-[14px] font-medium text-accent hover:underline">
           {t('All vessels', 'Tous les navires')}
         </Link>
       }
@@ -79,7 +79,7 @@ export function AtSea({ voyages, max = 4 }: { voyages: VoyageInfo[]; max?: numbe
       {voyages.length ? (
         <>
           <VoyageMap shipments={voyages.map((v) => v.shipment)} variant="compact" height={196} />
-          <h3 className="mt-5 text-[13.5px] font-semibold text-ink-2">{t('Next arrivals', 'Prochaines arrivées')}</h3>
+          <h3 className="mt-5 text-[14.5px] font-semibold text-ink-2">{t('Next arrivals', 'Prochaines arrivées')}</h3>
           <ul className="mt-1 divide-y divide-line">
             {next.map((v) => (
               <Arrival key={v.shipment.shipment_id} v={v} />
@@ -87,7 +87,7 @@ export function AtSea({ voyages, max = 4 }: { voyages: VoyageInfo[]; max?: numbe
           </ul>
         </>
       ) : (
-        <p className="text-[13.5px] text-muted">{t('No vessel at sea right now.', 'Aucun navire en mer pour le moment.')}</p>
+        <p className="text-[14.5px] text-muted">{t('No vessel at sea right now.', 'Aucun navire en mer pour le moment.')}</p>
       )}
     </Section>
   );

@@ -61,7 +61,7 @@ export const LOT_STATUS_TONE: Record<Lot['status'], Tone> = {
 export function LotStatusText({ lot }: { lot: Lot }) {
   const { lang } = useT();
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-2">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] text-ink-2">
       <Dot tone={LOT_STATUS_TONE[lot.status]} />
       {label(LotStatus, lot.status, lang)}
     </span>
@@ -73,8 +73,8 @@ export function WeightGapCell({ lot, compact = false }: { lot: Lot; compact?: bo
   const { t, lang } = useT();
   const gap = weightGap(lot, TOLERANCE_PCT);
   if (!gap) {
-    if (lot.keeper_weight_kg === null) return <span className="whitespace-nowrap text-[12.5px] text-faint">{t('No report yet', 'Pas encore de rapport')}</span>;
-    return <span className="whitespace-nowrap text-[12.5px] text-muted">{t('Our weight unknown', 'Notre poids inconnu')}</span>;
+    if (lot.keeper_weight_kg === null) return <span className="whitespace-nowrap text-[13.5px] text-faint">{t('No report yet', 'Pas encore de rapport')}</span>;
+    return <span className="whitespace-nowrap text-[13.5px] text-muted">{t('Our weight unknown', 'Notre poids inconnu')}</span>;
   }
   const pct = gap.gapPct === null ? '' : ` (${fmtSignedPct(gap.gapPct, lang)})`;
   if (gap.flagged)
@@ -85,7 +85,7 @@ export function WeightGapCell({ lot, compact = false }: { lot: Lot; compact?: bo
       </Badge>
     );
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted font-tabular" title={t('Within the tolerance', 'Dans la tolérance')}>
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13.5px] text-muted font-tabular" title={t('Within the tolerance', 'Dans la tolérance')}>
       <Dot tone="ok" />
       {gap.gapKg === 0 ? t('Same weight', 'Même poids') : fmtSignedKg(gap.gapKg, lang)}
     </span>
@@ -111,5 +111,5 @@ export function Num({ value, digits = 1, suffix, className }: { value: number | 
 }
 
 /** Table cell classes, matching DataTable. */
-export const TH = 'whitespace-nowrap px-3 py-2.5 text-left text-[12.5px] font-medium text-muted';
+export const TH = 'whitespace-nowrap px-3 py-2.5 text-left text-[13.5px] font-medium text-muted';
 export const TD = 'px-3 py-2.5 align-middle';

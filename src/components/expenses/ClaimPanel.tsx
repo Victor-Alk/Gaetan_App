@@ -28,8 +28,8 @@ import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { CategoryIcon, ClaimStatusBadge, claimTone, ReceiptLink } from './common';
 
 /** Mail links styled as the small buttons (a mailto: is a link, not a button). */
-const LINK_QUIET = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-2 transition-colors hover:bg-raised hover:text-ink';
-const LINK_PRIMARY = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-lagoon px-4 text-[13.5px] font-semibold text-on-solid shadow-[0_10px_28px_-14px_var(--color-accent)] transition-[filter] hover:brightness-110';
+const LINK_QUIET = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink-2 transition-colors hover:bg-raised hover:text-ink';
+const LINK_PRIMARY = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-lagoon px-4 text-[14.5px] font-semibold text-on-solid shadow-[0_10px_28px_-14px_var(--color-accent)] transition-[filter] hover:brightness-110';
 
 export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
   const { t, lang } = useT();
@@ -91,16 +91,16 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
             <h3 className="text-[17px] font-medium tracking-[-0.01em] text-ink">{claim.claim_reference}</h3>
             <ClaimStatusBadge claim={claim} tone={tone} />
           </div>
-          <p className="mt-0.5 text-[13px] text-muted">{datesLine}</p>
+          <p className="mt-0.5 text-[14px] text-muted">{datesLine}</p>
         </div>
         <div className="text-right">
-          <div className="whitespace-nowrap font-tabular text-[24px] font-light leading-tight tracking-[-0.02em] text-ink">{fmtMoney(total, currency, lang)}</div>
+          <div className="whitespace-nowrap font-tabular text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink">{fmtMoney(total, currency, lang)}</div>
           {claim.status === 'partly_reimbursed' ? (
-            <div className="text-[12.5px] text-wait">{t(`${fmtMoney(claim.reimbursed_amount, currency, lang)} received`, `${fmtMoney(claim.reimbursed_amount, currency, lang)} reçus`)}</div>
+            <div className="text-[13.5px] text-wait">{t(`${fmtMoney(claim.reimbursed_amount, currency, lang)} received`, `${fmtMoney(claim.reimbursed_amount, currency, lang)} reçus`)}</div>
           ) : claim.status === 'reimbursed' && claim.reimbursed_amount !== null && claim.reimbursed_amount !== total ? (
-            <div className="text-[12.5px] text-muted">{t(`${fmtMoney(claim.reimbursed_amount, currency, lang)} received`, `${fmtMoney(claim.reimbursed_amount, currency, lang)} reçus`)}</div>
+            <div className="text-[13.5px] text-muted">{t(`${fmtMoney(claim.reimbursed_amount, currency, lang)} received`, `${fmtMoney(claim.reimbursed_amount, currency, lang)} reçus`)}</div>
           ) : (
-            <div className="text-[12.5px] text-muted">{t(`${expenses.length} expense${expenses.length > 1 ? 's' : ''}`, `${expenses.length} dépense${expenses.length > 1 ? 's' : ''}`)}</div>
+            <div className="text-[13.5px] text-muted">{t(`${expenses.length} expense${expenses.length > 1 ? 's' : ''}`, `${expenses.length} dépense${expenses.length > 1 ? 's' : ''}`)}</div>
           )}
         </div>
       </header>
@@ -110,9 +110,9 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
       {claim.status === 'sent' ? (
         <div className="mx-4 mb-4 rounded-[var(--radius-control)] bg-sunken/70 px-4 py-3.5 ring-1 ring-inset ring-line sm:mx-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[15px] font-medium text-ink">{t('Have you been reimbursed?', 'Avez-vous été remboursé ?')}</p>
+            <p className="text-[16px] font-medium text-ink">{t('Have you been reimbursed?', 'Avez-vous été remboursé ?')}</p>
             {nextCheck ? (
-              <span className={cx('inline-flex items-center gap-1 text-[12.5px]', nextCheck <= today ? 'font-medium text-wait' : 'text-muted')}>
+              <span className={cx('inline-flex items-center gap-1 text-[13.5px]', nextCheck <= today ? 'font-medium text-wait' : 'text-muted')}>
                 <Clock3 size={13} />
                 {nextCheck <= today ? t(`Asked since ${d(nextCheck)}`, `Question posée depuis le ${d(nextCheck)}`) : t(`TradeDesk will ask on ${d(nextCheck)}`, `TradeDesk vous le demandera le ${d(nextCheck)}`)}
               </span>
@@ -145,14 +145,14 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
 
       {claim.status === 'partly_reimbursed' && claim.total_amount !== null && claim.reimbursed_amount !== null ? (
         <div className="mx-4 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mx-5">
-          <p className="text-[13px] text-ink-2">{t(`${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)} still missing.`, `Il manque encore ${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)}.`)}</p>
+          <p className="text-[14px] text-ink-2">{t(`${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)} still missing.`, `Il manque encore ${fmtMoney(claim.total_amount - claim.reimbursed_amount, currency, lang)}.`)}</p>
           <a href={mailtoFor(claimReminderEmail(claim, settings))} className={LINK_QUIET}>
             <Mail size={14} />
             {t('Remind my manager', 'Relancer mon responsable')}
           </a>
         </div>
       ) : null}
-      {claim.status === 'rejected' && claim.notes ? <p className="mx-4 mb-3 text-[13px] text-ink-2 sm:mx-5">{claim.notes}</p> : null}
+      {claim.status === 'rejected' && claim.notes ? <p className="mx-4 mb-3 text-[14px] text-ink-2 sm:mx-5">{claim.notes}</p> : null}
 
       <ExpenseLines claim={claim} lines={totals.lines} currency={currency} open={draft} onSheet={draft ? null : downloadSheet} onReceipts={draft || !withReceipt ? null : () => void downloadReceipts()} />
 
@@ -183,7 +183,7 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
             </>
           }
         >
-          <p className="text-[14px] text-ink-2">{t('Its expenses go back to “to claim”. Nothing has been sent to your manager.', 'Ses dépenses redeviennent « à réclamer ». Rien n’a été envoyé à votre responsable.')}</p>
+          <p className="text-[15px] text-ink-2">{t('Its expenses go back to “to claim”. Nothing has been sent to your manager.', 'Ses dépenses redeviennent « à réclamer ». Rien n’a été envoyé à votre responsable.')}</p>
         </Modal>
       ) : null}
     </article>
@@ -193,11 +193,11 @@ export function ClaimPanel({ claim }: { claim: ExpenseClaim }) {
 function Step({ n, title, children }: { n: number; title: ReactNode; children: ReactNode }) {
   return (
     <li className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-3">
-      <span aria-hidden className="mt-[1px] inline-flex size-6 items-center justify-center rounded-full bg-sunken text-[12px] font-semibold text-ink-2 ring-1 ring-inset ring-line-strong font-tabular">
+      <span aria-hidden className="mt-[1px] inline-flex size-6 items-center justify-center rounded-full bg-sunken text-[13px] font-semibold text-ink-2 ring-1 ring-inset ring-line-strong font-tabular">
         {n}
       </span>
       <div className="min-w-0">
-        <h4 className="text-[14px] font-medium text-ink">{title}</h4>
+        <h4 className="text-[15px] font-medium text-ink">{title}</h4>
         <div className="mt-2">{children}</div>
       </div>
     </li>
@@ -257,13 +257,13 @@ function DraftSteps({
               </Notice>
             ) : null}
             <div className="overflow-hidden rounded-[var(--radius-control)] bg-sunken/60 ring-1 ring-inset ring-line">
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line px-3.5 py-2.5 text-[13px]">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line px-3.5 py-2.5 text-[14px]">
                 <dt className="text-muted">{t('To', 'À')}</dt>
                 <dd className="min-w-0 break-words text-ink">{email.to ?? <span className="text-faint">—</span>}</dd>
                 <dt className="text-muted">{t('Subject', 'Objet')}</dt>
                 <dd className="min-w-0 break-words text-ink">{email.subject}</dd>
               </dl>
-              <pre className="scroll-thin max-h-[30rem] overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 font-sans text-[13.5px] leading-relaxed text-ink-2">{email.body}</pre>
+              <pre className="scroll-thin max-h-[30rem] overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 font-sans text-[14.5px] leading-relaxed text-ink-2">{email.body}</pre>
             </div>
           </div>
         </Step>
@@ -276,7 +276,7 @@ function DraftSteps({
               {t(`Receipts (${withReceipt})`, `Justificatifs (${withReceipt})`)}
             </Button>
           </div>
-          {noReceipt ? <p className="mt-1.5 text-[12.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt stored in this browser.`, `${noReceipt} dépense(s) n’ont pas de justificatif enregistré dans ce navigateur.`)}</p> : null}
+          {noReceipt ? <p className="mt-1.5 text-[13.5px] text-muted">{t(`${noReceipt} expense(s) have no receipt stored in this browser.`, `${noReceipt} dépense(s) n’ont pas de justificatif enregistré dans ce navigateur.`)}</p> : null}
         </Step>
         <Step n={3} title={t('Send it from your mail program', 'Envoyez-le depuis votre messagerie')}>
           <div className="flex flex-wrap gap-2">
@@ -288,7 +288,7 @@ function DraftSteps({
               {t('Copy', 'Copier')}
             </Button>
           </div>
-          <p className="mt-1.5 text-[12.5px] text-muted">{t('Attach the two downloaded files before sending. TradeDesk never sends anything itself.', 'Joignez les deux fichiers téléchargés avant d’envoyer. TradeDesk n’envoie jamais rien lui-même.')}</p>
+          <p className="mt-1.5 text-[13.5px] text-muted">{t('Attach the two downloaded files before sending. TradeDesk never sends anything itself.', 'Joignez les deux fichiers téléchargés avant d’envoyer. TradeDesk n’envoie jamais rien lui-même.')}</p>
         </Step>
         <Step n={4} title={t('Once it is sent', 'Une fois envoyé')}>
           <div className="flex flex-wrap gap-2">
@@ -299,7 +299,7 @@ function DraftSteps({
               {t('Cancel', 'Annuler')}
             </Button>
           </div>
-          <p className="mt-1.5 text-[12.5px] text-muted">
+          <p className="mt-1.5 text-[13.5px] text-muted">
             {t(`TradeDesk will then ask you after ${settings.expenses.reimbursement_check_bd} working days whether you have been reimbursed.`, `TradeDesk vous demandera ensuite, après ${settings.expenses.reimbursement_check_bd} jours ouvrés, si vous avez été remboursé.`)}
           </p>
         </Step>
@@ -324,7 +324,7 @@ function ExpenseLines({ claim, lines, currency, open, onSheet, onReceipts }: { c
   };
   return (
     <details open={open} className="group border-t border-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13.5px] text-ink-2 hover:text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14.5px] text-ink-2 hover:text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
         <span>{t(`The ${lines.length} expense${lines.length > 1 ? 's' : ''}`, `Les ${lines.length} dépense${lines.length > 1 ? 's' : ''}`)}</span>
         <ChevronDown size={16} className="text-muted transition-transform group-open:rotate-180" />
       </summary>
@@ -333,8 +333,8 @@ function ExpenseLines({ claim, lines, currency, open, onSheet, onReceipts }: { c
           <li key={x.expense_id} className="flex items-start gap-3 px-4 py-2.5 sm:px-5">
             <CategoryIcon category={x.category} size="sm" />
             <div className="min-w-0 flex-1">
-              <div className="break-words text-[13.5px] text-ink">{[x.vendor, x.description].filter(Boolean).join(', ') || t('Expense', 'Dépense')}</div>
-              <div className="flex flex-wrap items-center gap-x-3 text-[12.5px] text-muted">
+              <div className="break-words text-[14.5px] text-ink">{[x.vendor, x.description].filter(Boolean).join(', ') || t('Expense', 'Dépense')}</div>
+              <div className="flex flex-wrap items-center gap-x-3 text-[13.5px] text-muted">
                 <span className="font-tabular">{fmtDate(x.expense_date, lang, { withYear: !!x.expense_date && x.expense_date.slice(0, 4) !== today.slice(0, 4) })}</span>
                 <ReceiptLink expense={x} />
                 {draft ? (
@@ -345,12 +345,12 @@ function ExpenseLines({ claim, lines, currency, open, onSheet, onReceipts }: { c
               </div>
             </div>
             <div className="shrink-0 text-right leading-tight">
-              <div className="whitespace-nowrap font-tabular text-[13.5px] text-ink">{fmtMoney(x.amount, x.currency, lang)}</div>
+              <div className="whitespace-nowrap font-tabular text-[14.5px] text-ink">{fmtMoney(x.amount, x.currency, lang)}</div>
               {x.currency && x.currency !== currency && x.amount !== null ? (
                 converted !== null ? (
-                  <div className="whitespace-nowrap font-tabular text-[12px] text-muted">{t(`i.e. ${fmtMoney(converted, currency, lang)}`, `soit ${fmtMoney(converted, currency, lang)}`)}</div>
+                  <div className="whitespace-nowrap font-tabular text-[13px] text-muted">{t(`i.e. ${fmtMoney(converted, currency, lang)}`, `soit ${fmtMoney(converted, currency, lang)}`)}</div>
                 ) : (
-                  <div className="whitespace-nowrap text-[12px] text-wait">{t('no rate', 'pas de taux')}</div>
+                  <div className="whitespace-nowrap text-[13px] text-wait">{t('no rate', 'pas de taux')}</div>
                 )
               ) : null}
             </div>

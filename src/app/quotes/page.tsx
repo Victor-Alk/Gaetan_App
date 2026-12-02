@@ -121,7 +121,7 @@ function QuotesContent() {
           <EmptyState title={t('No price to chart yet', 'Pas encore de prix à afficher')}>{t('Add a quote, or paste a message with a price.', 'Ajoutez une cotation, ou collez un message avec un prix.')}</EmptyState>
         )}
         {excluded.length ? (
-          <p className="mt-3 text-[12.5px] text-muted">
+          <p className="mt-3 text-[13.5px] text-muted">
             {t(`${excluded.length} quote(s) not on the chart: no exchange rate recorded, unit unknown or no date.`, `${excluded.length} cotation(s) absente(s) du graphique : taux de change non enregistré, unité inconnue ou date manquante.`)}{' '}
             <Link href={routes.market()} className="text-accent hover:underline">
               {t('Exchange rates', 'Taux de change')}
@@ -171,23 +171,23 @@ function QuoteRow({ q, all, highlight, onEdit }: { q: Quote; all: Quote[]; highl
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             {c ? (
-              <Link href={routes.company(c.company_id)} className="truncate text-[14.5px] text-ink hover:text-accent">
+              <Link href={routes.company(c.company_id)} className="truncate text-[15.5px] text-ink hover:text-accent">
                 {c.company_name}
               </Link>
             ) : (
-              <span className="text-[14.5px] text-muted">{t('Unknown company', 'Société inconnue')}</span>
+              <span className="text-[15.5px] text-muted">{t('Unknown company', 'Société inconnue')}</span>
             )}
-            <span className={cx('text-[12.5px]', q.side === 'buy' ? 'text-info' : 'text-accent')}>{q.side === 'buy' ? t('offer', 'offre') : t('bid', 'prix client')}</span>
+            <span className={cx('text-[13.5px]', q.side === 'buy' ? 'text-info' : 'text-accent')}>{q.side === 'buy' ? t('offer', 'offre') : t('bid', 'prix client')}</span>
           </div>
-          <div className="truncate text-[12.5px] text-muted">{[q.quality, q.quantity !== null ? `${new Intl.NumberFormat(locale).format(q.quantity)} ${q.quantity_unit ?? ''}` : null, q.shipment_period, fmtDate(q.quote_date, lang)].filter(Boolean).join(', ')}</div>
+          <div className="truncate text-[13.5px] text-muted">{[q.quality, q.quantity !== null ? `${new Intl.NumberFormat(locale).format(q.quantity)} ${q.quantity_unit ?? ''}` : null, q.shipment_period, fmtDate(q.quote_date, lang)].filter(Boolean).join(', ')}</div>
         </div>
       </div>
       <div className="flex min-w-0 items-center gap-3 pl-[50px] sm:pl-0">
         <div className="min-w-0 flex-1 text-left sm:min-w-[150px] sm:flex-none sm:text-right">
-          <div className="text-[15px] font-medium tabular-nums text-ink">{quoteLine(q, locale)}</div>
+          <div className="text-[16px] font-medium tabular-nums text-ink">{quoteLine(q, locale)}</div>
           <div className="flex items-center gap-2 sm:justify-end">
             {cmp.inBase !== null && (q.currency !== (settings.base_currency || 'USD') || q.price_unit !== 'MT') ? (
-              <span className="text-[12px] text-muted">
+              <span className="text-[13px] text-muted">
                 = {new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(cmp.inBase)} {settings.base_currency}/t
               </span>
             ) : null}
@@ -196,8 +196,8 @@ function QuoteRow({ q, all, highlight, onEdit }: { q: Quote; all: Quote[]; highl
         </div>
         <div className="flex shrink-0 flex-col items-start gap-0.5 sm:w-[118px] sm:items-end">
           <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state][lang]}</Badge>
-          {live && q.valid_until ? <span className="text-[11.5px] text-muted">{t('valid', 'valable')} {relativeDays(q.valid_until, today, lang)}</span> : deal ? (
-            <Link href={routes.deal(deal.deal_id)} className="text-[11.5px] text-accent hover:underline">
+          {live && q.valid_until ? <span className="text-[12.5px] text-muted">{t('valid', 'valable')} {relativeDays(q.valid_until, today, lang)}</span> : deal ? (
+            <Link href={routes.deal(deal.deal_id)} className="text-[12.5px] text-accent hover:underline">
               {deal.deal_reference}
             </Link>
           ) : null}
@@ -248,17 +248,17 @@ function QuoteRow({ q, all, highlight, onEdit }: { q: Quote; all: Quote[]; highl
             </>
           }
         >
-          <p className="text-[14px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             {q.side === 'buy'
               ? t(`A purchase from ${c?.company_name ?? 'this supplier'} at ${quoteLine(q, locale)}.`, `Un achat à ${c?.company_name ?? 'ce fournisseur'} à ${quoteLine(q, locale)}.`)
               : t(`A sale to ${c?.company_name ?? 'this customer'} at ${quoteLine(q, locale)}.`, `Une vente à ${c?.company_name ?? 'ce client'} à ${quoteLine(q, locale)}.`)}
           </p>
           {quoteToDealInput(q).notes.map((n) => (
-            <p key={n} className="mt-2 text-[13px] text-wait">
+            <p key={n} className="mt-2 text-[14px] text-wait">
               {n}
             </p>
           ))}
-          <p className="mt-3 text-[13px] text-muted">{t('The quote is marked accepted and linked to the deal. You can complete the deal (counterparty of the other leg, dates) on its page.', "La cotation est marquée acceptée et liée à l'affaire. Vous complétez l'affaire (autre partie, dates) sur sa page.")}</p>
+          <p className="mt-3 text-[14px] text-muted">{t('The quote is marked accepted and linked to the deal. You can complete the deal (counterparty of the other leg, dates) on its page.', "La cotation est marquée acceptée et liée à l'affaire. Vous complétez l'affaire (autre partie, dates) sur sa page.")}</p>
         </Modal>
       ) : null}
     </li>
@@ -267,7 +267,7 @@ function QuoteRow({ q, all, highlight, onEdit }: { q: Quote; all: Quote[]; highl
 
 function MenuItem({ icon, children, onClick }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] text-ink-2 hover:bg-sunken hover:text-ink">
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[14.5px] text-ink-2 hover:bg-sunken hover:text-ink">
       <span className="text-muted">{icon}</span>
       {children}
     </button>
@@ -320,14 +320,14 @@ function FreightView({ onNew, form, setForm }: { onNew: () => void; form: { quot
                       <li key={r.quote_id} className="flex items-center gap-3 px-5 py-3">
                         {c ? <Avatar name={c.company_name} id={c.company_id} photoId={c.photo_id} driveId={c.photo_drive_id} size={32} square /> : null}
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[14px] text-ink">{c?.company_name ?? '—'}</div>
-                          <div className="text-[12.5px] text-muted">
+                          <div className="truncate text-[15px] text-ink">{c?.company_name ?? '—'}</div>
+                          <div className="text-[13.5px] text-muted">
                             {fmtDate(r.quote_date, lang)}
                             {r.valid_until ? `, ${t('valid', 'valable')} ${relativeDays(r.valid_until, today, lang)}` : ''}
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className={cx('text-[15px] tabular-nums', r === best ? 'text-lagoon font-medium' : 'text-ink')}>
+                          <div className={cx('text-[16px] tabular-nums', r === best ? 'text-lagoon font-medium' : 'text-ink')}>
                             {new Intl.NumberFormat(locale).format(r.price ?? 0)} {r.currency}/{r.price_unit === '40ft' ? "40'" : r.price_unit === '20ft' ? "20'" : r.price_unit}
                           </div>
                           <Badge tone={STATE_TONE[s]}>{STATE_LABEL[s][lang]}</Badge>
@@ -381,7 +381,7 @@ function FreightView({ onNew, form, setForm }: { onNew: () => void; form: { quot
           <div className="flex flex-col gap-3">
             <SelectField label={t('Deal', 'Affaire')} value={dealId} onChange={setDealId} options={db.deals.filter((d) => !d.archived && d.commercial_status !== 'cancelled').map((d) => ({ value: d.deal_id, label: `${d.deal_reference}${d.deal_name ? `, ${d.deal_name}` : ''}` }))} />
             <NumberField label={t('Number of containers', 'Nombre de conteneurs')} value={containers} onChange={setContainers} />
-            <p className="text-[13px] text-muted">{t('Added as an estimated freight cost (rate × containers). It becomes confirmed when the invoice arrives.', 'Ajouté comme coût de fret estimé (taux × conteneurs). Il devient confirmé à réception de la facture.')}</p>
+            <p className="text-[14px] text-muted">{t('Added as an estimated freight cost (rate × containers). It becomes confirmed when the invoice arrives.', 'Ajouté comme coût de fret estimé (taux × conteneurs). Il devient confirmé à réception de la facture.')}</p>
           </div>
         </Modal>
       ) : null}

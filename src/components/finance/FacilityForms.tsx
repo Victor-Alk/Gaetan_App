@@ -218,11 +218,11 @@ export function DrawingStatusDialog({ drawing, to, onClose }: { drawing: Facilit
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[13px] text-ink-2">
+        <p className="rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[14px] text-ink-2">
           <span className="font-medium text-ink">{drawing.reference ?? t('Drawing', 'Tirage')}</span> <span className="font-tabular">{amount}</span>
         </p>
         <DateField label={to === 'drawn' ? t('Date the money was drawn', 'Date du tirage') : t('Date repaid', 'Date du remboursement')} value={date} onChange={setDate} />
-        {to === 'repaid' ? <p className="text-[12.5px] text-muted">{t('The amount stops counting against the limit.', 'Le montant cesse de compter dans la limite.')}</p> : <p className="text-[12.5px] text-muted">{t('The amount now counts as used on the line.', 'Le montant compte désormais comme utilisé sur la ligne.')}</p>}
+        {to === 'repaid' ? <p className="text-[13.5px] text-muted">{t('The amount stops counting against the limit.', 'Le montant cesse de compter dans la limite.')}</p> : <p className="text-[13.5px] text-muted">{t('The amount now counts as used on the line.', 'Le montant compte désormais comme utilisé sur la ligne.')}</p>}
         {error ? <Notice tone="alert">{error}</Notice> : null}
       </div>
     </Modal>

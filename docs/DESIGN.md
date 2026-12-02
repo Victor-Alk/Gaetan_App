@@ -1,18 +1,19 @@
-# TradeDesk design guide — "Nuit au port"
+# TradeDesk design guide
 
-Version 0.3 (round 3). TradeDesk is used every day by one trader moving cashew and CNSL from West
+Version 0.3.1. TradeDesk is used every day by one trader moving cashew and CNSL from West
 Africa to Asia and Europe. The screen's job: **who do I contact today, where does each deal and ship
 stand, and what is the market doing**.
 
-The look takes after modern trading platforms (dark, translucent, light large type, one gradient
-accent) while keeping what made round 2 readable: one focal point per screen, colour for state,
-partners recognisable at a glance.
+The look takes after modern trading platforms (panels, large figures, one gradient accent), on a
+**light ground**: the first version of round 3 was near-black with small grey text and the user could
+not read it (2 December 2026). Readability comes before atmosphere.
 
 ## Principles
 
-1. **Night-blue ground, panels that float.** Dark by default ("Nuit"); a light theme ("Jour") swaps
-   the same tokens (`<html data-theme="light">`, toggle in the top bar). Never hard-code a colour:
-   use the tokens below, so both themes work.
+1. **Light by default, dark on request.** Pale ground, white panels, near-black text ("Jour"). The
+   dark theme ("Nuit", a lifted slate blue, `<html data-theme="dark">`, toggle in the top bar) swaps
+   the same tokens. Never hard-code a colour, so both themes work. **Every text colour reaches 4.5:1
+   on every ground, in both themes; no text under 12 px** (checked by `tests/unit/contrast.test.ts`).
 2. **One gradient, used sparingly.** The lagoon gradient (teal → periwinkle, `bg-lagoon`,
    `text-lagoon`, `ring-lagoon`) marks the primary action of a screen, the active place in the
    sidebar and at most one highlighted figure. Everything else is ink, grey and state colours.
@@ -24,8 +25,8 @@ partners recognisable at a glance.
 5. **WhatsApp first.** Tapping a phone number opens WhatsApp (`<ContactActions>`), calling and
    e-mail stay as quieter icons. Prepared messages can be opened in WhatsApp or the mail program;
    TradeDesk never sends anything itself.
-6. **Large and light, small and clear.** Display and page titles are set light (300) and large with
-   tight tracking; body text 14 px regular; numbers always tabular.
+6. **Large figures, plain text sizes.** Titles and figures are set medium (500) with tight tracking;
+   body text 15 px, secondary text 13.5 to 14 px; numbers always tabular.
 7. **Say it once, in plain French.** Sentence case, verbs, no ALL CAPS, no "A · B · C" strings, no
    "→" on links. A company, reference or date appears once per row.
 8. **Calm motion.** One entrance per screen at most (`animate-rise` on the header), the voyage rail
@@ -33,16 +34,18 @@ partners recognisable at a glance.
 
 ## Tokens (src/app/globals.css)
 
-| Token | Nuit (dark) | Jour (light) | Use |
+| Token | Jour (light, default) | Nuit (dark) | Use |
 |---|---|---|---|
-| `canvas` | #070B13 | #F3F5F8 | page (with `canvas-glow` behind the work area) |
-| `surface` | #0D1320 | #FFFFFF | panels (`panel` utility adds edge and shadow) |
-| `raised` | #121A2A | #FFFFFF | hover, selected segment, popovers |
-| `sunken` | #0A0F19 | #EAEEF3 | inputs, segmented controls |
-| `line` / `line-strong` | slate 12% / 24% | slate 8% / 16% | hairlines |
-| `ink` / `ink-2` / `muted` / `faint` | #E7EDF5 … #58657C | #0E1726 … #94A3B8 | text |
-| `accent` / `accent-2` | #5EE6D0 / #93B4FF | #0C8A7C / #4A73E8 | lagoon gradient ends, links |
-| `on-solid` | #04141A | #FFFFFF | text on any saturated fill |
+| `canvas` | #F4F6F9 | #141D2E | page (with `canvas-glow` behind the work area) |
+| `surface` | #FFFFFF | #1B2639 | panels (`panel` utility adds edge and shadow) |
+| `raised` | #FFFFFF | #243148 | hover, selected segment, popovers |
+| `sunken` | #E9EDF3 | #111927 | segmented controls, quiet blocks |
+| `field` | #FFFFFF | #111927 | form fields |
+| `line` / `line-strong` | slate 12% / 24% | slate 18% / 34% | hairlines |
+| `ink` / `ink-2` | #0B1424 / #26344A | #F4F7FB / #D6DFEB | main text |
+| `muted` / `faint` | #46556B / #5A697F | #B0BCCD / #93A2B8 | secondary text, placeholders |
+| `accent` / `accent-2` | #0A7064 / #3558CC | #6EEAD6 / #A5C0FF | lagoon gradient ends, links |
+| `on-solid` | #FFFFFF | #04141A | text on any saturated fill |
 | `ok` `wait` `alert` `info` `na` (+ `-soft`) | | | states |
 | `tint-*` (8) | | | avatar backgrounds |
 | `map-sea` `map-land` `map-coast` `ship` | | | maps |
@@ -54,7 +57,7 @@ Type: Geist (UI) and Geist Mono (container and IMO numbers only).
 ## Components
 
 - `src/components/ui/ui.tsx`: `Button` (primary = lagoon gradient, one per screen), `ButtonLink`,
-  `PageHeader` (light title), `Section` (titled region, no box), `Card` (panel), `Figure` (headline
+  `PageHeader`, `Section` (titled region, no box), `Card` (panel), `Figure` (headline
   number on a panel, optional `spark` values, `highlight` for the one gradient figure), `Sparkline`,
   `Delta` (▲/▼ % change, `lowerIsBetter` for purchase prices), `Badge`, `Tabs`, `Segmented`,
   `Notice`, `EmptyState`, `DetailList`, `JourneyRail`.

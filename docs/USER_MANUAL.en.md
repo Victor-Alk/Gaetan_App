@@ -74,7 +74,7 @@ browser: **download a backup regularly** (same screen).
 
 ## New in version 0.3
 
-- **New look**: dark theme by default, light theme with the sun/moon button at the top right.
+- **New look**: light ground and easy-to-read text; a dark theme, if you prefer it, with the moon button at the top right.
 - **Partner photos**: on a customer's or supplier's page, tap the camera on its logo (or on a contact)
   and choose an image. It shows everywhere in the app.
 - **WhatsApp**: tapping a number opens WhatsApp. In "Prepare a follow-up", **Send on WhatsApp** opens

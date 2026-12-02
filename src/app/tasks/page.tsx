@@ -220,7 +220,7 @@ function TasksContent() {
               type="button"
               aria-expanded={moreOpen}
               onClick={() => setMoreOpen((o) => !o)}
-              className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors', moreFilters ? 'bg-accent-soft text-accent ring-accent/30' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
+              className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium ring-1 ring-inset transition-colors', moreFilters ? 'bg-accent-soft text-accent ring-accent/30' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
             >
               <SlidersHorizontal size={14} />
               {t('Filter', 'Filtrer')}
@@ -276,7 +276,7 @@ function TasksContent() {
               title={
                 <span className="flex items-baseline gap-2">
                   {s.title}
-                  <span className={cx('font-tabular text-[13px] font-normal', s.key === 'overdue' && s.tasks.length ? 'text-alert' : 'text-muted')}>{s.tasks.length}</span>
+                  <span className={cx('font-tabular text-[14px] font-normal', s.key === 'overdue' && s.tasks.length ? 'text-alert' : 'text-muted')}>{s.tasks.length}</span>
                 </span>
               }
             >
@@ -287,7 +287,7 @@ function TasksContent() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13.5px] text-muted">{filtersOn ? t('No follow-up matches these filters.', 'Aucune relance ne correspond à ces filtres.') : s.empty}</p>
+                <p className="text-[14.5px] text-muted">{filtersOn ? t('No follow-up matches these filters.', 'Aucune relance ne correspond à ces filtres.') : s.empty}</p>
               )}
             </Section>
           ))}

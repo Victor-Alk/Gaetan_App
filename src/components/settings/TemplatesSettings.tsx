@@ -49,7 +49,7 @@ export function TemplatesSettings() {
           {list.map((tpl) => (
             <li key={tpl.id} className="px-4 py-3.5">
               <div className="flex items-start justify-between gap-2">
-                <div className="pt-1 text-[14px] font-medium text-ink">{tpl.name}</div>
+                <div className="pt-1 text-[15px] font-medium text-ink">{tpl.name}</div>
                 <div className="flex shrink-0 gap-1">
                   <Button size="sm" variant="ghost" icon={<Pencil size={13} />} onClick={() => setEditing({ ...tpl })}>
                     {t('Edit', 'Modifier')}
@@ -70,7 +70,7 @@ export function TemplatesSettings() {
                   )}
                 </div>
               </div>
-              <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13px] leading-snug text-muted">{tpl.text}</p>
+              <p className="mt-1 line-clamp-3 whitespace-pre-line text-[14px] leading-snug text-muted">{tpl.text}</p>
             </li>
           ))}
         </ul>

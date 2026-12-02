@@ -98,13 +98,13 @@ export function Wizard({ onDismiss, initialStep = 0 }: { onDismiss: () => void; 
       <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col px-5 pb-10 pt-5 sm:px-8 sm:pt-8">
         <header className="flex items-center justify-between gap-3">
           <Wordmark />
-          <button type="button" onClick={onDismiss} className="-mr-2 inline-flex h-11 items-center rounded-[var(--radius-control)] px-3 text-[13.5px] font-medium text-muted hover:bg-sunken hover:text-ink">
+          <button type="button" onClick={onDismiss} className="-mr-2 inline-flex h-11 items-center rounded-[var(--radius-control)] px-3 text-[14.5px] font-medium text-muted hover:bg-sunken hover:text-ink">
             {t('Later', 'Plus tard')}
           </button>
         </header>
 
         <nav aria-label={t('Steps', 'Étapes')} className="mt-8 sm:mt-12">
-          <div className="flex items-center justify-between gap-3 text-[13px]">
+          <div className="flex items-center justify-between gap-3 text-[14px]">
             <span className="text-muted">{t(`Step ${step + 1} of ${STEPS}`, `Étape ${step + 1} sur ${STEPS}`)}</span>
             <span className="hidden text-muted sm:inline">{titles.filter((_, i) => i > step).length ? t(`Next: ${titles[step + 1]?.toLowerCase()}`, `Ensuite : ${titles[step + 1]?.toLowerCase()}`) : null}</span>
           </div>
@@ -138,7 +138,7 @@ export function Wizard({ onDismiss, initialStep = 0 }: { onDismiss: () => void; 
 
 function Wordmark() {
   return (
-    <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-ink">
+    <span className="inline-flex items-center gap-2 text-[16px] font-semibold tracking-[-0.01em] text-ink">
       <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
         <rect width="32" height="32" rx="8" fill="#17695e" />
         <path d="M4.5 19.2h23l-3.1 5.3H7.6z" fill="#eaf4f1" />
@@ -157,7 +157,7 @@ function StepHeading({ title, children }: { title: ReactNode; children?: ReactNo
       <h1 id="wizard-title" className="text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-display">
         {title}
       </h1>
-      {children ? <p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-muted">{children}</p> : null}
+      {children ? <p className="mt-2 max-w-[60ch] text-[15.5px] leading-relaxed text-muted">{children}</p> : null}
     </div>
   );
 }
@@ -179,7 +179,7 @@ function StepActions({ onBack, onSkip, onNext, nextLabel, nextDisabled }: { onBa
         </Button>
       ) : null}
       {onNext ? (
-        <Button variant="primary" className="h-12 text-[15px] sm:h-10 sm:min-w-[9rem] sm:text-[14px]" onClick={onNext} disabled={nextDisabled}>
+        <Button variant="primary" className="h-12 text-[16px] sm:h-10 sm:min-w-[9rem] sm:text-[15px]" onClick={onNext} disabled={nextDisabled}>
           {nextLabel ?? t('Continue', 'Continuer')}
         </Button>
       ) : null}
@@ -204,7 +204,7 @@ function LanguageStep({ onNext }: { onNext: () => void }) {
         )}
       </StepHeading>
       <fieldset>
-        <legend className="mb-3 inline-flex items-center gap-2 text-[14px] font-medium text-ink-2">
+        <legend className="mb-3 inline-flex items-center gap-2 text-[15px] font-medium text-ink-2">
           <Languages size={16} className="text-muted" aria-hidden />
           {t('Which language do you prefer?', 'Dans quelle langue préférez-vous travailler ?')}
         </legend>
@@ -308,7 +308,7 @@ function CommoditiesStep({ onNext, onBack }: { onNext: () => void; onBack: () =>
           <ChoiceCard key={c.commodity_id} selected={chosen.has(c.commodity_id)} onSelect={() => toggle(c.commodity_id)} title={lang === 'fr' ? c.name_fr : c.name_en} hint={specSummary(c, lang)} />
         ))}
       </div>
-      <p className="mt-3 text-[12.5px] text-muted">{t('The others stay available: they are only put aside.', 'Les autres restent disponibles : elles sont seulement mises de côté.')}</p>
+      <p className="mt-3 text-[13.5px] text-muted">{t('The others stay available: they are only put aside.', 'Les autres restent disponibles : elles sont seulement mises de côté.')}</p>
       <StepActions onBack={onBack} onSkip={onNext} onNext={save} nextDisabled={!chosen.size} nextLabel={chosen.size ? t('Continue', 'Continuer') : t('Tick at least one', 'Cochez-en au moins une')} />
     </>
   );
@@ -357,8 +357,8 @@ function ChoiceCard({ selected, onSelect, title, hint, radio }: { selected: bool
         {selected ? radio ? <span className="size-1.5 rounded-full bg-on-solid" /> : <Check size={13} strokeWidth={3} /> : null}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-ink">{title}</span>
-        {hint ? <span className="mt-0.5 block text-[13px] leading-snug text-muted">{hint}</span> : null}
+        <span className="block text-[16px] font-medium text-ink">{title}</span>
+        {hint ? <span className="mt-0.5 block text-[14px] leading-snug text-muted">{hint}</span> : null}
       </span>
     </button>
   );
@@ -378,8 +378,8 @@ function StartCard({ icon, title, hint, onClick, quiet }: { icon: ReactNode; tit
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-ink group-hover:text-accent">{title}</span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-muted">{hint}</span>
+        <span className="block text-[16px] font-medium text-ink group-hover:text-accent">{title}</span>
+        <span className="mt-0.5 block text-[14px] leading-snug text-muted">{hint}</span>
       </span>
     </button>
   );

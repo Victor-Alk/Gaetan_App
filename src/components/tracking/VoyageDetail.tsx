@@ -48,7 +48,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
           <h2 className="min-w-0 truncate text-[18px] font-semibold tracking-[-0.01em] text-ink">{s.vessel_name ?? t('Vessel not named yet', 'Navire pas encore nommé')}</h2>
           <StatusBadge info={info} />
         </div>
-        <div className="text-[13px] text-muted">
+        <div className="text-[14px] text-muted">
           {t('Voyage', 'Voyage')} {s.voyage_number ?? '—'}
           {s.shipping_line ? `, ${s.shipping_line}` : ''}
         </div>
@@ -56,13 +56,13 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
 
       {/* The voyage as a line from port to port */}
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13.5px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[14.5px]">
           <span className="font-medium text-ink">{from ? shortPortName(from.name) : (s.port_of_loading ?? '—')}</span>
-          {r?.transhipment ? <span className="text-[12.5px] text-muted" title={t('Transhipment port', 'Port de transbordement')}>{t(`via ${shortPortName(r.transhipment.name)}`, `via ${shortPortName(r.transhipment.name)}`)}</span> : null}
+          {r?.transhipment ? <span className="text-[13.5px] text-muted" title={t('Transhipment port', 'Port de transbordement')}>{t(`via ${shortPortName(r.transhipment.name)}`, `via ${shortPortName(r.transhipment.name)}`)}</span> : null}
           <span className="font-medium text-ink">{to ? shortPortName(to.name) : (s.port_of_discharge ?? '—')}</span>
         </div>
         <RouteProgress info={info} size="md" />
-        <div className="flex items-start justify-between gap-3 text-[12.5px]">
+        <div className="flex items-start justify-between gap-3 text-[13.5px]">
           <span className="whitespace-nowrap text-muted">
             {info.shipment.actual_departure ? t(`Sailed ${day(dep)}`, `Parti le ${day(dep)}`) : t(`Departs ${day(dep)}`, `Départ le ${day(dep)}`)}
           </span>
@@ -71,7 +71,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
             {!info.arrived ? <SlipBadge days={info.eta.slipDays} alertDays={settings.tracking.eta_slip_alert_days} /> : null}
           </span>
         </div>
-        {elapsed ? <div className="text-[12.5px] text-muted font-tabular">{t(`Day ${elapsed.day} of ${elapsed.of} at sea, ${pct}% of the route`, `Jour ${elapsed.day} sur ${elapsed.of} en mer, ${pct} % du trajet`)}</div> : null}
+        {elapsed ? <div className="text-[13.5px] text-muted font-tabular">{t(`Day ${elapsed.day} of ${elapsed.of} at sea, ${pct}% of the route`, `Jour ${elapsed.day} sur ${elapsed.of} en mer, ${pct} % du trajet`)}</div> : null}
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -85,7 +85,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
         ) : null}
       </div>
       {filled.length ? (
-        <div className="-mt-2 text-[12.5px] text-muted">
+        <div className="-mt-2 text-[13.5px] text-muted">
           {t('Vessel, ports or dates missing on the shipment are taken from the booking.', "Le navire, les ports ou les dates absents de l'expédition sont repris de la réservation.")}
         </div>
       ) : null}
@@ -145,14 +145,14 @@ function VoyageTab({ info }: { info: VoyageInfo }) {
                   {fmtDate(info.shipment.actual_arrival ?? s.estimated_arrival, lang)}
                   <SlipBadge days={info.eta.slipDays} alertDays={alertDays} />
                 </span>
-                {!info.arrived && e?.daysToEta !== null && e?.daysToEta !== undefined ? <span className={cx('text-[12.5px]', e.daysToEta < 0 ? 'font-medium text-alert' : 'text-muted')}>{daysText(e.daysToEta, lang)}</span> : null}
+                {!info.arrived && e?.daysToEta !== null && e?.daysToEta !== undefined ? <span className={cx('text-[13.5px]', e.daysToEta < 0 ? 'font-medium text-alert' : 'text-muted')}>{daysText(e.daysToEta, lang)}</span> : null}
                 {info.eta.originalEta && info.eta.originalEta !== (info.shipment.actual_arrival ?? s.estimated_arrival) ? (
-                  <span className="text-[12.5px] text-muted">
+                  <span className="text-[13.5px] text-muted">
                     {t('First announced', 'Annoncée au départ')} {fmtDate(info.eta.originalEta, lang)}
                   </span>
                 ) : null}
                 {info.eta.arrivalDelayDays ? (
-                  <span className="text-[12.5px] text-muted">{info.eta.arrivalDelayDays > 0 ? t(`${info.eta.arrivalDelayDays} day(s) later than first announced`, `${info.eta.arrivalDelayDays} jour(s) plus tard qu'annoncé`) : t(`${-info.eta.arrivalDelayDays} day(s) earlier than first announced`, `${-info.eta.arrivalDelayDays} jour(s) plus tôt qu'annoncé`)}</span>
+                  <span className="text-[13.5px] text-muted">{info.eta.arrivalDelayDays > 0 ? t(`${info.eta.arrivalDelayDays} day(s) later than first announced`, `${info.eta.arrivalDelayDays} jour(s) plus tard qu'annoncé`) : t(`${-info.eta.arrivalDelayDays} day(s) earlier than first announced`, `${-info.eta.arrivalDelayDays} jour(s) plus tôt qu'annoncé`)}</span>
                 ) : null}
               </span>
             ),
@@ -171,7 +171,7 @@ function VoyageTab({ info }: { info: VoyageInfo }) {
         <SectionTitle>{t('Estimated route', 'Route estimée')}</SectionTitle>
         {r && e ? (
           <div className="flex flex-col gap-4">
-            <p className="flex gap-2 text-[12.5px] leading-snug text-muted">
+            <p className="flex gap-2 text-[13.5px] leading-snug text-muted">
               <Info size={14} className="mt-[1px] shrink-0 text-info" />
               <span>
                 {t('Position estimated from the schedule, not a live AIS position.', "Position estimée d'après le calendrier, pas une position AIS en direct.")} {method}
@@ -201,7 +201,7 @@ function VoyageTab({ info }: { info: VoyageInfo }) {
                     )}
               </Notice>
             ) : null}
-            <p className="text-[12.5px] leading-snug text-muted">
+            <p className="text-[13.5px] leading-snug text-muted">
               {westAfricaCape
                 ? t('Estimated route round the Cape of Good Hope, the usual routing of container services between West Africa and Asia. The real track depends on the line’s service.', 'Route estimée par le cap de Bonne-Espérance, l’itinéraire habituel des services conteneurs entre l’Afrique de l’Ouest et l’Asie. Le trajet réel dépend du service de la compagnie.')
                 : t('Estimated route: shortest sea route between the ports. The real track depends on the line’s service.', 'Route estimée : route maritime la plus courte entre les ports. Le trajet réel dépend du service de la compagnie.')}
@@ -273,10 +273,10 @@ function FreeTimeBlock({ info }: { info: VoyageInfo }) {
           {body} {note}
         </Notice>
       ) : (
-        <div className="text-[13.5px]">
+        <div className="text-[14.5px]">
           <div className={cx('font-medium', tone === 'ok' ? 'text-ok' : 'text-ink')}>{title}</div>
-          <p className="mt-0.5 text-[13px] text-ink-2">{body}</p>
-          {note ? <p className="mt-1 text-[12.5px] text-muted">{note}</p> : null}
+          <p className="mt-0.5 text-[14px] text-ink-2">{body}</p>
+          {note ? <p className="mt-1 text-[13.5px] text-muted">{note}</p> : null}
         </div>
       )}
     </div>
@@ -291,21 +291,21 @@ function EtaTimeline({ info }: { info: VoyageInfo }) {
     <div>
       <SectionTitle>{t('ETA history', 'Historique des ETA')}</SectionTitle>
       {pts.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('No ETA received yet.', 'Aucune ETA reçue pour le moment.')}</p>
+        <p className="text-[14px] text-muted">{t('No ETA received yet.', 'Aucune ETA reçue pour le moment.')}</p>
       ) : (
         <ol className="relative ml-1.5 border-l border-line pl-4">
           {pts.map((p, i) => (
             <li key={`${p.eventId ?? 'orig'}-${i}`} className="relative pb-3 last:pb-0">
               <span className={cx('absolute -left-[21px] top-1 size-2.5 rounded-full ring-2 ring-surface', i === pts.length - 1 ? 'bg-accent' : 'bg-line-strong')} />
-              <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+              <div className="flex flex-wrap items-center gap-1.5 text-[14px]">
                 <span className="font-medium text-ink">ETA {fmtDate(p.eta, lang)}</span>
                 {p.kind === 'original' ? <Badge tone="neutral">{t('first announced', 'annonce initiale')}</Badge> : <SlipBadge days={p.changeDays} alertDays={settings.tracking.eta_slip_alert_days} />}
               </div>
-              <div className="text-[12px] text-muted">
+              <div className="text-[13px] text-muted">
                 {p.reportedOn ? t(`Received ${fmtDate(p.reportedOn, lang)}`, `Reçue le ${fmtDate(p.reportedOn, lang)}`) : t('Date received not recorded', 'Date de réception non enregistrée')}
                 {p.source ? `, ${sourceLabel(p.source, t)}` : ''}
               </div>
-              {p.notes ? <div className="text-[12px] text-ink-2">{p.notes}</div> : null}
+              {p.notes ? <div className="text-[13px] text-ink-2">{p.notes}</div> : null}
             </li>
           ))}
         </ol>
@@ -369,7 +369,7 @@ function ContainersTab({ info }: { info: VoyageInfo }) {
               <li key={c.container_id} className="flex items-center gap-2 px-3 py-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Mono className="text-[13px] text-ink">{c.container_number}</Mono>
+                    <Mono className="text-[14px] text-ink">{c.container_number}</Mono>
                     {valid ? (
                       <Badge tone="ok" title={t('ISO 6346 check digit is correct', 'La clé de contrôle ISO 6346 est correcte')}>
                         <Check size={11} /> ISO 6346
@@ -380,7 +380,7 @@ function ContainersTab({ info }: { info: VoyageInfo }) {
                       </Badge>
                     )}
                   </div>
-                  <div className="truncate text-[12px] text-muted">
+                  <div className="truncate text-[13px] text-muted">
                     {[c.container_type, c.seal_number ? `${t('seal', 'scellé')} ${c.seal_number}` : null].filter(Boolean).join(', ') || '—'}
                   </div>
                 </div>
@@ -393,12 +393,12 @@ function ContainersTab({ info }: { info: VoyageInfo }) {
         </ul>
       )}
       {count && declared && count !== declared ? (
-        <div className="text-[12px] text-wait">{t(`${count} container number(s) recorded, ${declared} expected on the shipment.`, `${count} numéro(s) de conteneur enregistré(s), ${declared} prévu(s) sur l'expédition.`)}</div>
+        <div className="text-[13px] text-wait">{t(`${count} container number(s) recorded, ${declared} expected on the shipment.`, `${count} numéro(s) de conteneur enregistré(s), ${declared} prévu(s) sur l'expédition.`)}</div>
       ) : null}
 
       <div>
         <SectionTitle>{t('Track a container with the line', 'Suivre un conteneur auprès de la compagnie')}</SectionTitle>
-        <p className="mb-2 text-[13px] text-ink-2">
+        <p className="mb-2 text-[14px] text-ink-2">
           {t('Copy a container number, open the shipping line’s tracking page and paste it there.', 'Copiez un numéro de conteneur, ouvrez la page de suivi de la compagnie maritime et collez-le.')}
           {info.effective.shipping_line ? ` ${t('Line on this shipment:', 'Compagnie de cette expédition :')} ${info.effective.shipping_line}.` : ''}
         </p>
@@ -418,7 +418,7 @@ function ContainersTab({ info }: { info: VoyageInfo }) {
         ) : null}
       </div>
       {info.shipment.bill_of_lading_reference ? (
-        <div className="text-[12.5px] text-muted">
+        <div className="text-[13.5px] text-muted">
           {t('Bill of lading', 'Connaissement')} <Mono className="text-ink-2">{info.shipment.bill_of_lading_reference}</Mono>
           <button type="button" className="ml-2 text-accent hover:underline" onClick={() => copy(info.shipment.bill_of_lading_reference!)}>
             {t('Copy', 'Copier')}
@@ -470,7 +470,7 @@ function LiveTab({ info }: { info: VoyageInfo }) {
         >
           {t('Vessel identifiers', 'Identifiants du navire')}
         </SectionTitle>
-        {editing ? <VesselIdForm key={info.shipment.record_version} shipment={info.shipment} onDone={() => setEditing(false)} /> : <p className="text-[12.5px] text-muted">{t('The IMO number never changes during a ship’s life; the MMSI can change with the flag.', "Le numéro IMO ne change jamais pendant la vie d'un navire ; le MMSI peut changer avec le pavillon.")}</p>}
+        {editing ? <VesselIdForm key={info.shipment.record_version} shipment={info.shipment} onDone={() => setEditing(false)} /> : <p className="text-[13.5px] text-muted">{t('The IMO number never changes during a ship’s life; the MMSI can change with the flag.', "Le numéro IMO ne change jamais pendant la vie d'un navire ; le MMSI peut changer avec le pavillon.")}</p>}
       </div>
       {!has ? (
         <div>
@@ -488,7 +488,7 @@ function LogTab({ info, onAddUpdate }: { info: VoyageInfo; onAddUpdate: () => vo
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12.5px] text-muted">
+        <span className="text-[13.5px] text-muted">
           {t('Status', 'Statut')} : {label(ShipmentStatus, info.shipment.shipment_status, lang)}
           {info.shipment.last_update ? `, ${t('last update', 'dernière mise à jour le')} ${fmtDate(info.shipment.last_update, lang)}` : ''}
         </span>
@@ -497,21 +497,21 @@ function LogTab({ info, onAddUpdate }: { info: VoyageInfo; onAddUpdate: () => vo
         </Button>
       </div>
       {events.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('No tracking update recorded yet.', 'Aucune mise à jour de suivi enregistrée.')}</p>
+        <p className="text-[14px] text-muted">{t('No tracking update recorded yet.', 'Aucune mise à jour de suivi enregistrée.')}</p>
       ) : (
         <ul className="divide-y divide-line rounded-lg ring-1 ring-inset ring-line">
           {events.map((e) => (
-            <li key={e.event_id} className="px-3 py-2 text-[13px]">
+            <li key={e.event_id} className="px-3 py-2 text-[14px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-ink">{label(TrackingEventType, e.event_type, lang)}</span>
-                <span className="text-[12px] text-muted">{fmtDate(e.event_date, lang)}</span>
+                <span className="text-[13px] text-muted">{fmtDate(e.event_date, lang)}</span>
               </div>
-              <div className="text-[12.5px] text-ink-2">
+              <div className="text-[13.5px] text-ink-2">
                 {[e.event_type === 'eta_update' && e.value ? `ETA ${fmtDate(e.value, lang)}` : e.value, e.location, e.latitude !== null && e.longitude !== null ? `${fmtNumber(e.latitude, lang, 3)}, ${fmtNumber(e.longitude, lang, 3)}` : null]
                   .filter(Boolean)
                   .join(', ') || null}
               </div>
-              <div className="text-[12px] text-muted">
+              <div className="text-[13px] text-muted">
                 {sourceLabel(e.source, t)}
                 {e.notes ? `, ${e.notes}` : ''}
               </div>
@@ -520,7 +520,7 @@ function LogTab({ info, onAddUpdate }: { info: VoyageInfo; onAddUpdate: () => vo
         </ul>
       )}
       {info.deal ? (
-        <Link href={routes.deal(info.deal.deal_id, 'shipments')} className="text-[12.5px] text-accent hover:underline">
+        <Link href={routes.deal(info.deal.deal_id, 'shipments')} className="text-[13.5px] text-accent hover:underline">
           {t('Open the shipment in its deal', "Ouvrir l'expédition dans son affaire")}
         </Link>
       ) : null}

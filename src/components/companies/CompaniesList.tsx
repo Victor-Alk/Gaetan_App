@@ -60,7 +60,7 @@ export function initials(name: string): string {
 
 export function Monogram({ name, size = 'md' }: { name: string; size?: 'md' | 'lg' }) {
   return (
-    <span aria-hidden className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-sunken font-semibold tracking-[0.02em] text-ink-2', size === 'lg' ? 'size-12 text-[16px]' : 'size-9 text-[12.5px]')}>
+    <span aria-hidden className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-sunken font-semibold tracking-[0.02em] text-ink-2', size === 'lg' ? 'size-12 text-[17px]' : 'size-9 text-[13.5px]')}>
       {initials(name)}
     </span>
   );
@@ -82,12 +82,12 @@ function Row({ s, tab }: { s: CompanySummary; tab: RoleTab }) {
             <span className="truncate font-medium text-ink group-hover:text-accent">{c.company_name}</span>
             {c.archived ? <Badge tone="na">{t('Archived', 'Archivée')}</Badge> : null}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
             {place ? <span className="truncate">{place}</span> : <span className="text-faint">{t('Place not recorded', 'Lieu non renseigné')}</span>}
             {otherRoles.length ? (
               <span className="flex flex-wrap gap-1">
                 {otherRoles.map((r) => (
-                  <Badge key={r} tone="neutral" className="text-[11.5px]">
+                  <Badge key={r} tone="neutral" className="text-[12.5px]">
                     {label(CompanyRole, r, lang)}
                   </Badge>
                 ))}
@@ -95,7 +95,7 @@ function Row({ s, tab }: { s: CompanySummary; tab: RoleTab }) {
             ) : null}
           </div>
         </div>
-        <div className="col-start-2 text-[13px] md:col-start-auto">
+        <div className="col-start-2 text-[14px] md:col-start-auto">
           {s.activeDeals ? (
             <div className="text-ink-2">
               {t(`${s.activeDeals} open deal${s.activeDeals > 1 ? 's' : ''}`, `${s.activeDeals} affaire${s.activeDeals > 1 ? 's' : ''} en cours`)}
@@ -113,7 +113,7 @@ function Row({ s, tab }: { s: CompanySummary; tab: RoleTab }) {
             <div className="text-muted">{t(`${s.openTasks} follow-up${s.openTasks > 1 ? 's' : ''} planned`, `${s.openTasks} relance${s.openTasks > 1 ? 's' : ''} prévue${s.openTasks > 1 ? 's' : ''}`)}</div>
           ) : null}
         </div>
-        <div className="col-start-2 text-[13px] md:col-start-auto md:text-right">
+        <div className="col-start-2 text-[14px] md:col-start-auto md:text-right">
           {s.receivable.size ? (
             <div>
               <span className="text-muted">{t('They owe us', 'Ils nous doivent')} </span>
@@ -214,7 +214,7 @@ export function CompaniesList() {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <SearchInput value={q} onChange={setQ} placeholder={t('Search a name, a city, an e-mail domain…', 'Chercher un nom, une ville, un domaine e-mail…')} className="w-full bg-surface sm:w-96" />
           {countries.length > 1 ? (
-            <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 rounded-full border border-line-strong bg-surface px-3 text-[13.5px] text-ink-2" aria-label={t('Country', 'Pays')}>
+            <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 rounded-full border border-line-strong bg-surface px-3 text-[14.5px] text-ink-2" aria-label={t('Country', 'Pays')}>
               <option value="">{t('All countries', 'Tous les pays')}</option>
               {countries.map((c) => (
                 <option key={c} value={c}>
@@ -281,7 +281,7 @@ export function CompaniesList() {
         </Card>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px]">
         {rows.length > limit ? (
           <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="font-medium text-accent hover:underline">
             {t(`Show ${Math.min(PAGE, rows.length - limit)} more`, `Afficher ${Math.min(PAGE, rows.length - limit)} de plus`)}

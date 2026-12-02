@@ -73,12 +73,12 @@ export function ShipmentsTab({ view }: TabProps) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <h3 className="text-[14.5px] font-semibold text-ink">{s.shipment_reference ?? t('Lot', 'Lot')}</h3>
+                  <h3 className="text-[15.5px] font-semibold text-ink">{s.shipment_reference ?? t('Lot', 'Lot')}</h3>
                   <Badge tone={lateLoading ? 'alert' : slip !== null && slip > 0 ? 'wait' : shipmentTone(s.shipment_status)}>{label(ShipmentStatus, s.shipment_status, lang)}</Badge>
-                  {lateLoading ? <span className="text-[13px] font-medium text-alert">{t('loading date passed', 'date de chargement dépassée')}</span> : null}
-                  {slip !== null && slip > 0 ? <span className="text-[13px] text-wait">{t(`ETA moved by ${slip} days`, `ETA décalée de ${slip} j`)}</span> : null}
+                  {lateLoading ? <span className="text-[14px] font-medium text-alert">{t('loading date passed', 'date de chargement dépassée')}</span> : null}
+                  {slip !== null && slip > 0 ? <span className="text-[14px] text-wait">{t(`ETA moved by ${slip} days`, `ETA décalée de ${slip} j`)}</span> : null}
                 </div>
-                <div className="mt-0.5 text-[13px] text-muted">
+                <div className="mt-0.5 text-[14px] text-muted">
                   {[s.commodity, s.expected_quantity !== null ? `${t('expected', 'prévu')} ${fmtQty(s.expected_quantity, s.quantity_unit, lang)}` : null, s.shipped_quantity !== null ? `${t('shipped', 'expédié')} ${fmtQty(s.shipped_quantity, s.quantity_unit, lang)}` : null].filter(Boolean).join(', ')}
                 </div>
               </div>
@@ -117,7 +117,7 @@ export function ShipmentsTab({ view }: TabProps) {
 
             <div className="mt-6 border-t border-line pt-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="flex items-center gap-2 text-[13.5px] font-semibold text-ink-2">
+                <h4 className="flex items-center gap-2 text-[14.5px] font-semibold text-ink-2">
                   {t('Containers', 'Conteneurs')}
                   <span className="font-normal text-muted">
                     {containers.length}
@@ -131,9 +131,9 @@ export function ShipmentsTab({ view }: TabProps) {
               </div>
               {containers.length ? (
                 <div className="scroll-thin -mx-5 overflow-x-auto px-5">
-                  <table className="w-full min-w-[620px] border-collapse text-[13px]">
+                  <table className="w-full min-w-[620px] border-collapse text-[14px]">
                     <thead>
-                      <tr className="border-b border-line text-left text-[12.5px] text-muted">
+                      <tr className="border-b border-line text-left text-[13.5px] text-muted">
                         <th className="py-2 pr-3 font-normal">{t('Number', 'Numéro')}</th>
                         <th className="px-3 py-2 font-normal">{t('Check digit', 'Clé ISO 6346')}</th>
                         <th className="px-3 py-2 font-normal">{t('Seal', 'Scellé')}</th>
@@ -150,7 +150,7 @@ export function ShipmentsTab({ view }: TabProps) {
                         return (
                           <tr key={c.container_id} className="border-b border-line last:border-0">
                             <td className="py-2.5 pr-3">
-                              <Mono className="text-[13px]">{c.container_number}</Mono>
+                              <Mono className="text-[14px]">{c.container_number}</Mono>
                             </td>
                             <td className="px-3 py-2.5">
                               {ok ? (
@@ -171,7 +171,7 @@ export function ShipmentsTab({ view }: TabProps) {
                             <td className="px-3 py-2.5 text-right">{fmtNumber(c.net_weight_kg, lang)}</td>
                             <td className="px-3 py-2.5 text-right">{fmtNumber(c.gross_weight_kg, lang)}</td>
                             <td className="py-2.5 pl-3 text-right">
-                              <button type="button" className="text-[13px] text-accent hover:underline" onClick={() => setContainer({ shipment: s, record: c })}>
+                              <button type="button" className="text-[14px] text-accent hover:underline" onClick={() => setContainer({ shipment: s, record: c })}>
                                 {t('Edit', 'Modifier')}
                               </button>
                             </td>
@@ -191,12 +191,12 @@ export function ShipmentsTab({ view }: TabProps) {
                   </table>
                 </div>
               ) : (
-                <p className="py-2 text-[13.5px] text-muted">{t('No container recorded for this lot.', 'Aucun conteneur enregistré pour ce lot.')}</p>
+                <p className="py-2 text-[14.5px] text-muted">{t('No container recorded for this lot.', 'Aucun conteneur enregistré pour ce lot.')}</p>
               )}
             </div>
-            {s.notes ? <p className="mt-3 max-w-[75ch] whitespace-pre-line text-[13.5px] text-ink-2">{s.notes}</p> : null}
+            {s.notes ? <p className="mt-3 max-w-[75ch] whitespace-pre-line text-[14.5px] text-ink-2">{s.notes}</p> : null}
             {s.tracking_url && /^https?:\/\//i.test(s.tracking_url) ? (
-              <a href={s.tracking_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13px] text-accent hover:underline">
+              <a href={s.tracking_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[14px] text-accent hover:underline">
                 {t('Carrier tracking page', 'Page de suivi du transporteur')}
               </a>
             ) : null}

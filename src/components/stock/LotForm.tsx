@@ -168,7 +168,7 @@ export function LotForm({ lot, onClose, defaults }: { lot: Lot | null; onClose: 
               value={draft.warehouse ?? ''}
               onChange={(e) => set('warehouse', e.target.value || null)}
               autoComplete="off"
-              className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-sunken px-3 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-sunken px-3 text-[15px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
             <datalist id={`${listId}-whs`}>
               {warehouses.map((w) => (

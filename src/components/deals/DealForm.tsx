@@ -51,7 +51,7 @@ function CompanyPicker({ label: lab, role, value, onChange }: { label: string; r
         options={[...preferred.map((c) => ({ value: c.company_id, label: c.company_name })), ...others.map((c) => ({ value: c.company_id, label: `${c.company_name} (${c.roles.map((r) => label(CompanyRole, r, lang)).join(', ') || t('no role', 'sans rôle')})` }))]}
       />
       {!creating ? (
-        <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-accent hover:underline">
+        <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-1 self-start text-[13.5px] font-medium text-accent hover:underline">
           <Plus size={13} /> {t('New company', 'Nouvelle société')}
         </button>
       ) : (
@@ -205,7 +205,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
 
   const section = (title: string, node: ReactNode) => (
     <section className="flex flex-col gap-2.5">
-      <h3 className="text-[14px] font-semibold text-ink-2">{title}</h3>
+      <h3 className="text-[15px] font-semibold text-ink-2">{title}</h3>
       {node}
     </section>
   );
@@ -251,7 +251,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
           <>
             <FieldGrid fields={qty} values={values as Record<string, unknown>} onChange={set} errors={errors} />
             {pv !== null || sv !== null ? (
-              <div className="text-[12.5px] text-muted">
+              <div className="text-[13.5px] text-muted">
                 {pv !== null ? `${t('Purchase value', "Valeur d'achat")}${t(': ', ' : ')}${fmtMoney(pv, values.currency, lang)}` : ''}
                 {pv !== null && sv !== null ? ', ' : ''}
                 {sv !== null ? `${t('sales value', 'valeur de vente')}${t(': ', ' : ')}${fmtMoney(sv, values.currency, lang)}` : ''}
@@ -263,7 +263,7 @@ export function DealForm({ deal, onClose, onCreated }: { deal: Deal | null; onCl
         {section(t('Payment', 'Paiement'), <FieldGrid fields={payment} values={values as Record<string, unknown>} onChange={set} />)}
         {section(t('Other', 'Autres'), <FieldGrid fields={other} values={values as Record<string, unknown>} onChange={set} />)}
         {commodity && !deal ? (
-          <div className="text-[12px] text-muted">
+          <div className="text-[13px] text-muted">
             {t('Required documents added from the commodity defaults:', 'Documents requis ajoutés selon la marchandise :')} {commodity.default_required_documents.length}
             {type === 'intermediary' ? `, ${t('none for a broker deal', 'aucun pour une affaire de courtage')}` : ''}
           </div>

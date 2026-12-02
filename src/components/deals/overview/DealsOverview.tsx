@@ -54,10 +54,10 @@ const SURFACE = 'rounded-[var(--radius-card)] panel';
 /** A saved-view chip: quiet text, soft accent when chosen. */
 function ViewChip({ active, onClick, children, count, countTone, onRemove, removeLabel }: { active?: boolean; onClick: () => void; children: ReactNode; count?: number; countTone?: 'alert'; onRemove?: () => void; removeLabel?: string }) {
   return (
-    <span className={cx('inline-flex h-8 shrink-0 items-center rounded-full text-[13px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}>
+    <span className={cx('inline-flex h-8 shrink-0 items-center rounded-full text-[14px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}>
       <button type="button" aria-pressed={!!active} onClick={onClick} className="inline-flex h-full items-center gap-1.5 px-3">
         {children}
-        {count !== undefined ? <span className={cx('font-tabular text-[12px]', active ? 'text-accent/80' : count && countTone === 'alert' ? 'font-medium text-alert' : 'text-muted')}>{count}</span> : null}
+        {count !== undefined ? <span className={cx('font-tabular text-[13px]', active ? 'text-accent/80' : count && countTone === 'alert' ? 'font-medium text-alert' : 'text-muted')}>{count}</span> : null}
       </button>
       {onRemove ? (
         <button type="button" aria-label={removeLabel} onClick={onRemove} className="-ml-1.5 mr-1 rounded-full p-1 text-muted hover:bg-line hover:text-ink">
@@ -71,8 +71,8 @@ function ViewChip({ active, onClick, children, count, countTone, onRemove, remov
 function FilterSelect({ label: lab, value, onChange, options, allLabel }: { label: string; value: string | null; onChange: (v: string | null) => void; options: { value: string; label: string }[]; allLabel: string }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-[12.5px] text-muted">{lab}</span>
-      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className={cx('h-10 w-full min-w-0 rounded-[var(--radius-control)] border bg-surface px-2.5 text-[14px] text-ink sm:h-9 sm:text-[13.5px]', value ? 'border-accent/60 ring-2 ring-accent/15' : 'border-line-strong')}>
+      <span className="text-[13.5px] text-muted">{lab}</span>
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className={cx('h-10 w-full min-w-0 rounded-[var(--radius-control)] border bg-surface px-2.5 text-[15px] text-ink sm:h-9 sm:text-[14.5px]', value ? 'border-accent/60 ring-2 ring-accent/15' : 'border-line-strong')}>
         <option value="">{allLabel}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -329,7 +329,7 @@ export function DealsOverview() {
                 {v.name}
               </ViewChip>
             ))}
-            <button type="button" onClick={() => setSaving(true)} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] text-muted hover:bg-sunken hover:text-ink">
+            <button type="button" onClick={() => setSaving(true)} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[14px] text-muted hover:bg-sunken hover:text-ink">
               <Plus size={13} /> {t('Save this view', 'Enregistrer la vue')}
             </button>
           </div>
@@ -346,7 +346,7 @@ export function DealsOverview() {
               value={filters.q}
               onChange={(e) => set({ q: e.target.value })}
               placeholder={t('Reference, company, vessel, B/L…', 'Référence, société, navire, B/L…')}
-              className="h-10 w-full rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:h-9 sm:text-[13.5px]"
+              className="h-10 w-full rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[15px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:h-9 sm:text-[14.5px]"
             />
           </label>
           <div ref={filterRef} className="relative">
@@ -355,7 +355,7 @@ export function DealsOverview() {
               onClick={() => setFilterOpen((o) => !o)}
               aria-expanded={filterOpen}
               aria-haspopup="dialog"
-              className={cx('inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] ring-1 ring-inset transition-colors sm:h-9', popoverCount || filters.attention ? 'bg-accent-soft font-medium text-accent ring-accent/25' : 'bg-surface text-ink-2 ring-line-strong hover:bg-canvas')}
+              className={cx('inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14.5px] ring-1 ring-inset transition-colors sm:h-9', popoverCount || filters.attention ? 'bg-accent-soft font-medium text-accent ring-accent/25' : 'bg-surface text-ink-2 ring-line-strong hover:bg-canvas')}
             >
               <ListFilter size={15} />
               {t('Filter', 'Filtrer')}
@@ -369,7 +369,7 @@ export function DealsOverview() {
                   <FilterSelect label={t('Supplier', 'Fournisseur')} allLabel={t('All', 'Tous')} value={filters.supplier} onChange={(v) => set({ supplier: v })} options={supplierOptions} />
                   <FilterSelect label={t('Customer', 'Client')} allLabel={t('All', 'Tous')} value={filters.customer} onChange={(v) => set({ customer: v })} options={customerOptions} />
                   <FilterSelect label={t('Priority', 'Priorité')} allLabel={t('All', 'Toutes')} value={filters.priority} onChange={(v) => set({ priority: v as never })} options={priorityOptions} />
-                  <label className="flex items-center gap-2 pt-1 text-[13.5px] text-ink">
+                  <label className="flex items-center gap-2 pt-1 text-[14.5px] text-ink">
                     <input type="checkbox" checked={filters.attention} onChange={(e) => set({ attention: e.target.checked })} className="size-4 accent-[var(--color-accent)]" />
                     {t('Only deals that need attention', 'Seulement les affaires à traiter')}
                   </label>
@@ -386,7 +386,7 @@ export function DealsOverview() {
             ) : null}
           </div>
           {tokens.map((tk) => (
-            <span key={tk.key} className="inline-flex h-8 max-w-[220px] items-center gap-1 rounded-full bg-sunken pl-3 pr-1 text-[13px] text-ink-2">
+            <span key={tk.key} className="inline-flex h-8 max-w-[220px] items-center gap-1 rounded-full bg-sunken pl-3 pr-1 text-[14px] text-ink-2">
               <span className="truncate">{tk.text}</span>
               <button type="button" aria-label={t(`Remove the filter ${tk.text}`, `Retirer le filtre ${tk.text}`)} onClick={() => set({ [tk.key]: null } as Partial<DealFilters>)} className="rounded-full p-1 text-muted hover:bg-line hover:text-ink">
                 <X size={12} />
@@ -394,18 +394,18 @@ export function DealsOverview() {
             </span>
           ))}
           <div className="ml-auto flex items-center gap-3">
-            {tableModes || mode === 'archived' ? <span className="text-[13px] text-muted">{t(`${sorted.length} deal(s)`, `${sorted.length} affaire(s)`)}</span> : null}
+            {tableModes || mode === 'archived' ? <span className="text-[14px] text-muted">{t(`${sorted.length} deal(s)`, `${sorted.length} affaire(s)`)}</span> : null}
             {mode === 'detailed' ? (
               <div ref={colRef} className="relative hidden md:block">
-                <button type="button" onClick={() => setColMenu((m) => !m)} aria-expanded={colMenu} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-ink-2 hover:bg-sunken">
+                <button type="button" onClick={() => setColMenu((m) => !m)} aria-expanded={colMenu} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] text-ink-2 hover:bg-sunken">
                   <Columns3 size={14} /> {t('Columns', 'Colonnes')}
                 </button>
                 {colMenu ? (
                   <div className="absolute right-0 z-40 mt-2 w-72 rounded-[var(--radius-card)] bg-surface p-3 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
-                    <div className="mb-1.5 px-1 text-[12.5px] font-medium text-muted">{t('Columns shown', 'Colonnes affichées')}</div>
+                    <div className="mb-1.5 px-1 text-[13.5px] font-medium text-muted">{t('Columns shown', 'Colonnes affichées')}</div>
                     <div className="scroll-thin max-h-72 overflow-y-auto">
                       {DEAL_COLUMNS.filter((c) => !c.fixed).map((c) => (
-                        <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-[13px] text-ink hover:bg-sunken">
+                        <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-[14px] text-ink hover:bg-sunken">
                           <input
                             type="checkbox"
                             checked={visibleKeys.includes(c.key)}
@@ -413,12 +413,12 @@ export function DealsOverview() {
                             className="accent-[var(--color-accent)]"
                           />
                           {l(c.label)}
-                          {!c.defaultVisible ? <span className="ml-auto text-[11.5px] text-faint">{t('extra', 'en option')}</span> : null}
+                          {!c.defaultVisible ? <span className="ml-auto text-[12.5px] text-faint">{t('extra', 'en option')}</span> : null}
                         </label>
                       ))}
                     </div>
                     <div className="mt-3 border-t border-line px-1 pt-3">
-                      <div className="mb-1.5 text-[12.5px] font-medium text-muted">{t('Column width', 'Largeur des colonnes')}</div>
+                      <div className="mb-1.5 text-[13.5px] font-medium text-muted">{t('Column width', 'Largeur des colonnes')}</div>
                       <Segmented
                         size="sm"
                         value={prefs.preset}
@@ -429,7 +429,7 @@ export function DealsOverview() {
                           { key: 'wide', label: t('Wide', 'Large') },
                         ]}
                       />
-                      <p className="mt-1.5 text-[12px] text-muted">{t('Or drag the right edge of a column header.', "Ou faites glisser le bord droit d'un en-tête.")}</p>
+                      <p className="mt-1.5 text-[13px] text-muted">{t('Or drag the right edge of a column header.', "Ou faites glisser le bord droit d'un en-tête.")}</p>
                       <div className="mt-2 flex flex-wrap gap-1">
                         <Button size="sm" variant="ghost" onClick={() => updatePrefs({ widths: {} })}>
                           {t('Reset widths', 'Largeurs par défaut')}
@@ -480,10 +480,10 @@ export function DealsOverview() {
             <DealCards rows={pageRows} ctx={ctx} animate={animate} empty={emptyState} />
           </div>
           {sorted.length > 10 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-muted">
               <label className="inline-flex items-center gap-2">
                 {t('Rows per page', 'Lignes par page')}
-                <select value={prefs.pageSize} onChange={(e) => updatePrefs({ pageSize: Number(e.target.value) })} className="h-8 rounded-[var(--radius-control)] border border-line-strong bg-surface px-1.5 text-[13px] text-ink">
+                <select value={prefs.pageSize} onChange={(e) => updatePrefs({ pageSize: Number(e.target.value) })} className="h-8 rounded-[var(--radius-control)] border border-line-strong bg-surface px-1.5 text-[14px] text-ink">
                   {[10, 25, 50, 100].map((n) => (
                     <option key={n} value={n}>
                       {n}
@@ -517,17 +517,17 @@ export function DealsOverview() {
               {sorted.map((v) => (
                 <li key={v.deal.deal_id} className="flex flex-col gap-3 border-b border-line px-5 py-3.5 last:border-0 sm:flex-row sm:items-center sm:gap-8">
                   <div className="min-w-0 flex-1">
-                    <Link href={routes.deal(v.deal.deal_id)} className="text-[14px] font-semibold text-ink hover:text-accent hover:underline">
+                    <Link href={routes.deal(v.deal.deal_id)} className="text-[15px] font-semibold text-ink hover:text-accent hover:underline">
                       {v.deal.deal_reference}
                     </Link>
-                    <div className="mt-0.5 truncate text-[13px]">
+                    <div className="mt-0.5 truncate text-[14px]">
                       <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
                     </div>
                   </div>
-                  <div className="text-[13px] text-muted sm:w-40">{productLine(v, ctx)}</div>
+                  <div className="text-[14px] text-muted sm:w-40">{productLine(v, ctx)}</div>
                   <div className="flex flex-col items-start gap-0.5 sm:w-52">
                     <StageBadge stage={v.stage} override={v.stageIsOverride} reason={v.deal.stage_override_reason} />
-                    <span className="text-[12.5px] text-muted">{t(`archived on ${fmtDate(v.deal.updated_at, 'en')}`, `archivée le ${fmtDate(v.deal.updated_at, 'fr')}`)}</span>
+                    <span className="text-[13.5px] text-muted">{t(`archived on ${fmtDate(v.deal.updated_at, 'en')}`, `archivée le ${fmtDate(v.deal.updated_at, 'fr')}`)}</span>
                   </div>
                   <Button size="sm" icon={<RotateCcw size={13} />} onClick={() => quick(() => restoreDeal(store, v.deal, { source: 'deals-overview' }), t(`${v.deal.deal_reference} restored`, `${v.deal.deal_reference} restaurée`))}>
                     {t('Restore', 'Restaurer')}
@@ -559,7 +559,7 @@ export function DealsOverview() {
         >
           <div className="flex flex-col gap-2">
             <TextField label={t('Name of the view', 'Nom de la vue')} value={viewName} onChange={setViewName} placeholder={t('e.g. RCN for Vietnam', 'ex. RCN pour le Vietnam')} />
-            <p className="text-[13px] text-muted">
+            <p className="text-[14px] text-muted">
               {t('Keeps the current filters, columns and display. Saved in this browser only.', "Conserve les filtres, colonnes et l'affichage actuels. Enregistrée dans ce navigateur uniquement.")}
               {sameFilters(filters, EMPTY_FILTERS) ? ` ${t('(No filter is set.)', '(Aucun filtre défini.)')}` : ''}
             </p>

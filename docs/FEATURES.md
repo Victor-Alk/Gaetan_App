@@ -4,7 +4,7 @@
 
 | Area | What changed | Tested |
 |---|---|---|
-| Design | New design system "Nuit au port" (`docs/DESIGN.md`), inspired by modern trading platforms: dark night-blue ground, translucent panels, light large type (Geist), one lagoon gradient; light theme "Jour" with a switch in the top bar; partner photos everywhere; trend lines on figures | Browser (desktop, 390 px, both themes) |
+| Design | Design system (`docs/DESIGN.md`) inspired by modern trading platforms: panels, large figures (Geist), one lagoon gradient, partner photos everywhere, trend lines on figures. **0.3.1: light by default** (the first version was near-black and hard to read), dark theme on request, larger text, every text colour at 4.5:1 or more in both themes | Browser (desktop, phone, both themes); `tests/unit/contrast.test.ts` |
 | Today | Partners to contact (photos, red ring when overdue), best purchase offer and best selling price from his quotes with trend and change, bank-line alert, quotes about to expire | Unit + browser |
 | Quotes (Marché) | Purchase offers, customer bids and freight rates, dated; price chart per partner; best live prices and indicative spread; change from the previous quote; quote from a pasted WhatsApp/e-mail message (no AI, "15e le kilo" understood); accepted quote → deal in one click; freight rate → estimated cost on a deal | Unit (40+) + browser |
 | Reference prices | Daily central-bank exchange rates (api.frankfurter.dev, no key, can be switched off), fixed EUR/XOF parity kept; market reference prices with source; 2026 official CCA floor prices offered as a suggestion | Unit + browser (live rates fetched once in development) |

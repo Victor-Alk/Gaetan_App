@@ -70,7 +70,7 @@ export function VoyageMap({ shipments, selectedId = null, onSelect, height, vari
 
         {!drawable.length ? (
           <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div className="max-w-sm rounded-[10px] bg-surface/95 px-4 py-3 text-center text-[13px] text-ink-2 shadow-sm">
+            <div className="max-w-sm rounded-[10px] bg-surface/95 px-4 py-3 text-center text-[14px] text-ink-2 shadow-sm">
               {voyages.length === 0
                 ? t('No voyage to show yet.', 'Aucun voyage à afficher pour le moment.')
                 : t('Route unknown: port not in the catalogue, or ports not entered yet.', 'Route inconnue : port absent du catalogue, ou ports pas encore saisis.')}
@@ -152,7 +152,7 @@ function Layers({ frame, voyages, selectedId, onSelect, onHover, hoverId, showNa
               x={p.text.x}
               y={p.text.y}
               textAnchor={p.text.anchor}
-              fontSize={12}
+              fontSize={13}
               fontWeight={p.emphasis ? 600 : 500}
               fill={MAP_COLORS.ink2}
               stroke={MAP_COLORS.halo}
@@ -211,7 +211,7 @@ function Layers({ frame, voyages, selectedId, onSelect, onHover, hoverId, showNa
           x={selectedShip.x}
           y={nameY}
           textAnchor={selectedShip.x < 70 ? 'start' : selectedShip.x > frame.width - 70 ? 'end' : 'middle'}
-          fontSize={12.5}
+          fontSize={13.5}
           fontWeight={600}
           fill={MAP_COLORS.ink}
           stroke={MAP_COLORS.halo}
@@ -237,7 +237,7 @@ function Tooltip({ info, x, y, frameWidth, height }: { info: VoyageInfo; x: numb
   const e = info.estimate;
   const s = info.effective;
   return (
-    <div className="pointer-events-none absolute z-10 rounded-[10px] bg-surface px-3.5 py-2.5 text-[12.5px] shadow-2xl shadow-black/40 ring-1 ring-line-strong" style={{ left, top, width: w }}>
+    <div className="pointer-events-none absolute z-10 rounded-[10px] bg-surface px-3.5 py-2.5 text-[13.5px] shadow-2xl shadow-black/40 ring-1 ring-line-strong" style={{ left, top, width: w }}>
       <div className="flex items-center gap-1.5 font-semibold text-ink">
         <span className="inline-block size-2 rounded-full" style={{ background: STATUS_COLOR[info.status] }} />
         <span className="truncate">{s.vessel_name ?? t('Vessel not named', 'Navire non nommé')}</span>
@@ -253,7 +253,7 @@ function Tooltip({ info, x, y, frameWidth, height }: { info: VoyageInfo; x: numb
         <span className="text-muted">{t('Progress', 'Avancement')}</span>
         <span className="text-ink">{fmtNumber(Math.round(e.progress * 100), lang, 0)} %</span>
       </div>
-      <div className="mt-2 text-[11.5px] leading-snug text-muted">{t('Estimated from the schedule, not a live AIS position.', "Estimé d'après le calendrier, pas une position AIS en direct.")}</div>
+      <div className="mt-2 text-[12.5px] leading-snug text-muted">{t('Estimated from the schedule, not a live AIS position.', "Estimé d'après le calendrier, pas une position AIS en direct.")}</div>
     </div>
   );
 }
@@ -270,7 +270,7 @@ function Legend({ compact, missing }: { compact: boolean; missing: number }) {
     </span>
   );
   return (
-    <div className={cx('flex flex-col gap-1 text-[12.5px] text-muted', !compact && 'xl:flex-row xl:items-start xl:justify-between xl:gap-6')}>
+    <div className={cx('flex flex-col gap-1 text-[13.5px] text-muted', !compact && 'xl:flex-row xl:items-start xl:justify-between xl:gap-6')}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
         {item(STATUS_COLOR.in_transit, t('At sea', 'En mer'), true)}
         {item(STATUS_COLOR.delayed, t('Delayed', 'Retardé'), true)}
@@ -284,7 +284,7 @@ function Legend({ compact, missing }: { compact: boolean; missing: number }) {
           {t('Sailed, still to sail', 'Parcouru, reste à parcourir')}
         </span>
       </div>
-      <div className={cx(compact ? 'text-[12px]' : 'xl:shrink-0 xl:text-right')}>
+      <div className={cx(compact ? 'text-[13px]' : 'xl:shrink-0 xl:text-right')}>
         {t('Estimated route and position, from the schedule: not a live AIS position.', "Route et position estimées d'après le calendrier : pas une position AIS en direct.")}
         {missing ? ` ${t(`${missing} shipment(s) not drawn: route unknown (port not in the catalogue).`, `${missing} expédition(s) non dessinée(s) : route inconnue (port absent du catalogue).`)}` : ''}
       </div>

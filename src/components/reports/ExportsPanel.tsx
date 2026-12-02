@@ -42,8 +42,8 @@ function Line({ title, description, children, actions }: { title: string; descri
   return (
     <li className="flex flex-col gap-3 px-4 py-3.5 md:flex-row md:items-center md:justify-between md:gap-6">
       <div className="min-w-0">
-        <div className="text-[14px] font-medium text-ink">{title}</div>
-        <div className="text-[13px] text-muted">{description}</div>
+        <div className="text-[15px] font-medium text-ink">{title}</div>
+        <div className="text-[14px] text-muted">{description}</div>
         {children ? <div className="mt-2.5 flex flex-wrap items-end gap-2">{children}</div> : null}
       </div>
       <div className="flex shrink-0 gap-2">{actions}</div>
@@ -179,7 +179,7 @@ export function ExportsPanel({ onPrint }: { onPrint: (kind: 'profitability' | 'a
         </Card>
       </Section>
 
-      <p className="max-w-[75ch] text-[12.5px] leading-relaxed text-muted">
+      <p className="max-w-[75ch] text-[13.5px] leading-relaxed text-muted">
         {t('With a French version of Excel, open the .xlsx file: a CSV may appear in a single column. CSV files are UTF-8 and comma-separated; text that looks like a formula starts with an apostrophe for safety.', 'Avec Excel en français, ouvrez le fichier .xlsx : un CSV peut s’afficher dans une seule colonne. Les CSV sont en UTF-8, séparés par des virgules ; le texte qui ressemble à une formule commence par une apostrophe, par sécurité.')}
       </p>
     </div>

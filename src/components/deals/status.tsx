@@ -71,10 +71,10 @@ export function NowCell({ info, className, wrap = false }: { info: NowInfo; clas
     <div className={cx('flex min-w-0 items-start gap-2.5', className)}>
       <Dot tone={info.tone} className="mt-[7px]" />
       <div className="min-w-0 flex-1">
-        <div className={cx('text-[13.5px] leading-snug', info.kind === 'clear' ? 'text-muted' : 'text-ink', wrap ? 'line-clamp-2' : 'truncate')} title={info.text}>
+        <div className={cx('text-[14.5px] leading-snug', info.kind === 'clear' ? 'text-muted' : 'text-ink', wrap ? 'line-clamp-2' : 'truncate')} title={info.text}>
           {info.text}
         </div>
-        {info.sub ? <div className={cx('mt-0.5 truncate text-[12.5px]', info.subTone === 'alert' ? 'font-medium text-alert' : info.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{info.sub}</div> : null}
+        {info.sub ? <div className={cx('mt-0.5 truncate text-[13.5px]', info.subTone === 'alert' ? 'font-medium text-alert' : info.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{info.sub}</div> : null}
       </div>
     </div>
   );

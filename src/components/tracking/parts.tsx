@@ -19,7 +19,7 @@ export function ProgressBar({ value, tone = 'info', showLabel = true, className 
       <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
         <span className={cx('absolute inset-y-0 left-0 rounded-full', BAR[tone] ?? 'bg-accent')} style={{ width: `${pct}%` }} />
       </span>
-      {showLabel ? <span className="w-9 text-right font-tabular text-[12px] text-ink-2">{lang === 'fr' ? `${pct} %` : `${pct}%`}</span> : null}
+      {showLabel ? <span className="w-9 text-right font-tabular text-[13px] text-ink-2">{lang === 'fr' ? `${pct} %` : `${pct}%`}</span> : null}
     </span>
   );
 }
@@ -63,8 +63,8 @@ export function FigureButton({ value, label, hint, tone = 'neutral', pressed, on
   return (
     <button type="button" aria-pressed={pressed} onClick={onClick} className="group relative flex min-w-0 flex-col items-start rounded-md pb-2 text-left focus-visible:outline-offset-4">
       <span className={cx('text-display font-semibold tracking-[-0.02em] font-tabular', tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
-      <span className={cx('text-[13.5px] transition-colors', pressed ? 'font-medium text-accent' : 'text-ink-2 group-hover:text-accent')}>{label}</span>
-      {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
+      <span className={cx('text-[14.5px] transition-colors', pressed ? 'font-medium text-accent' : 'text-ink-2 group-hover:text-accent')}>{label}</span>
+      {hint ? <span className="text-[13.5px] text-muted">{hint}</span> : null}
       <span aria-hidden className={cx('absolute bottom-0 left-0 h-[2px] rounded-full bg-accent transition-all', pressed ? 'w-8 opacity-100' : 'w-0 opacity-0')} />
     </button>
   );

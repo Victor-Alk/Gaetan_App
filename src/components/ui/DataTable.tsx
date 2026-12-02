@@ -109,7 +109,7 @@ export function DataTable<R>({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-1 flex-wrap items-center gap-2">{toolbar}</div>
         <div className="relative">
-          <button type="button" onClick={() => setMenu((m) => !m)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted hover:bg-sunken hover:text-ink" aria-expanded={menu}>
+          <button type="button" onClick={() => setMenu((m) => !m)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] text-muted hover:bg-sunken hover:text-ink" aria-expanded={menu}>
             <Columns3 size={14} /> {t('Columns', 'Colonnes')}
           </button>
           {menu ? (
@@ -117,7 +117,7 @@ export function DataTable<R>({
               {columns
                 .filter((c) => !c.fixed)
                 .map((c) => (
-                  <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-[12.5px] hover:bg-sunken">
+                  <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-[13.5px] hover:bg-sunken">
                     <input type="checkbox" checked={!hidden.has(c.key)} onChange={() => toggle(c.key)} className="accent-[var(--color-accent)]" />
                     {c.label ?? (typeof c.header === 'string' ? c.header : c.key)}
                   </label>
@@ -127,7 +127,7 @@ export function DataTable<R>({
         </div>
       </div>
       <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
-        <table className="w-full border-collapse text-[13.5px]">
+        <table className="w-full border-collapse text-[14.5px]">
           <thead>
             <tr className="border-b border-line text-left">
               {visible.map((c, i) => (
@@ -135,7 +135,7 @@ export function DataTable<R>({
                   key={c.key}
                   scope="col"
                   style={c.width ? { minWidth: c.width } : undefined}
-                  className={cx(pad, 'whitespace-nowrap text-[12.5px] font-medium text-muted', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-10 bg-surface')}
+                  className={cx(pad, 'whitespace-nowrap text-[13.5px] font-medium text-muted', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', stickyFirst && i === 0 && 'sticky left-0 z-10 bg-surface')}
                 >
                   {c.sort ? (
                     <button
@@ -184,7 +184,7 @@ export function DataTable<R>({
         </table>
       </div>
       {pages > 1 ? (
-        <div className="flex items-center justify-between text-[12.5px] text-muted">
+        <div className="flex items-center justify-between text-[13.5px] text-muted">
           <span>
             {current * pageSize + 1}–{Math.min(sorted.length, (current + 1) * pageSize)} / {sorted.length}
           </span>

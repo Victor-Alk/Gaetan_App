@@ -65,7 +65,7 @@ function ContractsContent() {
         <span className="flex flex-col">
           <span className="whitespace-nowrap font-medium">{c.contract_reference ?? t('(no reference)', '(sans référence)')}</span>
           {c.version_number > 1 || !current.has(c.contract_id) ? (
-            <span className="text-[12.5px] font-normal text-muted">
+            <span className="text-[13.5px] font-normal text-muted">
               {[c.version_number > 1 ? t(`version ${c.version_number}`, `version ${c.version_number}`) : null, !current.has(c.contract_id) && c.contract_status !== 'cancelled' ? t('earlier version', 'version antérieure') : null].filter(Boolean).join(', ')}
             </span>
           ) : null}
@@ -80,7 +80,7 @@ function ContractsContent() {
       cell: (c) => (
         <span className="flex max-w-[240px] flex-col">
           <CompanyLink id={counterparty(c)} className="truncate" />
-          <span className="text-[12.5px] text-muted">{c.contract_direction === 'purchase' ? t('purchase', 'achat') : t('sale', 'vente')}</span>
+          <span className="text-[13.5px] text-muted">{c.contract_direction === 'purchase' ? t('purchase', 'achat') : t('sale', 'vente')}</span>
         </span>
       ),
     },
@@ -111,7 +111,7 @@ function ContractsContent() {
         c.internal_signature_status === 'signed' && c.counterparty_signature_status === 'signed' ? (
           <span className="text-muted">{t('both sides', 'des deux côtés')}</span>
         ) : (
-        <span className="flex flex-col gap-0.5 whitespace-nowrap text-[13px] text-ink-2">
+        <span className="flex flex-col gap-0.5 whitespace-nowrap text-[14px] text-ink-2">
           <span className="inline-flex items-center gap-1.5" title={t('Our signature', 'Notre signature')}>
             <Dot tone={sigTone(c.internal_signature_status)} />
             {t('Us:', 'Nous :')} {label(SignatureStatus, c.internal_signature_status, lang).toLowerCase()}

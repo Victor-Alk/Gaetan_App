@@ -200,13 +200,13 @@ function Inbox() {
                     <CheckCircle2 size={16} strokeWidth={1.8} className="mt-[2px] shrink-0 text-ok" />
                     <div className="flex min-w-0 flex-1 flex-col gap-x-3 sm:flex-row sm:items-start">
                       <div className="min-w-0 flex-1">
-                        <div className="break-words text-[13.5px] text-ink">{doc?.original_filename ?? label(DocumentType, r.document_type, lang)}</div>
-                        <div className="text-[12.5px] text-muted">
+                        <div className="break-words text-[14.5px] text-ink">{doc?.original_filename ?? label(DocumentType, r.document_type, lang)}</div>
+                        <div className="text-[13.5px] text-muted">
                           {label(DocumentType, r.document_type, lang)}, {fmtDate(r.reviewed_at, lang)}
                         </div>
                       </div>
                       {d ? (
-                        <Link href={routes.deal(d.deal_id, 'documents')} className="shrink-0 text-[13px] font-medium text-accent hover:underline sm:pt-[1px]">
+                        <Link href={routes.deal(d.deal_id, 'documents')} className="shrink-0 text-[14px] font-medium text-accent hover:underline sm:pt-[1px]">
                           {d.deal_reference}
                         </Link>
                       ) : null}
@@ -216,7 +216,7 @@ function Inbox() {
               })}
             </ul>
           ) : (
-            <p className="text-[13px] text-muted">{t('Approved documents will be listed here.', 'Les documents approuvés seront listés ici.')}</p>
+            <p className="text-[14px] text-muted">{t('Approved documents will be listed here.', 'Les documents approuvés seront listés ici.')}</p>
           )}
         </Section>
       </div>
@@ -267,32 +267,32 @@ function DropZone({ busy, phone, onFiles, onPaste, presetDeal, dealRef }: { busy
       <h1 className="max-w-[30ch] text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-title">
         {drag ? t('Let go to add the files', 'Relâchez pour ajouter les fichiers') : t('Drop a contract, a booking, a bill of lading or an e-mail', 'Déposez un contrat, une réservation, un connaissement ou un e-mail')}
       </h1>
-      <p className="mt-2 max-w-[56ch] text-[14px] text-muted">
+      <p className="mt-2 max-w-[56ch] text-[15px] text-muted">
         {t('TradeDesk reads it, finds the deal and prepares the updates for you to check.', 'TradeDesk le lit, retrouve l’affaire et prépare les mises à jour que vous vérifiez.')}
       </p>
 
       {presetDeal ? (
         dealRef ? (
-          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-accent-soft px-4 py-1.5 text-[13px] text-accent">
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-accent-soft px-4 py-1.5 text-[14px] text-accent">
             <span>{t(`Files dropped here will be linked to deal ${dealRef}`, `Les fichiers déposés ici seront rattachés à l’affaire ${dealRef}`)}</span>
             <Link href={routes.inbox()} className="font-semibold underline-offset-2 hover:underline">
               {t('Do not pre-assign', 'Ne pas pré-affecter')}
             </Link>
           </div>
         ) : (
-          <div className="mt-4 rounded-full bg-wait-soft px-4 py-1.5 text-[13px] text-wait">{t('The deal in the link was not found; files will be matched automatically.', 'L’affaire du lien est introuvable ; les fichiers seront rattachés automatiquement.')}</div>
+          <div className="mt-4 rounded-full bg-wait-soft px-4 py-1.5 text-[14px] text-wait">{t('The deal in the link was not found; files will be matched automatically.', 'L’affaire du lien est introuvable ; les fichiers seront rattachés automatiquement.')}</div>
         )
       ) : null}
 
       {busy ? (
-        <div role="status" className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-info">
+        <div role="status" className="mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-info">
           {t(`Reading ${busy} file(s)…`, `Lecture de ${busy} fichier(s)…`)}
         </div>
       ) : null}
 
       <div className={cx('mt-6 flex w-full flex-col items-stretch gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:justify-center', busy > 0 && 'opacity-60')}>
         {phone ? (
-          <Button variant="primary" className="h-12 text-[15px] sm:h-10 sm:text-[14px]" icon={<Camera size={18} />} disabled={!!busy} onClick={() => cameraRef.current?.click()}>
+          <Button variant="primary" className="h-12 text-[16px] sm:h-10 sm:text-[15px]" icon={<Camera size={18} />} disabled={!!busy} onClick={() => cameraRef.current?.click()}>
             {t('Photograph a document', 'Photographier un document')}
           </Button>
         ) : null}
@@ -304,8 +304,8 @@ function DropZone({ busy, phone, onFiles, onPaste, presetDeal, dealRef }: { busy
         </Button>
         <EmailImportButton className={phone ? 'h-11 sm:h-10' : undefined} />
       </div>
-      <p className="mt-5 text-[12.5px] text-muted">{t('PDF, JPEG, PNG, Word, Excel, CSV or e-mail (EML), up to 25 MB each', 'PDF, JPEG, PNG, Word, Excel, CSV ou e-mail (EML), 25 Mo maximum par fichier')}</p>
-      {drive ? <p className="mt-1 text-[12.5px] text-muted">{t('Originals are also kept in your Google Drive.', 'Les originaux sont aussi gardés dans votre Google Drive.')}</p> : null}
+      <p className="mt-5 text-[13.5px] text-muted">{t('PDF, JPEG, PNG, Word, Excel, CSV or e-mail (EML), up to 25 MB each', 'PDF, JPEG, PNG, Word, Excel, CSV ou e-mail (EML), 25 Mo maximum par fichier')}</p>
+      {drive ? <p className="mt-1 text-[13.5px] text-muted">{t('Originals are also kept in your Google Drive.', 'Les originaux sont aussi gardés dans votre Google Drive.')}</p> : null}
 
       <input ref={inputRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => take(e.target)} />
       {phone ? <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('Photograph a document', 'Photographier un document')} onChange={(e) => take(e.target)} /> : null}
@@ -327,12 +327,12 @@ function ReviewRow({ review: r }: { review: ExtractionReview }) {
       <Link href={routes.review(r.extraction_id)} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3.5 gap-y-2.5 px-4 py-3.5 transition-colors hover:bg-canvas/60 sm:items-center sm:px-5">
         <FileGlyph name={doc?.original_filename ?? null} />
         <div className="min-w-0">
-          <div className="break-words text-[14px] font-medium leading-snug text-ink">{doc?.original_filename ?? t('Message', 'Message')}</div>
-          <div className="mt-0.5 text-[12.5px] text-muted">
+          <div className="break-words text-[15px] font-medium leading-snug text-ink">{doc?.original_filename ?? t('Message', 'Message')}</div>
+          <div className="mt-0.5 text-[13.5px] text-muted">
             {what}, {fmtRelative(r.extraction_date.slice(0, 10), today, lang)}
           </div>
           {r.injection_warnings.length ? (
-            <div className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-medium text-alert">
+            <div className="mt-1 inline-flex items-center gap-1 text-[13.5px] font-medium text-alert">
               <ShieldAlert size={13} />
               {t('Suspicious instructions found', 'Instructions suspectes trouvées')}
             </div>
@@ -341,9 +341,9 @@ function ReviewRow({ review: r }: { review: ExtractionReview }) {
         <ChevronRight size={18} aria-hidden className="col-start-3 row-start-1 mt-2 text-faint sm:hidden" />
         <div className="col-span-2 col-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:flex-nowrap sm:justify-end">
           <MatchBadge level={r.match_level} />
-          {dealRef ? <span className="whitespace-nowrap text-[13px] font-medium text-ink-2">{dealRef}</span> : r.match_level === 'multiple' && r.candidate_deal_ids.length > 1 ? <span className="whitespace-nowrap text-[13px] text-muted">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} affaires`)}</span> : null}
+          {dealRef ? <span className="whitespace-nowrap text-[14px] font-medium text-ink-2">{dealRef}</span> : r.match_level === 'multiple' && r.candidate_deal_ids.length > 1 ? <span className="whitespace-nowrap text-[14px] text-muted">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} affaires`)}</span> : null}
           <span className="sr-only sm:hidden">{t('Review', 'Vérifier')}</span>
-          <span className="ml-2 hidden h-8 items-center rounded-[var(--radius-control)] bg-accent-soft px-3 text-[13px] font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-on-solid sm:inline-flex">
+          <span className="ml-2 hidden h-8 items-center rounded-[var(--radius-control)] bg-accent-soft px-3 text-[14px] font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-on-solid sm:inline-flex">
             {t('Review', 'Vérifier')}
           </span>
         </div>
@@ -384,14 +384,14 @@ function ActivityRow({ job }: { job: ProcessingJob }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="min-w-0 break-words text-[14px] font-medium text-ink">{job.filename ?? t('Message', 'Message')}</span>
+          <span className="min-w-0 break-words text-[15px] font-medium text-ink">{job.filename ?? t('Message', 'Message')}</span>
           {duplicate ? <Badge tone="info">{t('Already in TradeDesk', 'Déjà dans TradeDesk')}</Badge> : running ? null : <Badge tone={st.tone}>{l(st.label)}</Badge>}
         </div>
         <div className="mt-1">
           {running ? (
             <JobProgress steps={job.steps} running />
           ) : duplicate ? (
-            <div className="text-[13px] text-muted">
+            <div className="text-[14px] text-muted">
               {t('Nothing was created. ', 'Rien n’a été créé. ')}
               {doc?.deal_id ? (
                 <Link href={routes.deal(doc.deal_id, 'documents')} className="font-medium text-accent hover:underline">
@@ -410,10 +410,10 @@ function ActivityRow({ job }: { job: ProcessingJob }) {
             </div>
           ) : (
             <div className="flex flex-col gap-1">
-              {job.last_error ? <p className="text-[13px] text-ink-2">{translateError(job.last_error, lang)}</p> : null}
+              {job.last_error ? <p className="text-[14px] text-ink-2">{translateError(job.last_error, lang)}</p> : null}
               {job.steps.some((s) => s.status === 'failed') ? <JobProgress steps={job.steps} running={false} /> : null}
               {job.status === 'retry_scheduled' && job.next_retry_at ? (
-                <p className="text-[12.5px] text-muted">
+                <p className="text-[13.5px] text-muted">
                   {t(
                     `Next automatic try at ${new Date(job.next_retry_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}, attempt ${job.attempts}`,
                     `Prochain essai automatique à ${new Date(job.next_retry_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}, essai ${job.attempts}`,
@@ -456,21 +456,21 @@ function Samples({ busy, onTry }: { busy: boolean; onTry: (file: string) => void
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1">
           <div className="text-heading font-semibold text-ink">{t('Sample documents (fictional)', 'Documents d’exemple (fictifs)')}</div>
-          <div className="text-[13px] text-muted">{t(`${SAMPLE_FILES.length} scenarios to see each automation`, `${SAMPLE_FILES.length} scénarios pour voir chaque automatisme`)}</div>
+          <div className="text-[14px] text-muted">{t(`${SAMPLE_FILES.length} scenarios to see each automation`, `${SAMPLE_FILES.length} scénarios pour voir chaque automatisme`)}</div>
         </div>
         <ChevronDown size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t border-line px-4 pb-3 pt-3 sm:px-5">
-        <p className="mb-2 max-w-[75ch] text-[13px] text-muted">
+        <p className="mb-2 max-w-[75ch] text-[14px] text-muted">
           {t('Try them in this order. “Try” reads the file straight away; you can also download it and drop it above.', 'Essayez-les dans cet ordre. « Essayer » lit le fichier tout de suite ; vous pouvez aussi le télécharger puis le déposer ci-dessus.')}
         </p>
         <ol className="divide-y divide-line">
           {SAMPLE_FILES.map((s) => (
             <li key={`${s.order}-${s.file}`} className="flex items-start gap-3 py-3 sm:items-center">
-              <span className="mt-[1px] w-5 shrink-0 text-right text-[12.5px] font-medium text-faint font-tabular sm:mt-0">{s.order}</span>
+              <span className="mt-[1px] w-5 shrink-0 text-right text-[13.5px] font-medium text-faint font-tabular sm:mt-0">{s.order}</span>
               <div className="min-w-0 flex-1">
-                <div className="break-all text-[13.5px] font-medium text-ink-2">{s.file}</div>
-                <div className="text-[13px] text-muted">{s.scenario[lang]}</div>
+                <div className="break-all text-[14.5px] font-medium text-ink-2">{s.file}</div>
+                <div className="text-[14px] text-muted">{s.scenario[lang]}</div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <Button size="sm" variant="subtle" icon={<Play size={13} />} disabled={busy} onClick={() => onTry(s.file)}>

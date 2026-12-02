@@ -204,7 +204,7 @@ function TrackingScreen() {
               description={filterLabel ? undefined : t('Select a voyage to see it on the map and in detail.', 'Sélectionnez un voyage pour le voir sur la carte et en détail.')}
               action={
                 filterLabel ? (
-                  <span className="flex items-center gap-2 text-[13px] text-ink-2">
+                  <span className="flex items-center gap-2 text-[14px] text-ink-2">
                     <span>
                       {filterLabel} ({shown.length})
                     </span>
@@ -213,7 +213,7 @@ function TrackingScreen() {
                     </Button>
                   </span>
                 ) : (
-                  <span className="text-[13px] text-muted font-tabular">{t(`${voyages.length} voyages`, `${voyages.length} voyages`)}</span>
+                  <span className="text-[14px] text-muted font-tabular">{t(`${voyages.length} voyages`, `${voyages.length} voyages`)}</span>
                 )
               }
             >
@@ -251,7 +251,7 @@ function TrackingScreen() {
       {updateInfo ? <TrackingUpdateForm key={`${updateInfo.shipment.shipment_id}-${updateInfo.shipment.record_version}`} info={updateInfo} open onClose={() => setUpdateFor(null)} /> : null}
 
       <Modal open={anyVessel} onClose={() => setAnyVessel(false)} title={t('Track any vessel', "Suivre n'importe quel navire")} width="lg">
-        <p className="mb-3 text-[13.5px] text-ink-2">
+        <p className="mb-3 text-[14.5px] text-ink-2">
           {t('Enter the IMO number (7 digits) or the MMSI (9 digits) of any ship to see its latest AIS position. Nothing is saved.', "Saisissez le numéro IMO (7 chiffres) ou le MMSI (9 chiffres) d'un navire pour voir sa dernière position AIS. Rien n'est enregistré.")}
         </p>
         <TrackAnyVessel />
@@ -287,7 +287,7 @@ function useWhen(v: VoyageInfo): { main: string; sub: string | null; subTone: 'm
 
 function VoyageList({ voyages, selectedId, onSelect }: { voyages: VoyageInfo[]; selectedId: string | null; onSelect: (id: string) => void }) {
   const { t } = useT();
-  if (!voyages.length) return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-8 text-center text-[13.5px] text-muted ring-1 ring-line">{t('No voyage matches this filter.', 'Aucun voyage ne correspond à ce filtre.')}</p>;
+  if (!voyages.length) return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-8 text-center text-[14.5px] text-muted ring-1 ring-line">{t('No voyage matches this filter.', 'Aucun voyage ne correspond à ce filtre.')}</p>;
   return (
     <Card padded={false} className="overflow-hidden">
       <ul className="divide-y divide-line">
@@ -318,30 +318,30 @@ function VoyageRow({ v, selected, onSelect }: { v: VoyageInfo; selected: boolean
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ background: STATUS_COLOR[v.status] }} />
-            <span className="min-w-0 break-words text-[14px] font-semibold text-ink md:truncate">{v.effective.vessel_name ?? t('Vessel not named', 'Navire non nommé')}</span>
+            <span className="min-w-0 break-words text-[15px] font-semibold text-ink md:truncate">{v.effective.vessel_name ?? t('Vessel not named', 'Navire non nommé')}</span>
           </div>
-          <div className="mt-0.5 truncate pl-4 text-[12.5px] text-muted">
+          <div className="mt-0.5 truncate pl-4 text-[13.5px] text-muted">
             {l(VOYAGE_STATUS_LABEL[v.status])}
             {v.deal ? `, ${v.deal.deal_reference}` : ''}
           </div>
         </div>
         <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:col-start-2 md:row-start-1">
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
             <span className="truncate text-ink-2" title={`${ports.from} → ${ports.to}${ports.via ? ` (via ${ports.via})` : ''}`}>
               <span className="font-medium text-ink">{ports.from}</span>
               <span className="px-1.5 text-faint">→</span>
               <span className="font-medium text-ink">{ports.to}</span>
             </span>
-            {ports.via ? <span className="shrink-0 text-[12.5px] text-muted xl:hidden 2xl:inline">{t(`via ${ports.via}`, `via ${ports.via}`)}</span> : !v.routing.route ? <span className="shrink-0 text-[12.5px] text-wait">{t('Route unknown', 'Route inconnue')}</span> : null}
+            {ports.via ? <span className="shrink-0 text-[13.5px] text-muted xl:hidden 2xl:inline">{t(`via ${ports.via}`, `via ${ports.via}`)}</span> : !v.routing.route ? <span className="shrink-0 text-[13.5px] text-wait">{t('Route unknown', 'Route inconnue')}</span> : null}
           </div>
           <RouteProgress info={v} className="mt-2.5" />
         </div>
         <div className="text-right md:col-start-3">
-          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap text-[13.5px] font-medium text-ink">
+          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap text-[14.5px] font-medium text-ink">
             {when.main}
             {!v.arrived && v.departed ? <SlipBadge days={v.eta.slipDays} alertDays={settings.tracking.eta_slip_alert_days} /> : null}
           </div>
-          {when.sub ? <div className={cx('mt-0.5 whitespace-nowrap text-[12.5px]', when.subTone === 'alert' ? 'font-medium text-alert' : when.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{when.sub}</div> : null}
+          {when.sub ? <div className={cx('mt-0.5 whitespace-nowrap text-[13.5px]', when.subTone === 'alert' ? 'font-medium text-alert' : when.subTone === 'wait' ? 'text-wait' : 'text-muted')}>{when.sub}</div> : null}
         </div>
         <ChevronRight size={16} aria-hidden className={cx('hidden md:block', selected ? 'text-accent' : 'text-faint')} />
       </button>

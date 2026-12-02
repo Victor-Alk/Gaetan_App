@@ -34,7 +34,7 @@ function Qty({ signed, pending, unit }: { signed: number; pending: number; unit:
   return (
     <>
       <span className="text-ink">{fmtQty(signed, unit, lang)}</span>
-      {pending ? <span className="block text-[12.5px] text-muted">{t(`+ ${fmtQty(pending, unit, lang)} not signed`, `+ ${fmtQty(pending, unit, lang)} non signé`)}</span> : null}
+      {pending ? <span className="block text-[13.5px] text-muted">{t(`+ ${fmtQty(pending, unit, lang)} not signed`, `+ ${fmtQty(pending, unit, lang)} non signé`)}</span> : null}
     </>
   );
 }
@@ -49,17 +49,17 @@ function Position({ open, withPending, unit }: { open: number; withPending: numb
       {open > 0 ? (
         <span className="text-ink">
           <span className="font-semibold">{t(`Long ${q(open)}`, `Long de ${q(open)}`)}</span>
-          <span className="block text-[12.5px] text-muted">{t('bought, still to sell', 'acheté, encore à vendre')}</span>
+          <span className="block text-[13.5px] text-muted">{t('bought, still to sell', 'acheté, encore à vendre')}</span>
         </span>
       ) : open < 0 ? (
         <span className="text-ink">
           <span className="font-semibold">{t(`Short ${q(open)}`, `Court de ${q(open)}`)}</span>
-          <span className="block text-[12.5px] text-muted">{t('sold, still to buy', 'vendu, encore à acheter')}</span>
+          <span className="block text-[13.5px] text-muted">{t('sold, still to buy', 'vendu, encore à acheter')}</span>
         </span>
       ) : (
         <span className="font-semibold text-ink">{t('Flat', 'Équilibré')}</span>
       )}
-      {withPending !== open ? <span className="block text-[12.5px] text-muted">{t(`with unsigned: ${words(withPending)}`, `avec le non signé : ${words(withPending)}`)}</span> : null}
+      {withPending !== open ? <span className="block text-[13.5px] text-muted">{t(`with unsigned: ${words(withPending)}`, `avec le non signé : ${words(withPending)}`)}</span> : null}
     </>
   );
 }
@@ -86,7 +86,7 @@ export function PositionsReport() {
         {rows.length ? (
           <Card padded={false}>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full text-[13.5px]">
+              <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="border-b border-line text-left">
                     <th className={cx(TH, 'sticky left-0 z-10 bg-surface')}>{t('Commodity', 'Marchandise')}</th>
@@ -103,7 +103,7 @@ export function PositionsReport() {
                     <tr key={`${r.commodity_id}|${r.unit}`} className="border-b border-line last:border-0">
                       <td className={cx(TD, 'sticky left-0 z-[1] min-w-[11rem] bg-surface')}>
                         <span className="font-medium text-ink">{name(r.commodity_id)}</span>
-                        <span className="block text-[12.5px] text-muted">{t(`in ${r.unit}`, `en ${r.unit}`)}</span>
+                        <span className="block text-[13.5px] text-muted">{t(`in ${r.unit}`, `en ${r.unit}`)}</span>
                       </td>
                       <td className={cx(TD, 'whitespace-nowrap text-right font-tabular')}>
                         <Qty signed={r.boughtSigned} pending={r.boughtPending} unit={r.unit} />
@@ -149,7 +149,7 @@ export function PositionsReport() {
         {exposure.length ? (
           <Card padded={false}>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full text-[13.5px]">
+              <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="border-b border-line text-left">
                     <th className={cx(TH, 'sticky left-0 z-10 bg-surface')}>{t('Customer', 'Client')}</th>
@@ -178,10 +178,10 @@ export function PositionsReport() {
                             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken" role="meter" aria-valuenow={Math.round(e.usedPct)} aria-valuemin={0} aria-valuemax={100}>
                               <div className={cx('h-full rounded-full', e.usedPct > 100 ? 'bg-alert' : e.usedPct >= 80 ? 'bg-wait' : 'bg-ok')} style={{ width: `${Math.min(100, e.usedPct)}%` }} />
                             </div>
-                            <span className={cx('w-12 text-right font-tabular text-[12.5px]', e.usedPct > 100 ? 'font-semibold text-alert' : 'text-ink-2')}>{fmtNumber(e.usedPct, lang, 0)} %</span>
+                            <span className={cx('w-12 text-right font-tabular text-[13.5px]', e.usedPct > 100 ? 'font-semibold text-alert' : 'text-ink-2')}>{fmtNumber(e.usedPct, lang, 0)} %</span>
                           </div>
                         ) : e.limit !== null ? (
-                          <span className="text-[12.5px] text-muted">{t(`Not compared (limit in ${e.limitCurrency ?? '?'})`, `Non comparé (limite en ${e.limitCurrency ?? '?'})`)}</span>
+                          <span className="text-[13.5px] text-muted">{t(`Not compared (limit in ${e.limitCurrency ?? '?'})`, `Non comparé (limite en ${e.limitCurrency ?? '?'})`)}</span>
                         ) : (
                           <span className="text-faint">—</span>
                         )}
@@ -193,7 +193,7 @@ export function PositionsReport() {
             </div>
           </Card>
         ) : (
-          <p className="text-[13.5px] text-muted">{t('No customer exposure.', 'Aucune exposition client.')}</p>
+          <p className="text-[14.5px] text-muted">{t('No customer exposure.', 'Aucune exposition client.')}</p>
         )}
       </Section>
     </div>

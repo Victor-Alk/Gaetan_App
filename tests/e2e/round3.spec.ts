@@ -41,14 +41,15 @@ test('a phone number opens WhatsApp, not the dialler', async ({ page }) => {
   await expect(page.locator('a[href^="tel:"]').first()).toBeVisible();
 });
 
-test('the theme switch turns the app light and back', async ({ page }) => {
+test('the app opens light; the theme switch turns it dark and back', async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('button', { name: 'Passer au thème clair' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Passer au thème sombre' }).click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Passer au thème clair' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
 });
 
 test('reference prices show the exchange rates and the official CCA suggestion', async ({ page }) => {

@@ -44,7 +44,7 @@ function useLocation() {
 function Count({ n, tone }: { n: number; tone: 'alert' | 'quiet' | 'light' }) {
   if (!n) return null;
   return (
-    <span className={cx('min-w-[20px] rounded-full px-1.5 text-center text-[11.5px] font-semibold font-tabular leading-5', tone === 'alert' ? 'bg-alert text-on-solid' : tone === 'light' ? 'bg-sidebar-2 text-sidebar-ink ring-1 ring-inset ring-line' : 'bg-sunken text-ink-2')}>{n}</span>
+    <span className={cx('min-w-[20px] rounded-full px-1.5 text-center text-[12.5px] font-semibold font-tabular leading-5', tone === 'alert' ? 'bg-alert text-on-solid' : tone === 'light' ? 'bg-sidebar-2 text-sidebar-ink ring-1 ring-inset ring-line' : 'bg-sunken text-ink-2')}>{n}</span>
   );
 }
 
@@ -67,7 +67,7 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
               className={cx(
-                'group relative flex items-center gap-3 rounded-[12px] px-3 py-2 text-[14px] transition-colors',
+                'group relative flex items-center gap-3 rounded-[12px] px-3 py-2 text-[15px] transition-colors',
                 active ? 'bg-sidebar-2 text-sidebar-ink ring-1 ring-inset ring-line' : 'text-sidebar-muted hover:bg-sidebar-2/60 hover:text-sidebar-ink',
               )}
             >
@@ -87,7 +87,7 @@ function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2.5 px-3">
       <BrandMark size={30} />
-      <div className="text-[16.5px] font-medium tracking-[-0.02em] text-sidebar-ink">TradeDesk</div>
+      <div className="text-[17px] font-medium tracking-[-0.02em] text-sidebar-ink">TradeDesk</div>
     </Link>
   );
 }
@@ -134,7 +134,7 @@ function WorkspaceTag() {
   const { workspace } = useWorkspace();
   const { t } = useT();
   return (
-    <Link href="/settings/?tab=workspace" className="mx-3 block rounded-[14px] px-3 py-2.5 text-[12.5px] text-sidebar-ink ring-1 ring-inset ring-line hover:bg-sidebar-2">
+    <Link href="/settings/?tab=workspace" className="mx-3 block rounded-[14px] px-3 py-2.5 text-[13.5px] text-sidebar-ink ring-1 ring-inset ring-line hover:bg-sidebar-2">
       {workspace === 'demo' ? (
         <>
           <div className="font-medium text-wait">{t('Demonstration', 'Démonstration')}</div>
@@ -169,10 +169,10 @@ function InstallEntry() {
   const { installed, canPrompt, iosHint, install } = useInstallPrompt();
   if (installed || (!canPrompt && !iosHint)) return null;
   return (
-    <div className="mx-3 rounded-[14px] bg-sidebar-2 px-3 py-3 text-[13px] text-sidebar-ink ring-1 ring-inset ring-line">
+    <div className="mx-3 rounded-[14px] bg-sidebar-2 px-3 py-3 text-[14px] text-sidebar-ink ring-1 ring-inset ring-line">
       <div className="font-medium">{t('Install TradeDesk on this phone', 'Installer TradeDesk sur ce téléphone')}</div>
       {canPrompt ? (
-        <button type="button" onClick={() => void install()} className="bg-lagoon mt-2 inline-flex h-9 items-center rounded-full px-4 text-[13px] font-semibold text-on-solid">
+        <button type="button" onClick={() => void install()} className="bg-lagoon mt-2 inline-flex h-9 items-center rounded-full px-4 text-[14px] font-semibold text-on-solid">
           {t('Install', 'Installer')}
         </button>
       ) : (
@@ -219,14 +219,14 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
         const active = current?.key === s.key;
         const n = s.badge ? badges[s.badge] : 0;
         return (
-          <Link key={s.key} href={s.href} aria-current={active ? 'page' : undefined} className={cx('relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11.5px]', active ? 'text-accent' : 'text-muted')}>
+          <Link key={s.key} href={s.href} aria-current={active ? 'page' : undefined} className={cx('relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[12.5px]', active ? 'text-accent' : 'text-muted')}>
             <Icon size={21} strokeWidth={active ? 2.1 : 1.8} />
             {s.key === 'documents' ? t('Add', 'Ajouter') : t(s.en, s.fr)}
-            {n ? <span className={cx('absolute right-[18%] top-1 min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-semibold leading-[18px] text-on-solid', s.badge === 'overdue' ? 'bg-alert' : 'bg-accent')}>{n}</span> : null}
+            {n ? <span className={cx('absolute right-[18%] top-1 min-w-[18px] rounded-full px-1 text-center text-[12px] font-semibold leading-[18px] text-on-solid', s.badge === 'overdue' ? 'bg-alert' : 'bg-accent')}>{n}</span> : null}
           </Link>
         );
       })}
-      <button type="button" onClick={onMenu} className="flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11.5px] text-muted">
+      <button type="button" onClick={onMenu} className="flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[12.5px] text-muted">
         <Menu size={21} strokeWidth={1.8} />
         {t('More', 'Plus')}
       </button>
@@ -253,10 +253,10 @@ function SectionTabs() {
             key={p.href}
             href={p.href}
             aria-current={active ? 'page' : undefined}
-            className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors', active ? 'bg-raised text-ink ring-1 ring-inset ring-line-strong' : 'text-muted hover:bg-raised/60 hover:text-ink-2')}
+            className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[14.5px] transition-colors', active ? 'bg-raised text-ink ring-1 ring-inset ring-line-strong' : 'text-muted hover:bg-raised/60 hover:text-ink-2')}
           >
             {t(p.en, p.fr)}
-            {n ? <span className={cx('rounded-full px-1.5 text-[11px] font-semibold font-tabular', p.badge === 'quotes' ? 'bg-wait-soft text-wait' : 'bg-accent-soft text-accent')}>{n}</span> : null}
+            {n ? <span className={cx('rounded-full px-1.5 text-[12px] font-semibold font-tabular', p.badge === 'quotes' ? 'bg-wait-soft text-wait' : 'bg-accent-soft text-accent')}>{n}</span> : null}
           </Link>
         );
       })}
@@ -285,17 +285,17 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
-        className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-surface/70 px-4 text-left text-[13.5px] text-faint ring-1 ring-inset ring-line hover:ring-line-strong sm:max-w-md"
+        className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-surface/70 px-4 text-left text-[14.5px] text-faint ring-1 ring-inset ring-line hover:ring-line-strong sm:max-w-md"
         aria-label={t('Search', 'Rechercher')}
       >
-        <Search size={16} className="text-muted" />
+        <Search size={16} className="shrink-0 text-muted" />
         <span className="truncate">{t('Search a deal, a B/L, a container, a company…', 'Chercher une affaire, un B/L, un conteneur, une société…')}</span>
-        <kbd className="ml-auto hidden rounded-md bg-sunken px-1.5 text-[11px] text-muted sm:inline">⌘K</kbd>
+        <kbd className="ml-auto hidden rounded-md bg-sunken px-1.5 text-[12px] text-muted sm:inline">⌘K</kbd>
       </button>
       <div className="ml-auto flex items-center gap-2">
         <SyncPill />
         <ThemeToggle />
-        <div className="inline-flex rounded-full bg-sunken p-0.5 text-[12px] ring-1 ring-inset ring-line" role="group" aria-label="Langue / Language">
+        <div className="inline-flex rounded-full bg-sunken p-0.5 text-[13px] ring-1 ring-inset ring-line" role="group" aria-label="Langue / Language">
           {(['fr', 'en'] as const).map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLanguage(l)} className={cx('rounded-full px-2.5 py-1 font-semibold uppercase', lang === l ? 'bg-raised text-ink shadow-sm' : 'text-muted')}>
               {l}
@@ -314,12 +314,12 @@ function Banners() {
   return (
     <>
       {saveError ? (
-        <div className="no-print bg-alert px-4 py-2 text-center text-[13px] text-on-solid lg:px-8">
+        <div className="no-print bg-alert px-4 py-2 text-center text-[14px] text-on-solid lg:px-8">
           {t('This browser is not saving your changes (storage blocked or full). Download a backup in Settings.', "Ce navigateur n'enregistre pas vos modifications (stockage bloqué ou plein). Téléchargez une sauvegarde dans Paramètres.")}
         </div>
       ) : null}
       {workspace === 'demo' ? (
-        <div className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-wait/20 bg-wait-soft px-4 py-1.5 text-[12.5px] text-wait lg:px-8">
+        <div className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-wait/20 bg-wait-soft px-4 py-1.5 text-[13.5px] text-wait lg:px-8">
           <FlaskConical size={14} />
           <span>{t('Demonstration: every company, vessel and amount is fictional.', 'Démonstration : sociétés, navires et montants sont fictifs.')}</span>
           {meta.createdOn !== today ? (
@@ -342,7 +342,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useDailyFx();
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-[13px] text-muted" role="status">
+      <div className="flex min-h-screen items-center justify-center text-[14px] text-muted" role="status">
         Loading TradeDesk…
       </div>
     );

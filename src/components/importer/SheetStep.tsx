@@ -47,8 +47,8 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
                     {on ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium text-ink">{s.name}</span>
-                    <span className="block text-[12.5px] text-muted">
+                    <span className="block truncate text-[15px] font-medium text-ink">{s.name}</span>
+                    <span className="block text-[13.5px] text-muted">
                       {t(`${n} filled row(s)`, `${n} ligne(s) remplie(s)`)}
                       {s.hidden ? t(', hidden in Excel', ', masquée dans Excel') : ''}
                     </span>
@@ -70,9 +70,9 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
       >
         {rows.length ? (
           <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
-            <table className="w-full border-collapse text-[13px]">
+            <table className="w-full border-collapse text-[14px]">
               <thead>
-                <tr className="text-[11.5px] text-faint">
+                <tr className="text-[12.5px] text-faint">
                   <th className="w-14 px-2 py-1.5 text-right font-normal" />
                   {Array.from({ length: width }, (_, c) => (
                     <th key={c} className="px-2.5 py-1.5 text-left font-normal">
@@ -100,7 +100,7 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
                             onHeader(i);
                           }}
                           aria-label={t(`Row ${i + 1} holds the headings`, `La ligne ${i + 1} contient les intitulés`)}
-                          className={cx('inline-flex h-6 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] font-tabular', isHeader ? 'bg-accent font-semibold text-on-solid' : 'text-muted ring-1 ring-inset ring-line hover:ring-accent')}
+                          className={cx('inline-flex h-6 min-w-8 items-center justify-center rounded-full px-1.5 text-[13px] font-tabular', isHeader ? 'bg-accent font-semibold text-on-solid' : 'text-muted ring-1 ring-inset ring-line hover:ring-accent')}
                         >
                           {i + 1}
                         </button>
@@ -124,9 +124,9 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
             </table>
           </div>
         ) : (
-          <p className="text-[13.5px] text-muted">{t('This sheet is empty. Choose another sheet.', 'Cette feuille est vide. Choisissez une autre feuille.')}</p>
+          <p className="text-[14.5px] text-muted">{t('This sheet is empty. Choose another sheet.', 'Cette feuille est vide. Choisissez une autre feuille.')}</p>
         )}
-        <p className="mt-2.5 text-[12.5px] text-muted">
+        <p className="mt-2.5 text-[13.5px] text-muted">
           {t(`First ${shown.length} of ${rows.length} rows`, `${shown.length} premières lignes sur ${rows.length}`)}
           {hiddenCols ? t(`, first ${width} columns (${hiddenCols} more in the next step)`, `, ${width} premières colonnes (${hiddenCols} autres à l’étape suivante)`) : ''}.
         </p>

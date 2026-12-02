@@ -12,7 +12,7 @@ import { ConfidenceBadge, StepNav } from './parts';
 import { importText } from './translate';
 
 const SELECT =
-  'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 pr-8 text-[14px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
+  'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 pr-8 text-[15px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBack, onNext }: { rows: Cell[][]; headerRow: number; mapping: ColumnMapping[]; touched: Set<number>; onChange: (column: number, target: MappingTarget) => void; onBack: () => void; onNext: () => void }) {
   const { t, l, lang } = useT();
@@ -39,12 +39,12 @@ export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBac
           'TradeDesk propose un champ d’après l’intitulé et les valeurs. Changez n’importe quel choix ; une colonne ignorée peut quand même être gardée dans les notes de l’affaire (étape suivante).',
         )}
       >
-        <p className="mb-3 text-[13.5px] text-ink-2">
+        <p className="mb-3 text-[14.5px] text-ink-2">
           {t(`${used} of ${visible.length} columns will be imported.`, `${used} colonnes sur ${visible.length} seront importées.`)}
           {hiddenEmpty ? <span className="text-muted">{t(` ${hiddenEmpty} empty column(s) left out.`, ` ${hiddenEmpty} colonne(s) vide(s) laissée(s) de côté.`)}</span> : null}
         </p>
         <div className="rounded-[var(--radius-card)] panel">
-          <div className="hidden grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-6 border-b border-line px-5 py-2.5 text-[12.5px] text-muted md:grid">
+          <div className="hidden grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-6 border-b border-line px-5 py-2.5 text-[13.5px] text-muted md:grid">
             <span>{t('Your column', 'Votre colonne')}</span>
             <span>{t('TradeDesk field', 'Champ TradeDesk')}</span>
             <span>{t('Why', 'Pourquoi')}</span>
@@ -59,15 +59,15 @@ export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBac
                 <li key={m.column} className={cx('grid grid-cols-1 gap-x-6 gap-y-2.5 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.15fr)] md:items-start', m.target === 'ignore' && 'bg-canvas/40')}>
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2">
-                      <span className="shrink-0 text-[11.5px] text-faint font-tabular">{columnLetter(m.column)}</span>
-                      <span className={cx('min-w-0 break-words text-[14px] font-medium', m.header ? 'text-ink' : 'italic text-muted')}>{m.header || t('No heading', 'Sans intitulé')}</span>
+                      <span className="shrink-0 text-[12.5px] text-faint font-tabular">{columnLetter(m.column)}</span>
+                      <span className={cx('min-w-0 break-words text-[15px] font-medium', m.header ? 'text-ink' : 'italic text-muted')}>{m.header || t('No heading', 'Sans intitulé')}</span>
                     </div>
                     {samples.length ? (
-                      <div className="mt-0.5 truncate pl-5 text-[12.5px] text-muted" title={samples.map((c) => cellDisplay(c, lang)).join(', ')}>
+                      <div className="mt-0.5 truncate pl-5 text-[13.5px] text-muted" title={samples.map((c) => cellDisplay(c, lang)).join(', ')}>
                         {samples.map((c) => cellDisplay(c, lang)).join(', ')}
                       </div>
                     ) : (
-                      <div className="mt-0.5 pl-5 text-[12.5px] text-faint">{t('No values', 'Aucune valeur')}</div>
+                      <div className="mt-0.5 pl-5 text-[13.5px] text-faint">{t('No values', 'Aucune valeur')}</div>
                     )}
                   </div>
                   <div className="min-w-0">
@@ -88,14 +88,14 @@ export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBac
                         </optgroup>
                       ))}
                     </select>
-                    {def?.help ? <p className="mt-1 text-[12px] leading-snug text-muted">{l(def.help)}</p> : null}
+                    {def?.help ? <p className="mt-1 text-[13px] leading-snug text-muted">{l(def.help)}</p> : null}
                     {takenFrom ? (
-                      <p className="mt-1 text-[12px] leading-snug text-wait">
+                      <p className="mt-1 text-[13px] leading-snug text-wait">
                         {t(`Also chosen for “${takenFrom}”: in each row the first filled column is used.`, `Aussi choisi pour « ${takenFrom} » : dans chaque ligne, la première colonne remplie est utilisée.`)}
                       </p>
                     ) : null}
                   </div>
-                  <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 text-[12.5px] leading-snug text-muted md:pt-2">
+                  <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 text-[13.5px] leading-snug text-muted md:pt-2">
                     {mine ? <Badge tone="neutral">{t('Your choice', 'Votre choix')}</Badge> : m.target === 'ignore' ? <Badge tone="na">{t('Ignored', 'Ignorée')}</Badge> : <ConfidenceBadge confidence={m.confidence} />}
                     {mine ? null : <span className="min-w-0 flex-1">{reasonText(m.reason)}</span>}
                   </div>
@@ -105,7 +105,7 @@ export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBac
           </ul>
         </div>
         {!hasIdentity ? (
-          <p className="mt-3 text-[13px] text-wait">{t('No column gives the supplier or the customer: the deals would have no counterparty.', 'Aucune colonne ne donne le fournisseur ou le client : les affaires n’auraient pas de contrepartie.')}</p>
+          <p className="mt-3 text-[14px] text-wait">{t('No column gives the supplier or the customer: the deals would have no counterparty.', 'Aucune colonne ne donne le fournisseur ou le client : les affaires n’auraient pas de contrepartie.')}</p>
         ) : null}
       </Section>
       <StepNav sticky onBack={onBack} onNext={onNext} nextDisabled={!used} note={t('Nothing is saved yet.', 'Rien n’est encore enregistré.')} />

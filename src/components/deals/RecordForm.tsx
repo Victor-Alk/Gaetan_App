@@ -40,7 +40,7 @@ export function vocabOptions<K extends string>(v: { labels: Record<K, Label> }, 
   return (Object.keys(v.labels) as K[]).filter((k) => !only || only.includes(k)).map((k) => ({ value: k, label: v.labels[k] }));
 }
 
-const INPUT = 'h-9 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-[13.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
+const INPUT = 'h-9 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-[14.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 /** A port: pick from the UN/LOCODE list or type any name. */
 export function PortInput({ label: lab, value, onChange, hint }: { label: ReactNode; value: string | null | undefined; onChange: (v: string | null) => void; hint?: ReactNode }) {
@@ -49,7 +49,7 @@ export function PortInput({ label: lab, value, onChange, hint }: { label: ReactN
   const known = value ? portLabel(value) : '';
   return (
     <FieldShell label={lab} htmlFor={id} hint={hint ?? (value && known !== value ? known : undefined)}>
-      <input id={id} list={listId} className={cx(INPUT, 'font-mono text-[12.5px]')} value={value ?? ''} onChange={(e) => onChange(e.target.value.trim() === '' ? null : e.target.value)} autoComplete="off" />
+      <input id={id} list={listId} className={cx(INPUT, 'font-mono text-[13.5px]')} value={value ?? ''} onChange={(e) => onChange(e.target.value.trim() === '' ? null : e.target.value)} autoComplete="off" />
       <datalist id={listId}>
         {PORTS.map((p) => (
           <option key={p.code} value={p.code}>
@@ -226,7 +226,7 @@ export function RecordFormModal<T extends VersionedTable>({
       }
     >
       <div className="flex flex-col gap-3">
-        {intro ? <div className="text-[13px] text-ink-2">{intro}</div> : null}
+        {intro ? <div className="text-[14px] text-ink-2">{intro}</div> : null}
         <ErrorNotice error={error} onReload={reload} />
         <FieldGrid fields={fields} values={values} errors={errors} onChange={(k, v) => setValues((prev) => ({ ...prev, [k]: v }))} />
         {extra ? extra(values) : null}

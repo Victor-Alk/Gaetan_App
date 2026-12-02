@@ -78,7 +78,7 @@ Vos données restent dans ce navigateur : **téléchargez une sauvegarde réguli
 
 ## Nouveautés (version 0.3)
 
-- **Nouveau look** : thème sombre par défaut, thème clair avec le bouton soleil/lune en haut à droite.
+- **Nouveau look** : fond clair et texte bien lisible ; thème sombre, si vous le préférez, avec le bouton lune en haut à droite.
 - **Photos des partenaires** : sur la page d'un client ou d'un fournisseur, touchez l'appareil photo
   sur son logo (ou sur un contact) et choisissez une image. Elle apparaît partout dans l'application.
 - **WhatsApp** : toucher un numéro ouvre WhatsApp. Dans « Préparer une relance », le bouton

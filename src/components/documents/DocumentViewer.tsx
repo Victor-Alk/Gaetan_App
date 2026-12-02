@@ -66,13 +66,13 @@ export function DocumentViewer({ document: doc, height = 480 }: DocumentViewerPr
   const toolbarExtras = (
     <>
       {loaded.state === 'ready' ? (
-        <a href={loaded.url} download={doc.original_filename ?? loaded.file.name ?? 'document'} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[13px] font-medium text-ink-2 hover:bg-surface/80" title={t('Download the original', 'Télécharger l’original')}>
+        <a href={loaded.url} download={doc.original_filename ?? loaded.file.name ?? 'document'} className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[14px] font-medium text-ink-2 hover:bg-surface/80" title={t('Download the original', 'Télécharger l’original')}>
           <Download size={14} />
           <span className="hidden sm:inline">{t('Download', 'Télécharger')}</span>
         </a>
       ) : null}
       {drive ? (
-        <a href={drive} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[13px] font-medium text-accent hover:bg-accent-soft">
+        <a href={drive} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-[14px] font-medium text-accent hover:bg-accent-soft">
           <ExternalLink size={14} />
           {t('Open in Google Drive', 'Ouvrir dans Google Drive')}
         </a>
@@ -91,7 +91,7 @@ export function DocumentViewer({ document: doc, height = 480 }: DocumentViewerPr
         <Centered>
           <FileX2 size={22} />
           <span className="font-medium text-ink-2">{drive ? t('The file is in Google Drive', 'Le fichier est dans Google Drive') : t('Demonstration record: no file attached', 'Enregistrement de démonstration : aucun fichier joint')}</span>
-          {drive ? toolbarExtras : <span className="max-w-xs text-[12px]">{t('Only the details recorded in TradeDesk are available.', 'Seules les informations enregistrées dans TradeDesk sont disponibles.')}</span>}
+          {drive ? toolbarExtras : <span className="max-w-xs text-[13px]">{t('Only the details recorded in TradeDesk are available.', 'Seules les informations enregistrées dans TradeDesk sont disponibles.')}</span>}
         </Centered>
       ) : loaded.state === 'error' ? (
         <Centered>
@@ -116,7 +116,7 @@ export function DocumentViewer({ document: doc, height = 480 }: DocumentViewerPr
 }
 
 function Centered({ children }: { children: ReactNode }) {
-  return <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-[13px] text-muted">{children}</div>;
+  return <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-[14px] text-muted">{children}</div>;
 }
 
 function Toolbar({ children }: { children: ReactNode }) {
@@ -143,12 +143,12 @@ function TextView({ file, kind, extras }: { file: OriginalFile; kind: FileKind; 
   return (
     <>
       <Toolbar>
-        <span className="px-2 text-[12.5px] text-muted">{kind === 'eml' ? t('E-mail', 'E-mail') : kind === 'text' ? t('Text', 'Texte') : kind.toUpperCase()}</span>
+        <span className="px-2 text-[13.5px] text-muted">{kind === 'eml' ? t('E-mail', 'E-mail') : kind === 'text' ? t('Text', 'Texte') : kind.toUpperCase()}</span>
         <span className="ml-auto" />
         {extras}
       </Toolbar>
       <div className="scroll-thin mx-3 mb-3 flex-1 overflow-auto rounded-[8px] bg-surface p-5 shadow-sm">
-        {error ? <p className="text-[13px] text-alert">{error}</p> : text === null ? <p className="text-[13px] text-muted">{t('Reading…', 'Lecture…')}</p> : <pre className="whitespace-pre-wrap break-words font-sans text-[13.5px] leading-relaxed text-ink">{text}</pre>}
+        {error ? <p className="text-[14px] text-alert">{error}</p> : text === null ? <p className="text-[14px] text-muted">{t('Reading…', 'Lecture…')}</p> : <pre className="whitespace-pre-wrap break-words font-sans text-[14.5px] leading-relaxed text-ink">{text}</pre>}
       </div>
     </>
   );
@@ -223,18 +223,18 @@ function PdfView({ bytes, extras }: { bytes: Uint8Array; extras: ReactNode }) {
     <>
       <Toolbar>
         <Button size="sm" variant="ghost" className="w-8 px-0 hover:bg-surface/80" aria-label={t('Previous page', 'Page précédente')} disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} icon={<ChevronLeft size={15} />} />
-        <span className="min-w-[56px] text-center text-[12.5px] font-tabular text-ink-2">{pages ? `${page} / ${pages}` : '…'}</span>
+        <span className="min-w-[56px] text-center text-[13.5px] font-tabular text-ink-2">{pages ? `${page} / ${pages}` : '…'}</span>
         <Button size="sm" variant="ghost" className="w-8 px-0 hover:bg-surface/80" aria-label={t('Next page', 'Page suivante')} disabled={page >= pages} onClick={() => setPage((p) => Math.min(pages, p + 1))} icon={<ChevronRight size={15} />} />
         <span className="mx-1 h-4 w-px bg-line-strong/60" />
         <Button size="sm" variant="ghost" className="w-8 px-0 hover:bg-surface/80" aria-label={t('Zoom out', 'Réduire')} disabled={zoom <= 0.5} onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))} icon={<ZoomOut size={15} />} />
-        <span className="w-10 text-center text-[12px] font-tabular text-muted">{Math.round(zoom * 100)}%</span>
+        <span className="w-10 text-center text-[13px] font-tabular text-muted">{Math.round(zoom * 100)}%</span>
         <Button size="sm" variant="ghost" className="w-8 px-0 hover:bg-surface/80" aria-label={t('Zoom in', 'Agrandir')} disabled={zoom >= 3} onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.25) * 100) / 100))} icon={<ZoomIn size={15} />} />
         <Button size="sm" variant="ghost" className="w-8 px-0 hover:bg-surface/80" aria-label={t('Fit to width', 'Ajuster à la largeur')} onClick={() => setZoom(1)} icon={<Maximize2 size={14} />} />
         <span className="ml-auto" />
         {extras}
       </Toolbar>
       <div ref={boxRef} className={cx('scroll-thin flex-1 overflow-auto px-3 pb-3 pt-0.5', error && 'flex items-center justify-center')}>
-        {error ? <p className="max-w-sm text-center text-[13px] text-alert">{error}</p> : <canvas ref={canvasRef} className="mx-auto block rounded-[3px] bg-white shadow-xl shadow-black/30 ring-1 ring-line" />}
+        {error ? <p className="max-w-sm text-center text-[14px] text-alert">{error}</p> : <canvas ref={canvasRef} className="mx-auto block rounded-[3px] bg-white shadow-xl shadow-black/30 ring-1 ring-line" />}
       </div>
     </>
   );

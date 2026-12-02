@@ -49,7 +49,7 @@ function EventBar({ e }: { e: CalendarEvent }) {
   const { l } = useT();
   const tone = eventTone(e);
   return (
-    <span className={cx('flex min-w-0 items-center gap-1.5 rounded-[5px] py-[2px] pl-1 pr-1.5 text-[11.5px] leading-tight', BAR_BG[tone], tone === 'alert' ? 'text-alert' : 'text-ink-2')} title={l(e.title)}>
+    <span className={cx('flex min-w-0 items-center gap-1.5 rounded-[5px] py-[2px] pl-1 pr-1.5 text-[12.5px] leading-tight', BAR_BG[tone], tone === 'alert' ? 'text-alert' : 'text-ink-2')} title={l(e.title)}>
       <span aria-hidden className={cx('h-3 w-[3px] shrink-0 rounded-full', TONE_DOT[tone])} />
       <span className="truncate">{l(e.title)}</span>
     </span>
@@ -136,7 +136,7 @@ function CalendarContent() {
               type="button"
               aria-expanded={filtersOpen}
               onClick={() => setFiltersOpen((o) => !o)}
-              className={cx('inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-[13px] font-medium ring-1 ring-inset transition-colors', activeFilters ? 'bg-accent-soft text-accent ring-accent/30' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
+              className={cx('inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-[14px] font-medium ring-1 ring-inset transition-colors', activeFilters ? 'bg-accent-soft text-accent ring-accent/30' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
             >
               <SlidersHorizontal size={14} />
               {t('Filter', 'Filtrer')}
@@ -171,14 +171,14 @@ function CalendarContent() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setTypes((cur) => (on ? cur.filter((x) => x !== et.type) : [...cur, et.type]))}
-                  className={cx('inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors', on ? 'bg-ink text-canvas ring-ink' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
+                  className={cx('inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[13.5px] font-medium ring-1 ring-inset transition-colors', on ? 'bg-ink text-canvas ring-ink' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
                 >
                   {l(et.label)}
                 </button>
               );
             })}
             {activeFilters ? (
-              <button type="button" onClick={clearFilters} className="inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium text-accent hover:underline">
+              <button type="button" onClick={clearFilters} className="inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[13.5px] font-medium text-accent hover:underline">
                 {t('Clear filters', 'Effacer les filtres')}
               </button>
             ) : null}
@@ -198,7 +198,7 @@ function CalendarContent() {
             <h2 className="ml-1.5 truncate text-heading font-semibold text-ink">{monthLabel}</h2>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            {overdueCount ? <span className="hidden text-[13px] font-medium text-alert sm:inline">{t(`${overdueCount} overdue`, `${overdueCount} en retard`)}</span> : null}
+            {overdueCount ? <span className="hidden text-[14px] font-medium text-alert sm:inline">{t(`${overdueCount} overdue`, `${overdueCount} en retard`)}</span> : null}
             <Button
               size="sm"
               onClick={() => {
@@ -213,7 +213,7 @@ function CalendarContent() {
 
         {view === 'month' ? (
           <div>
-            <div className="grid grid-cols-7 px-1 text-[12px] text-muted sm:px-2">
+            <div className="grid grid-cols-7 px-1 text-[13px] text-muted sm:px-2">
               {weekdayNames.map((w) => (
                 <div key={w} className="px-1.5 pb-2">
                   {w}
@@ -243,10 +243,10 @@ function CalendarContent() {
                     )}
                   >
                     <span className="flex items-center justify-between gap-1">
-                      <span className={cx('inline-flex size-7 items-center justify-center rounded-full font-tabular text-[13px]', isToday ? 'bg-accent font-semibold text-on-solid' : out ? 'text-faint' : nonWorking ? 'text-muted' : 'text-ink')}>{Number(iso.slice(8, 10))}</span>
+                      <span className={cx('inline-flex size-7 items-center justify-center rounded-full font-tabular text-[14px]', isToday ? 'bg-accent font-semibold text-on-solid' : out ? 'text-faint' : nonWorking ? 'text-muted' : 'text-ink')}>{Number(iso.slice(8, 10))}</span>
                       {work.some((e) => e.status === 'overdue') ? <Dot tone="alert" className="sm:hidden" /> : null}
                     </span>
-                    {holiday ? <span className="hidden truncate px-1 text-[11px] text-muted sm:block">{l(holiday.title)}</span> : null}
+                    {holiday ? <span className="hidden truncate px-1 text-[12px] text-muted sm:block">{l(holiday.title)}</span> : null}
                     <span className={cx('flex flex-wrap gap-0.5 px-1 sm:hidden', out && 'opacity-50')}>
                       {work.slice(0, 4).map((e) => (
                         <Dot key={e.id} tone={eventTone(e)} className="size-1.5" />
@@ -256,17 +256,17 @@ function CalendarContent() {
                       {work.slice(0, 3).map((e) => (
                         <EventBar key={e.id} e={e} />
                       ))}
-                      {work.length > 3 ? <span className="px-1 text-[11.5px] font-medium text-muted">+{work.length - 3}</span> : null}
+                      {work.length > 3 ? <span className="px-1 text-[12.5px] font-medium text-muted">+{work.length - 3}</span> : null}
                     </span>
                   </button>
                 );
               })}
             </div>
             <div className="border-t border-line px-4 py-4 sm:px-5">
-              <h3 className="text-[14px] font-semibold text-ink">
+              <h3 className="text-[15px] font-semibold text-ink">
                 {dayLabel(selected)}
                 {selected === today ? <span className="ml-2 font-normal text-accent">{t('today', "aujourd'hui")}</span> : null}
-                {!isWorkingDay(selected, cal) ? <span className="ml-2 text-[13px] font-normal text-muted">{t('non-working day', 'jour non ouvré')}</span> : null}
+                {!isWorkingDay(selected, cal) ? <span className="ml-2 text-[14px] font-normal text-muted">{t('non-working day', 'jour non ouvré')}</span> : null}
               </h3>
               {selectedEvents.length ? (
                 <div className="mt-1 divide-y divide-line">
@@ -275,7 +275,7 @@ function CalendarContent() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-1 text-[13.5px] text-muted">{t('Nothing on this day.', 'Rien ce jour-là.')}</p>
+                <p className="mt-1 text-[14.5px] text-muted">{t('Nothing on this day.', 'Rien ce jour-là.')}</p>
               )}
             </div>
           </div>
@@ -283,7 +283,7 @@ function CalendarContent() {
           <div className="border-t border-line px-4 py-4 sm:px-5">
             {overdueBefore.length ? (
               <section className="mb-6">
-                <h3 className="text-[14px] font-semibold text-alert">{t('Still overdue from earlier months', 'Toujours en retard, des mois précédents')}</h3>
+                <h3 className="text-[15px] font-semibold text-alert">{t('Still overdue from earlier months', 'Toujours en retard, des mois précédents')}</h3>
                 <div className="mt-1 divide-y divide-line">
                   {overdueBefore.map((e) => (
                     <EventRow key={e.id} e={e} />
@@ -295,10 +295,10 @@ function CalendarContent() {
               <div className="flex flex-col gap-5">
                 {[...new Set(inMonth.map((e) => e.date))].map((iso) => (
                   <section key={iso} className={cx(!isWorkingDay(iso, cal) && '-mx-2 rounded-[var(--radius-control)] bg-canvas/70 px-2 pt-1')}>
-                    <h3 className={cx('flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold', iso === today ? 'text-accent' : 'text-ink')}>
+                    <h3 className={cx('flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold', iso === today ? 'text-accent' : 'text-ink')}>
                       {dayLabel(iso)}
                       {iso === today ? <span className="font-normal">{t('today', "aujourd'hui")}</span> : null}
-                      {!isWorkingDay(iso, cal) ? <span className="text-[13px] font-normal text-muted">{t('non-working day', 'jour non ouvré')}</span> : null}
+                      {!isWorkingDay(iso, cal) ? <span className="text-[14px] font-normal text-muted">{t('non-working day', 'jour non ouvré')}</span> : null}
                     </h3>
                     <div className="divide-y divide-line">
                       {(byDate.get(iso) ?? []).map((e) => (
@@ -314,7 +314,7 @@ function CalendarContent() {
           </div>
         )}
       </Card>
-      <p className="mt-3 text-[13px] text-muted">
+      <p className="mt-3 text-[14px] text-muted">
         {t('Public holidays come from Settings and are skipped when counting working days.', 'Les jours fériés viennent des Paramètres et sont exclus du décompte des jours ouvrés.')}{' '}
         <Link href={routes.settings('reminders')} className="text-accent hover:underline">
           {t('Edit holidays', 'Modifier les jours fériés')}

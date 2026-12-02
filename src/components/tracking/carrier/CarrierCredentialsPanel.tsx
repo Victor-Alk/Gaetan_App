@@ -65,7 +65,7 @@ export function CarrierCredentialsPanel({ carrier }: { carrier: CarrierKey }) {
           <Badge tone="ok">
             <KeyRound size={12} aria-hidden /> {t(`${api.name} credentials in this tab`, `Identifiants ${api.name} dans cet onglet`)}
           </Badge>
-          <span className="font-mono text-[12.5px] text-ink-2" aria-label={t('Masked credential', 'Identifiant masqué')}>
+          <span className="font-mono text-[13.5px] text-ink-2" aria-label={t('Masked credential', 'Identifiant masqué')}>
             {session.masked[carrier]}
           </span>
           <span className="ml-auto flex gap-1">
@@ -77,7 +77,7 @@ export function CarrierCredentialsPanel({ carrier }: { carrier: CarrierKey }) {
             </Button>
           </span>
         </div>
-        <p className="text-[12px] text-muted">{t('Never saved: reloading or closing the tab forgets them.', 'Jamais enregistrés : recharger ou fermer l’onglet les efface.')}</p>
+        <p className="text-[13px] text-muted">{t('Never saved: reloading or closing the tab forgets them.', 'Jamais enregistrés : recharger ou fermer l’onglet les efface.')}</p>
       </div>
     );
   }
@@ -93,8 +93,8 @@ export function CarrierCredentialsPanel({ carrier }: { carrier: CarrierKey }) {
   return (
     <form onSubmit={save} autoComplete="off" className="flex flex-col gap-3" aria-label={t(`${api.name} API credentials`, `Identifiants API ${api.name}`)}>
       <div>
-        <h3 className="text-[13.5px] font-semibold text-ink-2">{t(`Your ${api.name} API credentials`, `Vos identifiants API ${api.name}`)}</h3>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+        <h3 className="text-[14.5px] font-semibold text-ink-2">{t(`Your ${api.name} API credentials`, `Vos identifiants API ${api.name}`)}</h3>
+        <p className="mt-0.5 text-[13.5px] leading-snug text-muted">
           {t(
             'Kept in this tab only: never saved in the browser, the backups or the spreadsheet, and sent only to the carrier. Reloading or closing the tab clears them.',
             'Gardés dans cet onglet uniquement : jamais enregistrés dans le navigateur, les sauvegardes ou le tableur, et envoyés seulement au transporteur. Recharger ou fermer l’onglet les efface.',
@@ -130,7 +130,7 @@ export function CarrierCredentialsPanel({ carrier }: { carrier: CarrierKey }) {
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5 text-[12.5px] text-muted">
+      <div className="flex flex-col gap-1.5 text-[13.5px] text-muted">
         <a href={api.docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 self-start text-accent underline-offset-2 hover:underline">
           <ExternalLink size={12} aria-hidden />
           {t(`Get credentials on the ${api.name} developer portal`, `Obtenir des identifiants sur le portail développeur ${api.name}`)}

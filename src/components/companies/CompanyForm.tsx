@@ -137,11 +137,11 @@ export function CompanyForm({ open, onClose, company, defaultRole, onSaved }: { 
                   <Link href={routes.company(m.company.company_id)} className="font-medium text-ink underline underline-offset-2" onClick={onClose}>
                     {m.company.company_name}
                   </Link>{' '}
-                  <span className="block text-[12.5px] text-muted">{m.reasons.map((r) => r[lang]).join(', ')}</span>
+                  <span className="block text-[13.5px] text-muted">{m.reasons.map((r) => r[lang]).join(', ')}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-1 text-[12px]">{t('Open the existing company instead, or add this name as one of its alternative names.', 'Ouvrez plutôt la société existante, ou ajoutez ce nom à ses autres noms.')}</div>
+            <div className="mt-1 text-[13px]">{t('Open the existing company instead, or add this name as one of its alternative names.', 'Ouvrez plutôt la société existante, ou ajoutez ce nom à ses autres noms.')}</div>
           </Notice>
         ) : null}
 
@@ -151,18 +151,18 @@ export function CompanyForm({ open, onClose, company, defaultRole, onSaved }: { 
         </div>
 
         <fieldset>
-          <legend className="mb-1.5 text-[12.5px] font-medium text-ink-2">{t('Roles', 'Rôles')}</legend>
+          <legend className="mb-1.5 text-[13.5px] font-medium text-ink-2">{t('Roles', 'Rôles')}</legend>
           <div className="flex flex-wrap gap-1.5">
             {ROLE_ORDER.map((r) => {
               const on = d.roles.includes(r);
               return (
-                <button key={r} type="button" aria-pressed={on} onClick={() => set('roles', on ? d.roles.filter((x) => x !== r) : [...d.roles, r])} className={cx('rounded-lg px-2.5 py-1 text-[12.5px] ring-1 ring-inset', on ? 'bg-accent-soft font-medium text-accent ring-accent/30' : 'text-ink-2 ring-line-strong hover:bg-sunken')}>
+                <button key={r} type="button" aria-pressed={on} onClick={() => set('roles', on ? d.roles.filter((x) => x !== r) : [...d.roles, r])} className={cx('rounded-lg px-2.5 py-1 text-[13.5px] ring-1 ring-inset', on ? 'bg-accent-soft font-medium text-accent ring-accent/30' : 'text-ink-2 ring-line-strong hover:bg-sunken')}>
                   {label(CompanyRole, r, lang)}
                 </button>
               );
             })}
           </div>
-          {tried && problems.roles ? <div className="mt-1 text-[12px] text-alert">{problems.roles}</div> : null}
+          {tried && problems.roles ? <div className="mt-1 text-[13px] text-alert">{problems.roles}</div> : null}
         </fieldset>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

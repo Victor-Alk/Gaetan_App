@@ -40,7 +40,7 @@ function SortButton({ k, sort, onSort, children, className }: { k: string; sort:
 export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: DealView[]; ctx: CellCtx; sort: SortState; onSort: (k: string) => void; animate: boolean; empty: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-[var(--radius-card)] panel">
-      <div className={cx(GRID, 'items-center border-b border-line px-5 py-2.5 text-[12.5px] text-muted')}>
+      <div className={cx(GRID, 'items-center border-b border-line px-5 py-2.5 text-[13.5px] text-muted')}>
         <SortButton k="deal" sort={sort} onSort={onSort}>
           {ctx.t('Deal', 'Affaire')}
         </SortButton>
@@ -65,17 +65,17 @@ export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: De
                 <div className="flex min-w-0 items-center gap-3">
                   <PartyFaces supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
                   <div className="min-w-0">
-                    <Link href={routes.deal(v.deal.deal_id)} className="text-[14px] font-medium text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
+                    <Link href={routes.deal(v.deal.deal_id)} className="text-[15px] font-medium text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
                       {v.deal.deal_reference}
                     </Link>
-                    <div className="mt-0.5 truncate text-[13px]">
+                    <div className="mt-0.5 truncate text-[14px]">
                       <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
                     </div>
                   </div>
                 </div>
                 <div className="hidden min-w-0 lg:block">
-                  <div className="truncate text-[13.5px] text-ink-2">{productOf(v, ctx.index, ctx.lang) ?? <span className="text-faint">—</span>}</div>
-                  <div className="mt-0.5 text-[13px] text-muted">{q !== null ? fmtQty(q, v.deal.quantity_unit, ctx.lang) : ''}</div>
+                  <div className="truncate text-[14.5px] text-ink-2">{productOf(v, ctx.index, ctx.lang) ?? <span className="text-faint">—</span>}</div>
+                  <div className="mt-0.5 text-[14px] text-muted">{q !== null ? fmtQty(q, v.deal.quantity_unit, ctx.lang) : ''}</div>
                 </div>
                 <div className="w-[118px]">
                   <JourneyRail tracks={v.tracks} size="sm" animate={animate} />

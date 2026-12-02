@@ -311,11 +311,11 @@ export function ExpenseDialog({ expense, receipt: initialReceipt, onClose }: { e
       </div>
       {receipt?.text.trim() ? (
         <details className="group rounded-[var(--radius-control)] bg-sunken/60 ring-1 ring-inset ring-line">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[13px] text-ink-2 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[14px] text-ink-2 [&::-webkit-details-marker]:hidden">
             <BookOpenText size={14} className="text-muted" />
             {t('Text read on the receipt', 'Texte lu sur le justificatif')}
           </summary>
-          <pre className="scroll-thin max-h-56 overflow-auto whitespace-pre-wrap break-words border-t border-line px-3 py-2 font-sans text-[12.5px] leading-snug text-muted">{receipt.text}</pre>
+          <pre className="scroll-thin max-h-56 overflow-auto whitespace-pre-wrap break-words border-t border-line px-3 py-2 font-sans text-[13.5px] leading-snug text-muted">{receipt.text}</pre>
         </details>
       ) : null}
       {error ? <Notice tone="alert">{error}</Notice> : null}
@@ -387,7 +387,7 @@ function ReceiptStrip({ receipt, attaching, onAttach, onOpen }: { receipt: Recei
   if (!receipt)
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-sunken/60 px-3 py-2 ring-1 ring-inset ring-line">
-        <span className="text-[13px] text-muted">{t('No receipt attached.', 'Aucun justificatif joint.')}</span>
+        <span className="text-[14px] text-muted">{t('No receipt attached.', 'Aucun justificatif joint.')}</span>
         <Button size="sm" variant="ghost" icon={attaching ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />} disabled={attaching} onClick={onAttach}>
           {t('Attach a receipt', 'Joindre un justificatif')}
         </Button>
@@ -396,15 +396,15 @@ function ReceiptStrip({ receipt, attaching, onAttach, onOpen }: { receipt: Recei
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] bg-sunken/60 px-3 py-2 ring-1 ring-inset ring-line">
       <Paperclip size={14} className="shrink-0 text-muted" />
-      <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2" title={receipt.name}>
+      <span className="min-w-0 flex-1 truncate text-[14px] text-ink-2" title={receipt.name}>
         {receipt.name}
       </span>
       {receipt.stored ? (
-        <button type="button" onClick={onOpen} className="shrink-0 text-[13px] font-medium text-accent hover:underline">
+        <button type="button" onClick={onOpen} className="shrink-0 text-[14px] font-medium text-accent hover:underline">
           {t('Open', 'Ouvrir')}
         </button>
       ) : (
-        <span className="shrink-0 text-[12.5px] text-wait">{t('Not stored', 'Non enregistré')}</span>
+        <span className="shrink-0 text-[13.5px] text-wait">{t('Not stored', 'Non enregistré')}</span>
       )}
     </div>
   );

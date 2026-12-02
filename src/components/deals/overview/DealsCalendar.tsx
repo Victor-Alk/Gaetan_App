@@ -77,7 +77,7 @@ function shiftMonth(iso: string, n: number): string {
 
 function EventChip({ e, ctx }: { e: CalEvent; ctx: CellCtx }) {
   return (
-    <Link href={routes.deal(e.dealId, e.tab)} title={`${e.ref} : ${ctx.l(e.label)}`} className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[12px] leading-tight hover:bg-sunken">
+    <Link href={routes.deal(e.dealId, e.tab)} title={`${e.ref} : ${ctx.l(e.label)}`} className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-[3px] text-[13px] leading-tight hover:bg-sunken">
       <Dot tone={e.tone} />
       <span className="shrink-0 font-medium text-ink-2">{e.ref.slice(-4)}</span>
       <span className="truncate text-muted">{ctx.l(e.label)}</span>
@@ -107,15 +107,15 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
   const agenda = (list: CalEvent[]) => {
     const groups = new Map<string, CalEvent[]>();
     for (const e of list) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
-    if (!groups.size) return <div className="px-4 py-8 text-center text-[13.5px] text-muted">{ctx.t('No dates this month for these deals.', 'Aucune date ce mois-ci pour ces affaires.')}</div>;
+    if (!groups.size) return <div className="px-4 py-8 text-center text-[14.5px] text-muted">{ctx.t('No dates this month for these deals.', 'Aucune date ce mois-ci pour ces affaires.')}</div>;
     return (
       <ul className="divide-y divide-line">
         {[...groups.entries()].map(([date, evs]) => (
           <li key={date} className="flex gap-4 px-4 py-3">
-            <div className={cx('w-16 shrink-0 text-[13px] font-medium', date === ctx.today ? 'text-accent' : date < ctx.today ? 'text-muted' : 'text-ink')}>{fmtDate(date, ctx.lang, { withYear: false })}</div>
+            <div className={cx('w-16 shrink-0 text-[14px] font-medium', date === ctx.today ? 'text-accent' : date < ctx.today ? 'text-muted' : 'text-ink')}>{fmtDate(date, ctx.lang, { withYear: false })}</div>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               {evs.map((e, i) => (
-                <Link key={i} href={routes.deal(e.dealId, e.tab)} className="flex min-w-0 items-center gap-2 text-[13.5px] hover:text-accent">
+                <Link key={i} href={routes.deal(e.dealId, e.tab)} className="flex min-w-0 items-center gap-2 text-[14.5px] hover:text-accent">
                   <Dot tone={e.tone} />
                   <span className="shrink-0 font-medium text-ink">{e.ref}</span>
                   <span className="truncate text-muted">{ctx.l(e.label)}</span>
@@ -139,7 +139,7 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
             {ctx.t('Today', "Aujourd'hui")}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-muted">
+        <div className="flex flex-wrap items-center gap-4 text-[13.5px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <Dot tone="alert" /> {ctx.t('Cut-off or overdue', 'Clôture ou retard')}
           </span>
@@ -160,7 +160,7 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
       <div className={cx(SURFACE, 'hidden md:block')}>
         <div className="grid grid-cols-7 border-b border-line">
           {weekdays.map((w) => (
-            <div key={w} className="px-2.5 py-2 text-[12.5px] text-muted">
+            <div key={w} className="px-2.5 py-2 text-[13.5px] text-muted">
               {w}
             </div>
           ))}
@@ -171,13 +171,13 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
             const inMonth = day.startsWith(monthKey);
             return (
               <div key={day} className={cx('min-h-[112px] border-b border-r border-line p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0', !inMonth && 'bg-canvas/50', selected === day && 'ring-2 ring-inset ring-accent/40')}>
-                <div className={cx('mb-1 ml-1 flex size-6 items-center justify-center rounded-full text-[12.5px] font-tabular', day === ctx.today ? 'bg-accent font-semibold text-on-solid' : inMonth ? 'text-ink-2' : 'text-faint')}>{Number(day.slice(8))}</div>
+                <div className={cx('mb-1 ml-1 flex size-6 items-center justify-center rounded-full text-[13.5px] font-tabular', day === ctx.today ? 'bg-accent font-semibold text-on-solid' : inMonth ? 'text-ink-2' : 'text-faint')}>{Number(day.slice(8))}</div>
                 <div className="flex flex-col">
                   {evs.slice(0, 3).map((e, i) => (
                     <EventChip key={i} e={e} ctx={ctx} />
                   ))}
                   {evs.length > 3 ? (
-                    <button type="button" onClick={() => setSelected(day)} className="px-1.5 text-left text-[12px] font-medium text-accent hover:underline">
+                    <button type="button" onClick={() => setSelected(day)} className="px-1.5 text-left text-[13px] font-medium text-accent hover:underline">
                       +{evs.length - 3} {ctx.t('more', 'de plus')}
                     </button>
                   ) : null}
@@ -190,7 +190,7 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
       {selected ? (
         <div className={cx(SURFACE, 'hidden md:block')}>
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <span className="text-[14px] font-semibold">{fmtDate(selected, ctx.lang)}</span>
+            <span className="text-[15px] font-semibold">{fmtDate(selected, ctx.lang)}</span>
             <Button size="sm" variant="ghost" onClick={() => setSelected(null)}>
               {ctx.t('Close', 'Fermer')}
             </Button>

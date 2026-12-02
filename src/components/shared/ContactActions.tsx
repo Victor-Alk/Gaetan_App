@@ -56,14 +56,14 @@ export function ContactActions({ contact, company, compact = false, className }:
           target="_blank"
           rel="noopener noreferrer"
           title={t(`WhatsApp ${r.number}`, `WhatsApp ${r.number}`)}
-          className="mr-1 inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink ring-1 ring-inset ring-line-strong transition-colors hover:bg-raised sm:h-8"
+          className="mr-1 inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink ring-1 ring-inset ring-line-strong transition-colors hover:bg-raised sm:h-8"
         >
           <MessageCircle size={15} style={{ color: WHATSAPP_GREEN }} />
           <span className={cx(compact ? 'sr-only' : 'hidden font-tabular md:inline')}>{r.number}</span>
           <span className={cx(compact ? 'sr-only' : 'md:hidden')}>WhatsApp</span>
         </a>
       ) : r.number ? (
-        <span className="mr-1 text-[12.5px] text-muted" title={t('Add the country code (+225…) to open WhatsApp', "Ajoutez l'indicatif (+225…) pour ouvrir WhatsApp")}>
+        <span className="mr-1 text-[13.5px] text-muted" title={t('Add the country code (+225…) to open WhatsApp', "Ajoutez l'indicatif (+225…) pour ouvrir WhatsApp")}>
           {r.number}
         </span>
       ) : null}

@@ -7,7 +7,7 @@
  * VesselFinder requests always go straight to the network and are never cached.
  * Business data lives in browser storage (and in the user's Google Drive when connected), not here.
  */
-const CACHE = 'tradedesk-v3';
+const CACHE = 'tradedesk-v4';
 const SCOPE = self.registration.scope; // e.g. https://victor-alk.github.io/Gaetan_App/
 const SHELL = ['', 'deals/', 'deal/', 'tasks/', 'calendar/', 'briefing/', 'inbox/', 'review/', 'documents/', 'tracking/', 'companies/', 'company/', 'reports/', 'settings/', 'contracts/', 'bookings/', 'shipments/', 'payments/', 'manifest.webmanifest', 'icons/icon-192.png'];
 

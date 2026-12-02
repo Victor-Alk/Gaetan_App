@@ -19,8 +19,8 @@ function Cell({ m }: { m: Metric }) {
   const sample = useSampleText();
   return (
     <td className={cx(TD, 'text-right')} title={l(m.formula)}>
-      <MetricValue metric={m} className={m.value === null ? 'text-[12.5px]' : 'text-ink'} />
-      {m.n ? <div className="text-[12px] text-muted">{sample(m)}</div> : null}
+      <MetricValue metric={m} className={m.value === null ? 'text-[13.5px]' : 'text-ink'} />
+      {m.n ? <div className="text-[13px] text-muted">{sample(m)}</div> : null}
     </td>
   );
 }
@@ -42,7 +42,7 @@ function Th({ children, m, left }: { children: ReactNode; m?: Metric; left?: boo
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-[13.5px] text-muted">{children}</p>;
+  return <p className="text-[14.5px] text-muted">{children}</p>;
 }
 
 export function PerformanceReport() {
@@ -64,7 +64,7 @@ export function PerformanceReport() {
 
   return (
     <div className="flex flex-col gap-12">
-      <p className="-mb-4 max-w-[75ch] text-[13.5px] text-muted">
+      <p className="-mb-4 max-w-[75ch] text-[14.5px] text-muted">
         {t('Averages come only from recorded dates, with the number of cases behind each one. No overall score is computed. Open a company to see every case.', 'Les moyennes viennent uniquement des dates enregistrées, avec le nombre de cas derrière chacune. Aucune note globale n’est calculée. Ouvrez une société pour voir chaque cas.')}
       </p>
 
@@ -72,7 +72,7 @@ export function PerformanceReport() {
         {suppliers.length ? (
           <Card padded={false}>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full text-[13.5px]">
+              <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="border-b border-line text-left">
                     <th className={firstTh}>{t('Supplier', 'Fournisseur')}</th>
@@ -109,7 +109,7 @@ export function PerformanceReport() {
         {forwarders.length ? (
           <Card padded={false}>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full text-[13.5px]">
+              <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="border-b border-line text-left">
                     <th className={firstTh}>{t('Freight forwarder', 'Transitaire')}</th>
@@ -135,13 +135,13 @@ export function PerformanceReport() {
                           a.freight.map((f) => (
                             <div key={`${f.containerType}|${f.currency}`} className="whitespace-nowrap">
                               {fmtMoney(f.avgPerContainer, f.currency, lang)}
-                              <span className="block text-[12px] text-muted">
+                              <span className="block text-[13px] text-muted">
                                 {f.containerType || '?'}, {t(`on ${f.n} booking(s)`, `sur ${f.n} réservation(s)`)}
                               </span>
                             </div>
                           ))
                         ) : (
-                          <span className="text-[12.5px] text-faint">{t('Not enough data', 'Pas assez de données')}</span>
+                          <span className="text-[13.5px] text-faint">{t('Not enough data', 'Pas assez de données')}</span>
                         )}
                       </td>
                       <td className={cx(TD, 'text-right font-tabular')}>{a.ongoing.length}</td>
@@ -161,7 +161,7 @@ export function PerformanceReport() {
         {customers.length ? (
           <Card padded={false}>
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full text-[13.5px]">
+              <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="border-b border-line text-left">
                     <th className={firstTh}>{t('Customer', 'Client')}</th>

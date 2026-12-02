@@ -216,7 +216,7 @@ export function DealWorkspace() {
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <Link href={routes.deals()} className="mb-2 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-accent">
+            <Link href={routes.deals()} className="mb-2 inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-accent">
               <ArrowLeft size={14} /> {t('Deals', 'Affaires')}
             </Link>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -226,7 +226,7 @@ export function DealWorkspace() {
               {deal.archived ? <Badge tone="na">{t('Archived', 'Archivée')}</Badge> : null}
               {deal.commercial_status !== 'agreement_reached' && !closed ? <Badge tone="neutral">{label(CommercialStatus, deal.commercial_status, lang)}</Badge> : null}
             </div>
-            <p className="mt-1.5 flex flex-wrap items-center text-[15px]">
+            <p className="mt-1.5 flex flex-wrap items-center text-[16px]">
               <span className="mr-2.5 inline-flex">
                 <AvatarPair a={faceOf(deal.supplier_id)} b={faceOf(deal.customer_id)} size={28} />
               </span>
@@ -237,9 +237,9 @@ export function DealWorkspace() {
               <span className="sr-only">{t(' to ', ' vers ')}</span>
               <CompanyLink id={deal.customer_id} fallback={t('no customer', 'sans client')} className="font-medium" />
             </p>
-            <p className="mt-0.5 text-[13.5px] text-muted">{productLine}</p>
+            <p className="mt-0.5 text-[14.5px] text-muted">{productLine}</p>
             {view.stageIsOverride ? (
-              <p className="mt-2 max-w-[75ch] text-[13px] text-ink-2">
+              <p className="mt-2 max-w-[75ch] text-[14px] text-ink-2">
                 <span className="font-medium text-wait">{t('Stage set by hand', 'Étape définie à la main')}</span>
                 {deal.stage_override_reason ? ` : ${deal.stage_override_reason}` : ''}{' '}
                 <button type="button" className="font-medium text-accent hover:underline" onClick={() => quick(() => clearStageOverride(store, deal, { source: 'deal-workspace' }), t('Back to the automatic stage', "Retour à l'étape automatique"))}>
@@ -294,7 +294,7 @@ export function DealWorkspace() {
 
         <div className="grid grid-cols-1 items-stretch gap-x-12 gap-y-6 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="flex flex-col lg:pt-5">
-            <h2 className="mb-5 text-[13px] font-medium text-muted">{t('Where the deal stands', "Où en est l'affaire")}</h2>
+            <h2 className="mb-5 text-[14px] font-medium text-muted">{t('Where the deal stands', "Où en est l'affaire")}</h2>
             <DealRoute view={view} onOpen={(k) => goTo(TRACK_TAB[k])} />
           </div>
           <NextActionCard view={view} openComposer={openComposer} onOthers={() => goTo('tasks')} onComplete={() => setDialog('complete')} />
@@ -364,7 +364,7 @@ export function DealWorkspace() {
             </>
           }
         >
-          <p className="text-[13.5px] text-ink-2">
+          <p className="text-[14.5px] text-ink-2">
             {t('The deal moves to "Archived deals". Nothing is deleted and you can restore it at any time. Its reminders stop.', "L'affaire passe dans « Affaires archivées ». Rien n'est supprimé et vous pouvez la restaurer à tout moment. Ses rappels s'arrêtent.")}
             {!completion.ok ? ` ${t('Some tracks are not finished: consider "Complete with waivers" instead.', 'Certains suivis ne sont pas terminés : envisagez plutôt « Terminer avec dispenses ».')}` : ''}
           </p>

@@ -6,16 +6,16 @@
 import { useId as useReactId, type ReactNode } from 'react';
 import { cx } from './ui';
 
-const INPUT = 'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-sunken px-3 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60 disabled:text-muted';
+const INPUT = 'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-field px-3 text-[15px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60 disabled:text-muted';
 
 export function FieldShell({ label, hint, error, children, className, htmlFor }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; children: ReactNode; className?: string; htmlFor?: string }) {
   return (
     <div className={cx('flex min-w-0 flex-col gap-1', className)}>
-      <label htmlFor={htmlFor} className="text-[13px] font-medium text-ink-2">
+      <label htmlFor={htmlFor} className="text-[14px] font-medium text-ink-2">
         {label}
       </label>
       {children}
-      {error ? <span className="text-[12px] text-alert">{error}</span> : hint ? <span className="text-[12px] text-muted">{hint}</span> : null}
+      {error ? <span className="text-[13px] text-alert">{error}</span> : hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function TextField({ label, value, onChange, placeholder, hint, error, cl
   const id = useId(name);
   return (
     <FieldShell label={label} hint={hint} error={error} className={className} htmlFor={id}>
-      <input id={id} name={name} type={type} disabled={disabled} className={cx(INPUT, mono && 'font-mono text-[12.5px]')} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)} autoComplete="off" />
+      <input id={id} name={name} type={type} disabled={disabled} className={cx(INPUT, mono && 'font-mono text-[13.5px]')} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)} autoComplete="off" />
     </FieldShell>
   );
 }
@@ -55,7 +55,7 @@ export function NumberField({ label, value, onChange, hint, error, className, na
             onChange(Number.isFinite(n) ? n : null);
           }}
         />
-        {suffix ? <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[12px] text-muted">{suffix}</span> : null}
+        {suffix ? <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[13px] text-muted">{suffix}</span> : null}
       </div>
     </FieldShell>
   );
@@ -90,7 +90,7 @@ export function TextArea({ label, value, onChange, hint, error, className, name,
   const id = useId(name);
   return (
     <FieldShell label={label} hint={hint} error={error} className={className} htmlFor={id}>
-      <textarea id={id} name={name} rows={rows} placeholder={placeholder} className={cx(INPUT, 'h-auto py-2 leading-snug', mono && 'font-mono text-[12.5px]')} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)} />
+      <textarea id={id} name={name} rows={rows} placeholder={placeholder} className={cx(INPUT, 'h-auto py-2 leading-snug', mono && 'font-mono text-[13.5px]')} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)} />
     </FieldShell>
   );
 }
@@ -98,11 +98,11 @@ export function TextArea({ label, value, onChange, hint, error, className, name,
 export function Checkbox({ label, checked, onChange, hint, name }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; hint?: ReactNode; name?: string }) {
   const id = useId(name);
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5 text-[13.5px]">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5 text-[14.5px]">
       <input id={id} name={name} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 rounded border-line-strong accent-[var(--color-accent)]" />
       <span>
         <span className="text-ink">{label}</span>
-        {hint ? <span className="block text-[12px] text-muted">{hint}</span> : null}
+        {hint ? <span className="block text-[13px] text-muted">{hint}</span> : null}
       </span>
     </label>
   );

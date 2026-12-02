@@ -16,12 +16,12 @@ export function DealCard({ v, ctx, animate = false }: { v: DealView; ctx: CellCt
   return (
     <article className="relative rounded-[var(--radius-card)] bg-surface px-4 py-3.5 panel active:bg-canvas/70">
       <div className="flex items-baseline justify-between gap-3">
-        <Link href={routes.deal(v.deal.deal_id)} className="text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-['']">
+        <Link href={routes.deal(v.deal.deal_id)} className="text-[16px] font-semibold text-ink after:absolute after:inset-0 after:content-['']">
           {v.deal.deal_reference}
         </Link>
-        <span className="shrink-0 text-[12.5px] text-muted">{productLine(v, ctx)}</span>
+        <span className="shrink-0 text-[13.5px] text-muted">{productLine(v, ctx)}</span>
       </div>
-      <div className="mt-0.5 line-clamp-2 text-[13px]">
+      <div className="mt-0.5 line-clamp-2 text-[14px]">
         <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} links={false} />
       </div>
       <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-3" />

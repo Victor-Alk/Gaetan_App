@@ -44,7 +44,7 @@ function ApiKey() {
             <Badge tone="ok">
               <KeyRound size={12} /> {t('Key held for this session', 'Clé gardée pour cette session')}
             </Badge>
-            <span className="font-mono text-[13px]">{ai.masked}</span>
+            <span className="font-mono text-[14px]">{ai.masked}</span>
             <Button size="sm" variant="ghost" onClick={() => setSessionApiKey(null)}>
               {t('Forget key', 'Oublier la clé')}
             </Button>
@@ -93,7 +93,7 @@ function ApiKey() {
           }
         />
         {ai.consent ? (
-          <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-ok">
+          <div className="mt-2 flex items-center gap-1.5 text-[13.5px] text-ok">
             <ShieldCheck size={14} /> {t('Consent given for this session.', 'Consentement donné pour cette session.')}
           </div>
         ) : null}
@@ -142,7 +142,7 @@ function Usage() {
         <StatFigure value={fmtNumber(stats.output, lang, 0)} label={t('Tokens out', 'Jetons en sortie')} />
       </div>
       <div className="mt-6 border-t border-line pt-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
           <span>
             {t('This month', 'Ce mois-ci')} : <b className="font-tabular">{usd(spent, lang)}</b> {budget > 0 ? `/ ${usd(budget, lang)}` : t('(no budget set)', '(aucun budget fixé)')}
           </span>
@@ -168,26 +168,26 @@ function Usage() {
             { title: t('Estimated cost per month', 'Coût estimé par mois'), data: stats.byMonth },
           ].map((c) => (
             <div key={c.title}>
-              <div className="mb-2 text-[13px] font-medium text-ink-2">{c.title} (USD)</div>
+              <div className="mb-2 text-[14px] font-medium text-ink-2">{c.title} (USD)</div>
               {c.data.length ? (
                 <div className="h-[180px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={c.data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} />
-                      <YAxis tick={{ fontSize: 11, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} />
-                      <Tooltip cursor={{ fill: 'var(--color-accent-soft)' }} contentStyle={{ borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,0.35)', background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', fontSize: 12.5 }} formatter={(v) => [usd(Number(v), lang), t('Estimated cost', 'Coût estimé')]} />
+                      <XAxis dataKey="label" tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} />
+                      <YAxis tick={{ fontSize: 12.5, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} />
+                      <Tooltip cursor={{ fill: 'var(--color-accent-soft)' }} contentStyle={{ borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,0.35)', background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', fontSize: 13.5 }} formatter={(v) => [usd(Number(v), lang), t('Estimated cost', 'Coût estimé')]} />
                       <Bar dataKey="usd" fill="var(--color-accent)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <p className="py-6 text-center text-[12.5px] text-muted">{t('No call this month.', 'Aucun appel ce mois-ci.')}</p>
+                <p className="py-6 text-center text-[13.5px] text-muted">{t('No call this month.', 'Aucun appel ce mois-ci.')}</p>
               )}
             </div>
           ))}
         </div>
       ) : (
-        <p className="mt-5 text-[13px] text-muted">{t('No AI call recorded yet in this workspace.', 'Aucun appel IA enregistré dans cet espace.')}</p>
+        <p className="mt-5 text-[14px] text-muted">{t('No AI call recorded yet in this workspace.', 'Aucun appel IA enregistré dans cet espace.')}</p>
       )}
     </Section>
   );
@@ -230,7 +230,7 @@ export function AiSettings() {
           <DateField label={t('Prices as of', 'Prix au')} value={p.as_of} onChange={(v) => setP('as_of', v ?? '')} />
           <TextField label={t('Source', 'Source')} type="url" value={p.source} onChange={(v) => setP('source', v ?? '')} className="sm:col-span-2" mono />
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px] text-muted">
           {p.source ? (
             <a href={p.source} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
               {t('Open the price page', 'Ouvrir la page des prix')}

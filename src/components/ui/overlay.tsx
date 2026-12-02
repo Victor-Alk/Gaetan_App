@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, children, footer, width = 'md' }: 
         )}
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="text-[15.5px] font-medium tracking-[-0.01em]">{title}</h2>
+          <h2 className="text-[16.5px] font-medium tracking-[-0.01em]">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 text-muted hover:bg-sunken hover:text-ink">
             <X size={18} />
           </button>
@@ -54,7 +54,7 @@ export function Drawer({ open, onClose, title, children, footer }: { open: boole
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" className="flex h-full w-full max-w-lg flex-col border-l border-line-strong bg-raised shadow-2xl shadow-black/50">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="text-[15.5px] font-medium tracking-[-0.01em]">{title}</h2>
+          <h2 className="text-[16.5px] font-medium tracking-[-0.01em]">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 text-muted hover:bg-sunken hover:text-ink">
             <X size={18} />
           </button>
@@ -83,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2">
         {toasts.map((t) => (
-          <div key={t.id} className={cx('pointer-events-auto rounded-full px-4 py-2.5 text-[13px] shadow-lg shadow-black/40 ring-1 ring-inset ring-line-strong', TONE_CLASSES[t.tone], 'bg-raised')}>
+          <div key={t.id} className={cx('pointer-events-auto rounded-full px-4 py-2.5 text-[14px] shadow-lg shadow-black/40 ring-1 ring-inset ring-line-strong', TONE_CLASSES[t.tone], 'bg-raised')}>
             {t.message}
           </div>
         ))}

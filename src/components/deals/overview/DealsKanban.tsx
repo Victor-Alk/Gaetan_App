@@ -57,8 +57,8 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
               >
                 <header className="flex items-center gap-2 px-3 pb-1 pt-3">
                   <Dot tone={stageTone(stage)} />
-                  <h3 className={cx('text-[13.5px] font-semibold', cards.length ? 'text-ink' : 'text-muted')}>{label(ExecutionStage, stage, ctx.lang)}</h3>
-                  <span className="ml-auto font-tabular text-[12.5px] text-muted">{cards.length}</span>
+                  <h3 className={cx('text-[14.5px] font-semibold', cards.length ? 'text-ink' : 'text-muted')}>{label(ExecutionStage, stage, ctx.lang)}</h3>
+                  <span className="ml-auto font-tabular text-[13.5px] text-muted">{cards.length}</span>
                 </header>
                 <div className="flex min-h-[72px] flex-col gap-2 p-2">
                   {cards.map((v) => (
@@ -73,10 +73,10 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                     >
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">
-                          <Link href={routes.deal(v.deal.deal_id)} className="text-[13.5px] font-semibold text-ink hover:text-accent hover:underline">
+                          <Link href={routes.deal(v.deal.deal_id)} className="text-[14.5px] font-semibold text-ink hover:text-accent hover:underline">
                             {v.deal.deal_reference}
                           </Link>
-                          <div className="line-clamp-2 text-[12.5px]">
+                          <div className="line-clamp-2 text-[13.5px]">
                             <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} links={false} />
                           </div>
                         </div>
@@ -87,14 +87,14 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                             .map((s) => ({ label: ctx.t(`Move to "${label(ExecutionStage, s, 'en')}"…`, `Déplacer vers « ${label(ExecutionStage, s, 'fr')} »…`), icon: <ArrowRightLeft size={14} />, onClick: () => requestMove(v.deal.deal_id, s) }))}
                         />
                       </div>
-                      <div className="mt-1 flex items-center gap-2 text-[12.5px] text-muted">
+                      <div className="mt-1 flex items-center gap-2 text-[13.5px] text-muted">
                         <span className="truncate">{productLine(v, ctx)}</span>
                         <PriorityBadge priority={v.deal.priority} />
                       </div>
                       <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-2.5" />
                       <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap className="mt-2.5" />
                       {v.stageIsOverride ? (
-                        <div className="mt-2.5 rounded-lg bg-wait-soft px-2.5 py-1.5 text-[12px] text-ink-2">
+                        <div className="mt-2.5 rounded-lg bg-wait-soft px-2.5 py-1.5 text-[13px] text-ink-2">
                           <div className="line-clamp-2" title={v.deal.stage_override_reason ?? undefined}>
                             <span className="font-medium text-wait">{ctx.t('Set by hand', 'Défini à la main')}</span>
                             {v.deal.stage_override_reason ? ` : ${v.deal.stage_override_reason}` : ''}
@@ -110,7 +110,7 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                       ) : null}
                     </article>
                   ))}
-                  {!cards.length ? <div className="px-1 py-5 text-center text-[12.5px] text-faint">{ctx.t('No deal', 'Aucune affaire')}</div> : null}
+                  {!cards.length ? <div className="px-1 py-5 text-center text-[13.5px] text-faint">{ctx.t('No deal', 'Aucune affaire')}</div> : null}
                 </div>
               </section>
             );

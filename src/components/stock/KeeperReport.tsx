@@ -22,13 +22,13 @@ function Group({ tone, title, count, hint, children }: { tone: Tone; title: stri
   if (!count) return null;
   return (
     <section className="min-w-0">
-      <h3 className="mb-1.5 flex items-center gap-2 text-[13.5px] font-semibold text-ink">
+      <h3 className="mb-1.5 flex items-center gap-2 text-[14.5px] font-semibold text-ink">
         <Dot tone={tone} />
         {title}
-        <span className="font-tabular text-[12.5px] font-normal text-muted">{count}</span>
+        <span className="font-tabular text-[13.5px] font-normal text-muted">{count}</span>
       </h3>
-      {hint ? <p className="mb-1.5 text-[12.5px] text-muted">{hint}</p> : null}
-      <ul className="divide-y divide-line rounded-[var(--radius-control)] bg-sunken text-[13px]">{children}</ul>
+      {hint ? <p className="mb-1.5 text-[13.5px] text-muted">{hint}</p> : null}
+      <ul className="divide-y divide-line rounded-[var(--radius-control)] bg-sunken text-[14px]">{children}</ul>
     </section>
   );
 }
@@ -38,7 +38,7 @@ function Row({ left, right, sub }: { left: ReactNode; right?: ReactNode; sub?: R
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3 py-2">
       <span className="min-w-0">
         <span className="text-ink">{left}</span>
-        {sub ? <span className="block text-[12px] text-muted">{sub}</span> : null}
+        {sub ? <span className="block text-[13px] text-muted">{sub}</span> : null}
       </span>
       {right ? <span className="shrink-0 font-tabular">{right}</span> : null}
     </li>
@@ -103,10 +103,10 @@ export function KeeperReportDialog({ onClose }: { onClose: () => void }) {
               {m.gap.gapPct !== null ? ` (${fmtSignedPct(m.gap.gapPct, lang)})` : ''}
             </Badge>
           ) : (
-            <span className="text-[12.5px] text-muted">{m.gap.gapKg === 0 ? t('same weight', 'même poids') : fmtSignedKg(m.gap.gapKg, lang)}</span>
+            <span className="text-[13.5px] text-muted">{m.gap.gapKg === 0 ? t('same weight', 'même poids') : fmtSignedKg(m.gap.gapKg, lang)}</span>
           )
         ) : (
-          <span className="text-[12.5px] text-muted">{t('our weight unknown', 'notre poids inconnu')}</span>
+          <span className="text-[13.5px] text-muted">{t('our weight unknown', 'notre poids inconnu')}</span>
         )
       }
     />
@@ -146,7 +146,7 @@ export function KeeperReportDialog({ onClose }: { onClose: () => void }) {
     >
       {step === 'input' ? (
         <div className="flex flex-col gap-4">
-          <p className="text-[13.5px] text-ink-2">
+          <p className="text-[14.5px] text-ink-2">
             {t(
               'Paste the lines of the stock report, one lot per line: reference, net weight in kg, date. Semicolons, commas or tabs separate the columns. Nothing is written before you have seen the comparison.',
               "Collez les lignes du rapport de stock, un lot par ligne : référence, poids net en kg, date. Les colonnes sont séparées par des points-virgules, des virgules ou des tabulations. Rien n'est enregistré avant que vous ayez vu la comparaison.",
@@ -154,12 +154,12 @@ export function KeeperReportDialog({ onClose }: { onClose: () => void }) {
           </p>
           <TextArea label={t('Report lines', 'Lignes du rapport')} value={text} onChange={setText} rows={7} mono placeholder={'LOT-2026-001; 50010; 01/12/2026\nLOT-2026-002; 49 350; 01/12/2026'} />
           <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor={fileId} className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised/70 px-3.5 text-[13px] font-medium text-ink ring-1 ring-inset ring-line-strong hover:bg-raised focus-within:ring-accent">
+            <label htmlFor={fileId} className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised/70 px-3.5 text-[14px] font-medium text-ink ring-1 ring-inset ring-line-strong hover:bg-raised focus-within:ring-accent">
               <Upload size={14} aria-hidden />
               {t('Load a CSV file', 'Charger un fichier CSV')}
               <input id={fileId} type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only" onChange={(e) => void loadFile(e.target.files?.[0])} />
             </label>
-            <span className="text-[12.5px] text-muted">
+            <span className="text-[13.5px] text-muted">
               {parsed.rows.length ? t(`${parsed.rows.length} line${parsed.rows.length > 1 ? 's' : ''} read${parsed.headerSkipped ? ' (header line skipped)' : ''}`, `${parsed.rows.length} ligne${parsed.rows.length > 1 ? 's' : ''} lue${parsed.rows.length > 1 ? 's' : ''}${parsed.headerSkipped ? " (ligne d'en-tête ignorée)" : ''}`) : t('No line yet', 'Aucune ligne pour le moment')}
             </span>
           </div>
@@ -186,12 +186,12 @@ export function KeeperReportDialog({ onClose }: { onClose: () => void }) {
               { n: rec.unknownInReport.length + rec.notInStock.length + rec.invalidRows.length, en: 'Lines to check', fr: 'Lignes à vérifier', tone: 'wait' as Tone },
             ].map((x) => (
               <div key={x.en} className="rounded-[var(--radius-control)] bg-sunken px-3 py-2.5">
-                <div className={cx('text-[22px] font-light font-tabular leading-tight', x.n ? (x.tone === 'alert' ? 'text-alert' : x.tone === 'wait' ? 'text-wait' : 'text-ok') : 'text-muted')}>{x.n}</div>
-                <div className="text-[12.5px] text-muted">{t(x.en, x.fr)}</div>
+                <div className={cx('text-[22px] font-medium font-tabular leading-tight', x.n ? (x.tone === 'alert' ? 'text-alert' : x.tone === 'wait' ? 'text-wait' : 'text-ok') : 'text-muted')}>{x.n}</div>
+                <div className="text-[13.5px] text-muted">{t(x.en, x.fr)}</div>
               </div>
             ))}
           </div>
-          <p className="text-[12.5px] text-muted">
+          <p className="text-[13.5px] text-muted">
             {t(
               `A gap is flagged beyond ${fmtNumber(TOLERANCE_PCT, 'en')}% of our net weight. References are matched on letters and digits only ("lot 2026 001" is LOT-2026-001).`,
               `Un écart est signalé au-delà de ${fmtNumber(TOLERANCE_PCT, 'fr')} % de notre poids net. Les références sont rapprochées sur les lettres et chiffres seulement («\u00a0lot 2026 001\u00a0» = LOT-2026-001).`,
@@ -224,7 +224,7 @@ export function KeeperReportDialog({ onClose }: { onClose: () => void }) {
           </Group>
           <Group tone="alert" title={t('Lines that could not be read', 'Lignes illisibles')} count={rec.invalidRows.length} hint={t('A reference, a weight in kg and a date (YYYY-MM-DD or DD/MM/YYYY) are needed.', 'Il faut une référence, un poids en kg et une date (AAAA-MM-JJ ou JJ/MM/AAAA).')}>
             {rec.invalidRows.map((r, i) => (
-              <Row key={i} left={<span className="font-mono text-[12.5px]">{rowText(r)}</span>} />
+              <Row key={i} left={<span className="font-mono text-[13.5px]">{rowText(r)}</span>} />
             ))}
           </Group>
           {older.length ? (

@@ -58,13 +58,13 @@ function GroupHeading({ g }: { g: CounterpartyGroup }) {
       )}
       <div className="min-w-0 flex-1">
         {g.company ? (
-          <Link href={routes.company(g.company.company_id)} className="block truncate text-[15px] font-medium leading-snug text-ink hover:text-accent">
+          <Link href={routes.company(g.company.company_id)} className="block truncate text-[16px] font-medium leading-snug text-ink hover:text-accent">
             {g.company.company_name}
           </Link>
         ) : (
-          <span className="block text-[15px] font-medium text-ink">{t('Internal', 'Interne')}</span>
+          <span className="block text-[16px] font-medium text-ink">{t('Internal', 'Interne')}</span>
         )}
-        <span className="block truncate text-[13px] text-muted">
+        <span className="block truncate text-[14px] text-muted">
           {g.company ? (
             c ? (
               <>
@@ -94,7 +94,7 @@ export function FollowUpGroups({ tasks, maxGroups = 8 }: { tasks: Task[]; maxGro
         <EmptyState
           title={t('Nothing to do right now', 'Rien à faire pour le moment')}
           action={
-            <Link href={routes.tasks('upcoming')} className="text-[13.5px] font-medium text-accent hover:underline">
+            <Link href={routes.tasks('upcoming')} className="text-[14.5px] font-medium text-accent hover:underline">
               {t('See upcoming follow-ups', 'Voir les relances à venir')}
             </Link>
           }
@@ -119,7 +119,7 @@ export function FollowUpGroups({ tasks, maxGroups = 8 }: { tasks: Task[]; maxGro
         </section>
       ))}
       <div className="flex items-center justify-center sm:border-t sm:border-line sm:py-3">
-        <Link href={routes.tasks()} className="inline-flex h-11 items-center text-[13.5px] font-medium text-accent hover:underline sm:h-auto">
+        <Link href={routes.tasks()} className="inline-flex h-11 items-center text-[14.5px] font-medium text-accent hover:underline sm:h-auto">
           {hidden ? t(`See all follow-ups (${hidden} more)`, `Voir toutes les relances (${hidden} de plus)`) : t('See all follow-ups', 'Voir toutes les relances')}
         </Link>
       </div>

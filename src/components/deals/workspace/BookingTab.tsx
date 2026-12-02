@@ -108,10 +108,10 @@ export function BookingTab({ view, openComposer }: TabProps) {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <h3 className="text-[14.5px] font-semibold text-ink">{b.booking_reference ?? t('No booking number yet', 'Pas encore de numéro')}</h3>
+                      <h3 className="text-[15.5px] font-semibold text-ink">{b.booking_reference ?? t('No booking number yet', 'Pas encore de numéro')}</h3>
                       <Badge tone={bookingTone(b.booking_status)}>{label(BookingStatus, b.booking_status, lang)}</Badge>
                     </div>
-                    <div className="mt-0.5 text-[13px] text-muted">
+                    <div className="mt-0.5 text-[14px] text-muted">
                       {t('Forwarder', 'Transitaire')} <CompanyLink id={b.freight_forwarder_id} quiet />
                       {meta.length ? `, ${meta.join(', ')}` : ''}
                     </div>
@@ -150,7 +150,7 @@ export function BookingTab({ view, openComposer }: TabProps) {
                   <Fact label={t('Last follow-up', 'Dernière relance')}>{b.last_follow_up_date ? `${fmtDate(b.last_follow_up_date, lang)}, ${fmtRelative(b.last_follow_up_date, today, lang)}` : null}</Fact>
                   <Fact label={t('Next follow-up', 'Prochaine relance')}>{b.next_follow_up_date ? fmtDate(b.next_follow_up_date, lang) : null}</Fact>
                 </div>
-                {b.notes ? <p className="mt-3 max-w-[75ch] whitespace-pre-line text-[13.5px] text-ink-2">{b.notes}</p> : null}
+                {b.notes ? <p className="mt-3 max-w-[75ch] whitespace-pre-line text-[14.5px] text-ink-2">{b.notes}</p> : null}
               </div>
             </Card>
           );

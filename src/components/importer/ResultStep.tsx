@@ -25,7 +25,7 @@ export function ResultStep({ result, filename, notImported, onAnother }: { resul
   return (
     <div className="flex flex-col gap-9">
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-ok">
+        <div className="flex items-center gap-2.5 text-[16px] font-semibold text-ok">
           <CheckCircle2 size={20} strokeWidth={2} />
           {t('Import finished', 'Import terminé')}
         </div>
@@ -34,7 +34,7 @@ export function ResultStep({ result, filename, notImported, onAnother }: { resul
           <Figure value={c.companiesCreated} label={t('companies created', 'sociétés créées')} hint={c.companiesUpdated ? t(`${c.companiesUpdated} existing completed`, `${c.companiesUpdated} existantes complétées`) : undefined} />
           <Figure value={notImported} label={t('rows not imported', 'lignes non importées')} />
         </div>
-        {extras.length ? <p className="text-[13.5px] text-ink-2">{t(`Also created: ${extras.join(', ')}.`, `Aussi créés : ${extras.join(', ')}.`)}</p> : null}
+        {extras.length ? <p className="text-[14.5px] text-ink-2">{t(`Also created: ${extras.join(', ')}.`, `Aussi créés : ${extras.join(', ')}.`)}</p> : null}
         <Notice tone="ok">{t(`Your file “${filename}” was only read: it was not modified. Each deal notes the file and row it comes from.`, `Votre fichier « ${filename} » a seulement été lu : il n’a pas été modifié. Chaque affaire indique dans ses notes le fichier et la ligne d’origine.`)}</Notice>
         {result.warnings.length ? (
           <Notice tone="wait" title={t('To know', 'À savoir')}>
@@ -63,17 +63,17 @@ export function ResultStep({ result, filename, notImported, onAnother }: { resul
                     <Link href={routes.deal(d.dealId)} className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-canvas/60 sm:px-5">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <span className="text-[14px] font-medium text-accent group-hover:underline">{d.dealReference}</span>
+                          <span className="text-[15px] font-medium text-accent group-hover:underline">{d.dealReference}</span>
                           {d.referenceSource === 'generated' ? <Badge tone="neutral">{t('new reference', 'nouvelle référence')}</Badge> : null}
                         </div>
                         {who || what ? (
-                          <div className="text-[13px] text-ink-2">
+                          <div className="text-[14px] text-ink-2">
                             {who}
                             {who && what ? <span className="text-muted">{`, ${what}`}</span> : what}
                           </div>
                         ) : null}
                       </div>
-                      <span className="shrink-0 pt-[2px] text-[12.5px] text-muted font-tabular">{t(`row ${d.rowNumber}`, `ligne ${d.rowNumber}`)}</span>
+                      <span className="shrink-0 pt-[2px] text-[13.5px] text-muted font-tabular">{t(`row ${d.rowNumber}`, `ligne ${d.rowNumber}`)}</span>
                     </Link>
                   </li>
                 );

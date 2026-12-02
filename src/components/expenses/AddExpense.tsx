@@ -77,7 +77,7 @@ export function AddExpense({ onReceipt, onManual }: { onReceipt: (r: ReceiptFile
       </span>
       <div className="min-w-0 flex-1">
         <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{drag ? t('Let go to read the receipt', 'Relâchez pour lire le justificatif') : t('Add an expense', 'Ajouter une dépense')}</h2>
-        <p className="mt-0.5 text-[13.5px] text-muted">
+        <p className="mt-0.5 text-[14.5px] text-muted">
           {busy
             ? t('Reading the receipt…', 'Lecture du justificatif…')
             : t('Drop the bill or the receipt (PDF or photo). TradeDesk reads the amount, the date and the currency; you check them.', 'Déposez la facture ou le reçu (PDF ou photo). TradeDesk lit le montant, la date et la devise ; vous vérifiez.')}

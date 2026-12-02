@@ -57,7 +57,7 @@ export function QuoteForm({ open, onClose, quote, draft, evidence, onSaved }: { 
       title={quote ? t('Edit the quote', 'Modifier la cotation') : t('New quote', 'Nouvelle cotation')}
       footer={
         <>
-          {error ? <span className="mr-auto text-[13px] text-alert">{error}</span> : null}
+          {error ? <span className="mr-auto text-[14px] text-alert">{error}</span> : null}
           <Button variant="ghost" onClick={onClose}>
             {t('Cancel', 'Annuler')}
           </Button>
@@ -118,8 +118,8 @@ export function QuoteForm({ open, onClose, quote, draft, evidence, onSaved }: { 
 
         {evidence?.length ? (
           <div className="rounded-[var(--radius-control)] bg-sunken px-3 py-2.5 ring-1 ring-inset ring-line">
-            <div className="mb-1.5 text-[12.5px] font-medium text-ink-2">{t('Read from the message', 'Lu dans le message')}</div>
-            <ul className="flex flex-col gap-1 text-[12.5px]">
+            <div className="mb-1.5 text-[13.5px] font-medium text-ink-2">{t('Read from the message', 'Lu dans le message')}</div>
+            <ul className="flex flex-col gap-1 text-[13.5px]">
               {evidence
                 .filter((f) => f.evidence)
                 .map((f, i) => (

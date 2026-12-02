@@ -77,7 +77,7 @@ function RecordPayment({ payment, onClose }: { payment: Payment; onClose: () => 
       }
     >
       <div className="flex flex-col gap-3">
-        <div className="rounded-lg bg-sunken px-3 py-2 text-[13px] text-ink-2">
+        <div className="rounded-lg bg-sunken px-3 py-2 text-[14px] text-ink-2">
           <div className="font-medium text-ink">
             {payment.payment_direction === 'incoming' ? t('From', 'De') : t('To', 'À')} {who || '—'}, {index.deals.get(payment.deal_id ?? '')?.deal_reference ?? ''}
           </div>
@@ -180,7 +180,7 @@ function PaymentsContent() {
       cell: (p) => (
         <span className="flex flex-col">
           <span className="font-medium">{index.deals.get(p.deal_id ?? '')?.deal_reference ?? t('No deal', 'Sans affaire')}</span>
-          <span className="max-w-[240px] truncate text-[12.5px] font-normal text-muted">{companyName(index, p.counterparty_id) || '—'}</span>
+          <span className="max-w-[240px] truncate text-[13.5px] font-normal text-muted">{companyName(index, p.counterparty_id) || '—'}</span>
         </span>
       ),
     },
@@ -210,7 +210,7 @@ function PaymentsContent() {
       sort: (p) => (isOutstanding(p) && p.amount_due !== null ? outstanding(p) : null),
       cell: (p) => (isOutstanding(p) ? (p.amount_due === null ? <span className="text-muted">?</span> : <strong className={statusTone(p) === 'alert' ? 'text-alert' : 'text-ink'}>{fmtMoney(outstanding(p), p.currency, lang)}</strong>) : <span className="text-faint">—</span>),
     },
-    { key: 'due', header: t('Due date', 'Échéance'), sort: (p) => p.due_date, cell: (p) => (p.due_date ? <DateCell iso={p.due_date} late={isOutstanding(p)} soonDays={isOutstanding(p) ? 7 : 0} muted={!isOutstanding(p)} /> : <span className="text-[12px] text-muted">{p.payment_method === 'cad' ? t('on documents', 'sur documents') : t('not set', 'non fixée')}</span>) },
+    { key: 'due', header: t('Due date', 'Échéance'), sort: (p) => p.due_date, cell: (p) => (p.due_date ? <DateCell iso={p.due_date} late={isOutstanding(p)} soonDays={isOutstanding(p) ? 7 : 0} muted={!isOutstanding(p)} /> : <span className="text-[13px] text-muted">{p.payment_method === 'cad' ? t('on documents', 'sur documents') : t('not set', 'non fixée')}</span>) },
     {
       key: 'status',
       header: t('Status', 'Statut'),
@@ -253,7 +253,7 @@ function PaymentsContent() {
         <MoneyFigure title={t('To pay', 'À payer')} map={totals.pay} tone="neutral" href="/payments/?dir=outgoing" />
         <MoneyFigure title={t('Overdue to pay', 'En retard à payer')} map={totals.lateOut} tone="alert" href="/payments/?filter=overdue&dir=outgoing" />
       </div>
-      <p className="mb-6 text-[13px] text-muted">
+      <p className="mb-6 text-[14px] text-muted">
         {t('Outstanding on open deals.', 'Reste dû sur les affaires en cours.')}
         {totals.unknown ? ` ${t(`${totals.unknown} expected payment(s) have no confirmed amount yet and are not counted.`, `${totals.unknown} paiement(s) prévu(s) sans montant confirmé ne sont pas comptés.`)}` : ''}
       </p>

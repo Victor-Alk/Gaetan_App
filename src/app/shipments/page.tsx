@@ -51,7 +51,7 @@ function ShipmentsContent() {
       cell: (s) => (
         <span className="flex flex-col">
           <span className="whitespace-nowrap font-medium">{s.shipment_reference ?? '—'}</span>
-          <span className="max-w-[230px] truncate text-[12.5px] font-normal text-muted">{[companyName(index, s.supplier_id), companyName(index, s.customer_id)].filter(Boolean).join(' → ') || ''}</span>
+          <span className="max-w-[230px] truncate text-[13.5px] font-normal text-muted">{[companyName(index, s.supplier_id), companyName(index, s.customer_id)].filter(Boolean).join(' → ') || ''}</span>
         </span>
       ),
     },
@@ -72,7 +72,7 @@ function ShipmentsContent() {
                 {label(ShipmentStatus, s.shipment_status, lang)}
               </span>
             )}
-            {why ? <span className="whitespace-nowrap text-[12.5px] font-medium text-alert">{l(why)}</span> : null}
+            {why ? <span className="whitespace-nowrap text-[13.5px] font-medium text-alert">{l(why)}</span> : null}
           </span>
         );
       },
@@ -114,7 +114,7 @@ function ShipmentsContent() {
               <Ship size={14} className="shrink-0 text-muted" />
               {s.vessel_name}
             </Link>
-            {s.bill_of_lading_reference ? <span className="whitespace-nowrap text-[12.5px] text-muted">B/L {s.bill_of_lading_reference}</span> : null}
+            {s.bill_of_lading_reference ? <span className="whitespace-nowrap text-[13.5px] text-muted">B/L {s.bill_of_lading_reference}</span> : null}
           </span>
         ) : (
           <span className="text-faint">—</span>

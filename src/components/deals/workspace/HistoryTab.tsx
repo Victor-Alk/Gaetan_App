@@ -69,7 +69,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
         />
         {filter !== 'comms' ? (
           <>
-            <select value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Made by', 'Fait par')} className="h-8 rounded-[var(--radius-control)] border border-line-strong bg-surface px-2 text-[13px] text-ink">
+            <select value={actor} onChange={(e) => setActor(e.target.value)} aria-label={t('Made by', 'Fait par')} className="h-8 rounded-[var(--radius-control)] border border-line-strong bg-surface px-2 text-[14px] text-ink">
               <option value="all">{t('Made by anyone', 'Par tout le monde')}</option>
               {actors.map((a) => (
                 <option key={a} value={a}>
@@ -77,7 +77,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
                 </option>
               ))}
             </select>
-            <label className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+            <label className="inline-flex items-center gap-2 text-[14px] text-ink-2">
               <input type="checkbox" checked={hideSystem} onChange={(e) => setHideSystem(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
               {t('Hide automatic reminders', 'Masquer les rappels automatiques')}
             </label>
@@ -92,7 +92,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
         <div className="flex flex-col gap-8">
           {[...days.entries()].map(([day, list]) => (
             <section key={day}>
-              <h3 className="mb-3 text-[13px] font-medium text-muted">{dayTitle(day)}</h3>
+              <h3 className="mb-3 text-[14px] font-medium text-muted">{dayTitle(day)}</h3>
               <ol className="relative ml-3.5 flex flex-col gap-5 border-l border-line pl-6">
                 {list.map((e) =>
                   e.kind === 'comm' ? (
@@ -100,14 +100,14 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
                   ) : (
                     <li key={`a-${e.a.key}`} className="relative">
                       <span aria-hidden className={cx('absolute -left-[29px] top-[7px] size-[9px] rounded-full ring-4 ring-canvas', e.a.actor === 'user' ? 'bg-accent' : e.a.actor === 'ai_extraction' ? 'bg-info' : 'bg-line-strong')} />
-                      <div className="text-[14px] text-ink">
+                      <div className="text-[15px] text-ink">
                         <span className="font-medium">{e.a.entityLabel}</span>
                         {e.a.actionLabel ? <span className="text-ink-2"> {e.a.actionLabel}</span> : null}
                       </div>
                       {e.a.changes.length ? (
                         <ul className="mt-1 flex flex-col gap-0.5">
                           {e.a.changes.map((c, i) => (
-                            <li key={i} className="text-[13px] text-ink-2">
+                            <li key={i} className="text-[14px] text-ink-2">
                               <span className="text-muted">{c.fieldLabel}</span>
                               {lang === 'fr' ? ' : ' : ': '}
                               <span className="text-muted line-through decoration-line-strong">{c.from}</span> <span aria-hidden className="text-faint">→</span> <span className="font-medium text-ink">{c.to}</span>
@@ -115,8 +115,8 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
                           ))}
                         </ul>
                       ) : null}
-                      {e.a.notes ? <div className="mt-1 text-[13px] italic text-muted">« {e.a.notes} »</div> : null}
-                      <div className="mt-1 text-[12.5px] text-muted">
+                      {e.a.notes ? <div className="mt-1 text-[14px] italic text-muted">« {e.a.notes} »</div> : null}
+                      <div className="mt-1 text-[13.5px] text-muted">
                         {e.a.actorLabel}
                         {e.a.source ? `, ${e.a.source}` : ''}, {time(e.a.timestamp)}
                       </div>
@@ -160,7 +160,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
         <span aria-hidden className="absolute -left-[39px] top-0 flex size-7 items-center justify-center rounded-full bg-surface text-muted ring-4 ring-canvas ring-1 ring-line">
           <Icon size={14} />
         </span>
-        <div className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+        <div className="flex flex-wrap items-center gap-x-1.5 text-[14px] text-muted">
           {c.communication_direction === 'incoming' ? <ArrowDownLeft size={13} /> : c.communication_direction === 'outgoing' ? <ArrowUpRight size={13} /> : null}
           <span className="font-medium text-ink-2">
             {label(CommunicationChannel, c.channel, lang)} {dir}
@@ -174,8 +174,8 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
           {contact ? <span>({contact})</span> : null}
           <span>, {time(c.timestamp)}</span>
         </div>
-        {c.subject ? <div className="mt-1 text-[14px] font-medium text-ink">{c.subject}</div> : null}
-        {c.short_summary ? <div className="mt-0.5 max-w-[75ch] text-[13.5px] text-ink-2">{c.short_summary}</div> : null}
+        {c.subject ? <div className="mt-1 text-[15px] font-medium text-ink">{c.subject}</div> : null}
+        {c.short_summary ? <div className="mt-0.5 max-w-[75ch] text-[14.5px] text-ink-2">{c.short_summary}</div> : null}
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           {c.identified_action ? <Badge tone="info">{c.identified_action}</Badge> : null}
           {c.follow_up_date ? (
@@ -183,7 +183,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
               <CalendarClock size={11} /> {t(`Follow up ${fmtDate(c.follow_up_date, 'en', { withYear: false })}, ${fmtRelative(c.follow_up_date, today, 'en')}`, `Relancer le ${fmtDate(c.follow_up_date, 'fr', { withYear: false })}, ${fmtRelative(c.follow_up_date, today, 'fr')}`)}
             </Badge>
           ) : null}
-          <button type="button" className="text-[13px] text-accent hover:underline" onClick={() => setEditing({ record: c })}>
+          <button type="button" className="text-[14px] text-accent hover:underline" onClick={() => setEditing({ record: c })}>
             {t('Edit', 'Modifier')}
           </button>
         </div>

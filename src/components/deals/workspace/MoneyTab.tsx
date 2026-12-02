@@ -51,9 +51,9 @@ export function MoneyTab(props: TabProps) {
             </div>
             <div className={SURFACE}>
               <div className="scroll-thin overflow-x-auto">
-                <table className="w-full min-w-[480px] text-[13.5px]">
+                <table className="w-full min-w-[480px] text-[14.5px]">
                   <thead>
-                    <tr className="border-b border-line text-left text-[12.5px] text-muted">
+                    <tr className="border-b border-line text-left text-[13.5px] text-muted">
                       <th className="px-4 py-2.5 font-normal" />
                       <th className="px-4 py-2.5 text-right font-normal">{t('Expected', 'Prévu')}</th>
                       <th className="px-4 py-2.5 text-right font-normal">{t('Invoiced', 'Facturé')}</th>
@@ -92,13 +92,13 @@ export function MoneyTab(props: TabProps) {
             {fin.warnings.length || noAmount.length ? (
               <ul className="flex flex-col gap-1.5">
                 {fin.warnings.map((w, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[13px] text-wait">
+                  <li key={i} className="flex items-start gap-2 text-[14px] text-wait">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                     {l(w)}
                   </li>
                 ))}
                 {noAmount.map((c) => (
-                  <li key={c.cost.cost_id} className="flex items-start gap-2 text-[13px] text-wait">
+                  <li key={c.cost.cost_id} className="flex items-start gap-2 text-[14px] text-wait">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                     {t(`${label(CostCategory, c.cost.category, 'en')}: amount not recorded (not counted)`, `${label(CostCategory, c.cost.category, 'fr')} : montant non saisi (non compté)`)}
                   </li>
@@ -106,7 +106,7 @@ export function MoneyTab(props: TabProps) {
               </ul>
             ) : null}
             {fin.conversions.length ? (
-              <div className="text-[13px] text-muted">
+              <div className="text-[14px] text-muted">
                 <div className="mb-1 font-medium text-ink-2">{t('Exchange rates used', 'Taux de change utilisés')}</div>
                 {fin.conversions.map((c, i) => (
                   <div key={i} className="font-tabular">

@@ -122,7 +122,7 @@ export function ActionMenu({ items, label: buttonLabel, align = 'right', size = 
         aria-label={buttonLabel ? undefined : t('More actions', 'Plus d’actions')}
         className={cx(
           'inline-flex items-center justify-center gap-1 rounded-[var(--radius-control)] font-medium transition-colors',
-          size === 'sm' ? 'h-8 min-w-8 px-2 text-[13px] max-sm:h-11 max-sm:min-w-11' : 'h-10 min-w-10 px-3 text-[14px]',
+          size === 'sm' ? 'h-8 min-w-8 px-2 text-[14px] max-sm:h-11 max-sm:min-w-11' : 'h-10 min-w-10 px-3 text-[15px]',
           variant === 'secondary' ? 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-canvas' : 'text-ink-2 hover:bg-sunken',
         )}
       >
@@ -142,7 +142,7 @@ export function ActionMenu({ items, label: buttonLabel, align = 'right', size = 
                 setOpen(false);
                 it.onClick();
               }}
-              className={cx('flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13.5px] hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-45 max-sm:py-2.5', it.tone === 'danger' ? 'text-alert' : 'text-ink')}
+              className={cx('flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[14.5px] hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-45 max-sm:py-2.5', it.tone === 'danger' ? 'text-alert' : 'text-ink')}
             >
               {it.icon ? <span className="shrink-0 text-muted">{it.icon}</span> : null}
               <span>{it.label}</span>
@@ -198,7 +198,7 @@ export function ReasonDialog({
       }
     >
       <div className="flex flex-col gap-3">
-        {description ? <div className="text-[13px] text-ink-2">{description}</div> : null}
+        {description ? <div className="text-[14px] text-ink-2">{description}</div> : null}
         {children}
         <TextArea label={t('Reason (required)', 'Motif (obligatoire)')} value={reason} onChange={setReason} rows={3} placeholder={placeholder} hint={t('Kept in the activity history.', "Conservé dans l'historique.")} />
         <ErrorNotice error={error} />
@@ -255,12 +255,12 @@ export function DateDialog({
       }
     >
       <div className="flex flex-col gap-3">
-        {description ? <div className="text-[13px] text-ink-2">{description}</div> : null}
+        {description ? <div className="text-[14px] text-ink-2">{description}</div> : null}
         {children}
         <DateField label={t('Date', 'Date')} value={date} onChange={setDate} />
         {detailsLabel ? <TextArea label={detailsLabel + (detailsRequired ? ` (${t('required', 'obligatoire')})` : '')} value={details} onChange={setDetails} rows={3} /> : null}
         {requireCheck ? (
-          <label className="flex items-start gap-2 text-[13px] text-ink">
+          <label className="flex items-start gap-2 text-[14px] text-ink">
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-accent)]" />
             <span>{requireCheck}</span>
           </label>
@@ -398,10 +398,10 @@ export function TaskRow({ task, onPrepare, compact }: { task: Task; onPrepare?: 
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
         <Dot tone={due?.late ? 'alert' : due?.tone === 'wait' ? 'wait' : 'na'} className="mt-[7px]" />
         <div className="min-w-0">
-          <div className="text-[14px] leading-snug text-ink" title={why ? l(why) : undefined}>
+          <div className="text-[15px] leading-snug text-ink" title={why ? l(why) : undefined}>
             {describeTask(task, index, settings, lang)}
           </div>
-          <div className="mt-0.5 text-[12.5px] text-muted">
+          <div className="mt-0.5 text-[13.5px] text-muted">
             {due ? <span className={cx(due.late && 'font-medium text-alert', due.tone === 'wait' && 'text-wait')}>{due.text}</span> : <span>{t('no due date', "pas d'échéance")}</span>}
             {extra.length ? <span>, {extra.join(', ')}</span> : null}
           </div>
@@ -427,8 +427,8 @@ export function TaskRow({ task, onPrepare, compact }: { task: Task; onPrepare?: 
 export function Fact({ label: k, children, className }: { label: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cx('min-w-0', className)}>
-      <div className="text-[12.5px] text-muted">{k}</div>
-      <div className="mt-0.5 truncate text-[14px] text-ink">
+      <div className="text-[13.5px] text-muted">{k}</div>
+      <div className="mt-0.5 truncate text-[15px] text-ink">
         <Dash>{children}</Dash>
       </div>
     </div>

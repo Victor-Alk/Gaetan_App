@@ -61,7 +61,7 @@ export function QuoteFromMessage({ open, onClose }: { open: boolean; onClose: ()
       title={t('Quote from a message', 'Cotation depuis un message')}
       footer={
         <>
-          <span className="mr-auto text-[12.5px] text-muted">{t('Read by TradeDesk itself: nothing is sent anywhere.', 'Lu par TradeDesk lui-même : rien n’est envoyé nulle part.')}</span>
+          <span className="mr-auto text-[13.5px] text-muted">{t('Read by TradeDesk itself: nothing is sent anywhere.', 'Lu par TradeDesk lui-même : rien n’est envoyé nulle part.')}</span>
           <Button variant="ghost" onClick={onClose}>
             {t('Cancel', 'Annuler')}
           </Button>

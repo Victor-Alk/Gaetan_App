@@ -111,7 +111,7 @@ export function whenText(task: Task, today: string, lang: Lang): { text: string;
 }
 
 /** Row action button: 44 px on a phone, compact from `sm` up. */
-const ACT = 'inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors h-11 px-4 text-[14px] sm:h-8 sm:px-3 sm:text-[13px]';
+const ACT = 'inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors h-11 px-4 text-[15px] sm:h-8 sm:px-3 sm:text-[14px]';
 
 const WHEN_CLASS = { alert: 'font-medium text-alert', wait: 'text-wait', ok: 'text-ok', muted: 'text-muted' } as const;
 
@@ -188,7 +188,7 @@ function RowMenu({ task, why, onWhy, onCancel }: { task: Task; why: boolean; onW
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [open]);
-  const item = 'flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-[13.5px] text-ink hover:bg-sunken focus-visible:bg-sunken';
+  const item = 'flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-[14.5px] text-ink hover:bg-sunken focus-visible:bg-sunken';
   return (
     <div className="relative">
       <button
@@ -206,7 +206,7 @@ function RowMenu({ task, why, onWhy, onCancel }: { task: Task; why: boolean; onW
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />
           <div role="menu" className="absolute right-0 z-40 mt-1 w-64 rounded-[10px] bg-surface p-1.5 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
-            <div className="px-2.5 pb-1 pt-1.5 text-[12px] text-muted">{t('Snooze until', 'Reporter au')}</div>
+            <div className="px-2.5 pb-1 pt-1.5 text-[13px] text-muted">{t('Snooze until', 'Reporter au')}</div>
             {snoozeOptions(today, settings).map((o) => (
               <button
                 key={o.date}
@@ -220,7 +220,7 @@ function RowMenu({ task, why, onWhy, onCancel }: { task: Task; why: boolean; onW
                 }}
               >
                 <span>{l(o.label)}</span>
-                <span className="font-tabular text-[12px] text-muted">{fmtDate(o.date, lang, { withYear: false })}</span>
+                <span className="font-tabular text-[13px] text-muted">{fmtDate(o.date, lang, { withYear: false })}</span>
               </button>
             ))}
             <div className="my-1 h-px bg-line" />
@@ -336,7 +336,7 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
     <li id={`task-${task.task_id}`} className={cx('relative', leaving && 'pointer-events-none animate-done')}>
       {/* What a swipe reveals (touch screens only). */}
       {dx !== 0 ? (
-        <div aria-hidden className={cx('absolute inset-0 flex items-center rounded-[var(--radius-card)] px-5 text-[14px] font-semibold text-on-solid sm:rounded-none', dx < 0 ? 'justify-end bg-ok' : 'justify-start bg-accent')}>
+        <div aria-hidden className={cx('absolute inset-0 flex items-center rounded-[var(--radius-card)] px-5 text-[15px] font-semibold text-on-solid sm:rounded-none', dx < 0 ? 'justify-end bg-ok' : 'justify-start bg-accent')}>
           {dx < 0 ? (
             <span className="inline-flex items-center gap-1.5">
               <Check size={18} /> {t('Done', 'Fait')}
@@ -363,10 +363,10 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
         <div className="flex min-w-0 flex-1 gap-3">
           <Dot tone={taskTone(task, today)} className="mt-[7px]" />
           <div className="min-w-0 flex-1">
-            <p className={cx('line-clamp-2 text-[14.5px] leading-[1.45] sm:text-[14px]', open ? 'text-ink' : 'text-muted')} title={full !== text ? full : undefined}>
+            <p className={cx('line-clamp-2 text-[15.5px] leading-[1.45] sm:text-[15px]', open ? 'text-ink' : 'text-muted')} title={full !== text ? full : undefined}>
               {text}
             </p>
-            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] text-muted">
+            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[14px] text-muted">
               {deal ? (
                 <Link href={routes.deal(deal.deal_id)} className="text-ink-2 hover:text-accent hover:underline">
                   {deal.deal_reference}
@@ -383,8 +383,8 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
                 </span>
               ) : null}
             </p>
-            {closed ? <p className={cx('mt-0.5 text-[13px]', task.closed_reason === 'resolved_by_event' ? 'text-ok' : 'text-muted')}>{closed}</p> : null}
-            {why && explanation ? <p className="mt-2 max-w-[68ch] rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[13px] leading-snug text-ink-2">{l(explanation)}</p> : null}
+            {closed ? <p className={cx('mt-0.5 text-[14px]', task.closed_reason === 'resolved_by_event' ? 'text-ok' : 'text-muted')}>{closed}</p> : null}
+            {why && explanation ? <p className="mt-2 max-w-[68ch] rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-[14px] leading-snug text-ink-2">{l(explanation)}</p> : null}
           </div>
         </div>
 

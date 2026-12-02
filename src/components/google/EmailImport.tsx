@@ -51,7 +51,7 @@ export function EmailImportStatus() {
   if (!g.available) return null;
   if (!g.configured) {
     return (
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         <Mail size={14} className="mr-1.5 inline-block align-[-2px] text-faint" />
         {t('Your trade e-mails can arrive here straight from Gmail: ', 'Vos e-mails commerciaux peuvent arriver ici directement depuis Gmail : ')}
         <Link href={routes.settings('connections')} className="font-medium text-accent hover:underline">
@@ -76,7 +76,7 @@ export function EmailImportStatus() {
   if (settings.google.auto_import_email && g.phase === 'connected') lines.push({ text: t(`Automatic import every ${settings.email.sync_interval_minutes} min.`, `Import automatique toutes les ${settings.email.sync_interval_minutes} min.`), tone: 'muted' });
   if (!lines.length) return null;
   return (
-    <div className="flex flex-col gap-0.5 text-[13px] leading-snug">
+    <div className="flex flex-col gap-0.5 text-[14px] leading-snug">
       {lines.map((l) => (
         <p key={l.text} className={cx(l.tone === 'wait' ? 'text-wait' : l.tone === 'alert' ? 'text-alert' : l.tone === 'info' ? 'text-info' : 'text-muted')}>
           {l.text}

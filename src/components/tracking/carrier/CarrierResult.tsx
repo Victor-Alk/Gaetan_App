@@ -41,17 +41,17 @@ export function CarrierResult({ info, lookup, onClear }: { info: VoyageInfo; loo
   const lastPlace = last ? placeName(last.locode, last.locationName) : null;
   const polMissing = !!info.effective.port_of_loading && !s.portOfLoading;
   const podMissing = !!info.effective.port_of_discharge && !s.portOfDischarge;
-  const reference = lookup.kind === 'container' ? <Mono className="text-[13px]">{lookup.reference}</Mono> : lookup.reference;
+  const reference = lookup.kind === 'container' ? <Mono className="text-[14px]">{lookup.reference}</Mono> : lookup.reference;
 
   return (
     <div className="flex flex-col gap-5 border-t border-line pt-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[14px] font-semibold text-ink">
+          <div className="text-[15px] font-semibold text-ink">
             {t(`${api.name} answer for `, `Réponse de ${api.name} pour `)}
             <span className="inline-block max-w-full break-words">{reference}</span>
           </div>
-          <div className="text-[12px] text-muted">{t(`Received at ${received}, ${lookup.result.events.length} event(s). Times are local to each place.`, `Reçue à ${received}, ${lookup.result.events.length} événement(s). Heures locales de chaque lieu.`)}</div>
+          <div className="text-[13px] text-muted">{t(`Received at ${received}, ${lookup.result.events.length} event(s). Times are local to each place.`, `Reçue à ${received}, ${lookup.result.events.length} événement(s). Heures locales de chaque lieu.`)}</div>
         </div>
         <Button size="sm" variant="ghost" onClick={onClear}>
           {t('Clear', 'Effacer')}
@@ -103,14 +103,14 @@ export function CarrierResult({ info, lookup, onClear }: { info: VoyageInfo; loo
       {imo ? (
         <div className="flex flex-col gap-2.5">
           <SectionTitle>{t('Live AIS position', 'Position AIS en direct')}</SectionTitle>
-          <p className="-mt-1 text-[12.5px] text-muted">{t(`${s.vessel.name?.value ?? 'The vessel'} (IMO ${imo}), as named by ${api.name}.`, `${s.vessel.name?.value ?? 'Le navire'} (IMO ${imo}), selon ${api.name}.`)}</p>
+          <p className="-mt-1 text-[13.5px] text-muted">{t(`${s.vessel.name?.value ?? 'The vessel'} (IMO ${imo}), as named by ${api.name}.`, `${s.vessel.name?.value ?? 'Le navire'} (IMO ${imo}), selon ${api.name}.`)}</p>
           <VesselLinks imo={imo} />
           <LiveAisMap key={imo} imo={imo} mmsi={null} />
         </div>
       ) : null}
 
-      <details className="group text-[12px] text-muted">
-        <summary className="cursor-pointer select-none text-[12.5px] text-ink-2 hover:text-ink">{t('Technical details', 'Détails techniques')}</summary>
+      <details className="group text-[13px] text-muted">
+        <summary className="cursor-pointer select-none text-[13.5px] text-ink-2 hover:text-ink">{t('Technical details', 'Détails techniques')}</summary>
         <div className="mt-2 flex flex-col gap-1.5">
           <div>
             {t('Standard:', 'Norme :')} {api.standard}

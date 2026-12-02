@@ -35,7 +35,7 @@ function RestorePreview({ pending, onCancel, onConfirm }: { pending: Pending; on
       </Notice>
     );
   return (
-    <div className="rounded-[var(--radius-card)] bg-wait-soft/60 p-4 text-[13px]">
+    <div className="rounded-[var(--radius-card)] bg-wait-soft/60 p-4 text-[14px]">
       <div className="font-semibold text-ink">{t(`Ready to restore: ${pending.source}`, `Prêt à restaurer : ${pending.source}`)}</div>
       {check.meta?.exported_at ? (
         <div className="text-muted">
@@ -56,7 +56,7 @@ function RestorePreview({ pending, onCancel, onConfirm }: { pending: Pending; on
       {invalid ? (
         <div className="mt-3">
           <div className="font-medium text-alert">{t(`${invalid} row(s) do not pass validation and would not be restored:`, `${invalid} ligne(s) ne passent pas la validation et ne seraient pas restaurées :`)}</div>
-          <ul className="mt-1 max-h-48 overflow-y-auto text-[12px] text-ink-2">
+          <ul className="mt-1 max-h-48 overflow-y-auto text-[13px] text-ink-2">
             {check.issues.slice(0, 50).map((i, n) => (
               <li key={n}>
                 <b>{TABLES[i.table].sheet}</b> #{i.index + 1}
@@ -64,14 +64,14 @@ function RestorePreview({ pending, onCancel, onConfirm }: { pending: Pending; on
               </li>
             ))}
           </ul>
-          <label className="mt-2 flex items-center gap-2 text-[12.5px]">
+          <label className="mt-2 flex items-center gap-2 text-[13.5px]">
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="accent-[var(--color-accent)]" />
             {t('I understand that these rows will be left out.', 'Je comprends que ces lignes seront écartées.')}
           </label>
         </div>
       ) : null}
-      {check.unknownTables.length ? <div className="mt-2 text-[12px] text-muted">{t(`Ignored sections: ${check.unknownTables.join(', ')}`, `Sections ignorées : ${check.unknownTables.join(', ')}`)}</div> : null}
-      <p className="mt-3 text-[12.5px]">{t(`Everything currently in this workspace will be replaced by these ${total} rows. Download a backup first if you may need today’s data.`, `Tout le contenu actuel de cet espace sera remplacé par ces ${total} lignes. Téléchargez d’abord une sauvegarde si vous pourriez avoir besoin des données actuelles.`)}</p>
+      {check.unknownTables.length ? <div className="mt-2 text-[13px] text-muted">{t(`Ignored sections: ${check.unknownTables.join(', ')}`, `Sections ignorées : ${check.unknownTables.join(', ')}`)}</div> : null}
+      <p className="mt-3 text-[13.5px]">{t(`Everything currently in this workspace will be replaced by these ${total} rows. Download a backup first if you may need today’s data.`, `Tout le contenu actuel de cet espace sera remplacé par ces ${total} lignes. Téléchargez d’abord une sauvegarde si vous pourriez avoir besoin des données actuelles.`)}</p>
       <div className="mt-2 flex flex-wrap justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onCancel}>
           {t('Cancel', 'Annuler')}
@@ -144,8 +144,8 @@ export function WorkspaceSettings() {
           <div className="flex items-start gap-3.5">
             <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-full', workspace === 'demo' ? 'bg-wait-soft text-wait' : 'bg-accent-soft text-accent')}>{workspace === 'demo' ? <FlaskConical size={18} /> : <HardDrive size={18} />}</span>
             <div>
-              <div className="text-[15px] font-semibold text-ink">{workspace === 'demo' ? t('Demonstration workspace', 'Espace de démonstration') : t('Your workspace', 'Votre espace')}</div>
-              <div className="text-[13px] leading-snug text-muted">
+              <div className="text-[16px] font-semibold text-ink">{workspace === 'demo' ? t('Demonstration workspace', 'Espace de démonstration') : t('Your workspace', 'Votre espace')}</div>
+              <div className="text-[14px] leading-snug text-muted">
                 {workspace === 'demo' ? t('Fictional companies, vessels and figures, to explore TradeDesk safely.', 'Sociétés, navires et montants fictifs, pour découvrir TradeDesk sans risque.') : t('Your real data, saved in this browser on this computer.', 'Vos vraies données, enregistrées dans ce navigateur sur cet ordinateur.')}{' '}
                 {t(`Created on ${formatDate(meta.createdOn, lang)}.`, `Créé le ${formatDate(meta.createdOn, lang)}.`)}
               </div>
@@ -203,12 +203,12 @@ export function WorkspaceSettings() {
           </div>
         ) : null}
         <div className="mt-5 border-t border-line pt-4">
-          <div className="text-[14px] text-ink">{t('Automatic daily backups (last 7 days)', 'Sauvegardes quotidiennes automatiques (7 derniers jours)')}</div>
-          <p className="text-[12.5px] leading-snug text-muted">{t('They stay in this browser and are lost if its data is cleared: download a file regularly.', 'Elles restent dans ce navigateur et disparaissent si ses données sont effacées : téléchargez régulièrement un fichier.')}</p>
+          <div className="text-[15px] text-ink">{t('Automatic daily backups (last 7 days)', 'Sauvegardes quotidiennes automatiques (7 derniers jours)')}</div>
+          <p className="text-[13.5px] leading-snug text-muted">{t('They stay in this browser and are lost if its data is cleared: download a file regularly.', 'Elles restent dans ce navigateur et disparaissent si ses données sont effacées : téléchargez régulièrement un fichier.')}</p>
           {backups.length ? (
             <ul className="mt-2 divide-y divide-line">
               {backups.map((d) => (
-                <li key={d} className="flex items-center justify-between gap-2 py-1.5 text-[13.5px]">
+                <li key={d} className="flex items-center justify-between gap-2 py-1.5 text-[14.5px]">
                   <span className="font-tabular text-ink-2">{formatDate(d, lang)}</span>
                   <Button size="sm" variant="ghost" icon={<RotateCcw size={13} />} onClick={() => restoreAuto(d)}>
                     {t('Restore…', 'Restaurer…')}
@@ -217,7 +217,7 @@ export function WorkspaceSettings() {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-[13px] text-muted">{t('None yet: the first one is made today.', 'Aucune pour l’instant : la première est faite aujourd’hui.')}</p>
+            <p className="mt-2 text-[14px] text-muted">{t('None yet: the first one is made today.', 'Aucune pour l’instant : la première est faite aujourd’hui.')}</p>
           )}
         </div>
       </Section>
@@ -246,8 +246,8 @@ export function WorkspaceSettings() {
             )}
           </SettingRow>
           <div className="pt-3.5">
-            <div className="text-[14px] font-medium text-alert">{t('Erase my workspace', 'Effacer mon espace')}</div>
-            <div className="text-[12.5px] leading-snug text-muted">{t('Deletes every deal, company, document and backup of your own workspace in this browser. This cannot be undone: download a backup first.', 'Supprime toutes les affaires, sociétés, documents et sauvegardes de votre espace dans ce navigateur. Action irréversible : téléchargez d’abord une sauvegarde.')}</div>
+            <div className="text-[15px] font-medium text-alert">{t('Erase my workspace', 'Effacer mon espace')}</div>
+            <div className="text-[13.5px] leading-snug text-muted">{t('Deletes every deal, company, document and backup of your own workspace in this browser. This cannot be undone: download a backup first.', 'Supprime toutes les affaires, sociétés, documents et sauvegardes de votre espace dans ce navigateur. Action irréversible : téléchargez d’abord une sauvegarde.')}</div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
               <TextField label={t('Type RESET to confirm', 'Tapez RESET pour confirmer')} value={resetText} onChange={(v) => setResetText(v ?? '')} mono className="sm:w-56" />
               <Button

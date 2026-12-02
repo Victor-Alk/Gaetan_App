@@ -12,7 +12,7 @@ import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { DealRef } from '../lists/ListBits';
 import { cx } from '../ui/ui';
 
-const TH = 'whitespace-nowrap px-3 py-2.5 text-[12.5px] font-medium text-muted';
+const TH = 'whitespace-nowrap px-3 py-2.5 text-[13.5px] font-medium text-muted';
 const TD = 'px-3 py-2.5 text-right align-middle font-tabular whitespace-nowrap';
 
 export function monthLabel(month: string, lang: 'en' | 'fr', t: (en: string, fr: string) => string): string {
@@ -52,10 +52,10 @@ export function MonthTable({ rows, title, unit }: { rows: MonthPosition[]; title
     <section className="panel min-w-0 overflow-hidden rounded-[var(--radius-card)]" aria-label={title}>
       <header className="flex flex-wrap items-baseline justify-between gap-2 px-5 pb-3 pt-4">
         <h3 className="text-heading font-medium tracking-[-0.01em] text-ink">{title}</h3>
-        <span className="text-[12.5px] text-muted">{t(`Quantities in ${unitText}`, `Quantités en ${unitText}`)}</span>
+        <span className="text-[13.5px] text-muted">{t(`Quantities in ${unitText}`, `Quantités en ${unitText}`)}</span>
       </header>
       <div className="scroll-thin overflow-x-auto border-t border-line">
-        <table className="w-full min-w-[760px] border-collapse text-[13.5px]">
+        <table className="w-full min-w-[760px] border-collapse text-[14.5px]">
           <thead>
             <tr className="border-b border-line">
               <th scope="col" rowSpan={2} className={cx(TH, 'sticky left-0 z-10 bg-surface pl-5 text-left align-bottom')}>
@@ -90,7 +90,7 @@ export function MonthTable({ rows, title, unit }: { rows: MonthPosition[]; title
                       <button type="button" onClick={() => toggle(r.month)} aria-expanded={isOpen} className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink hover:text-accent">
                         <ChevronRight size={14} aria-hidden className={cx('text-muted transition-transform', isOpen && 'rotate-90')} />
                         <span className={r.month === UNSCHEDULED ? 'text-wait' : undefined}>{monthLabel(r.month, lang, t)}</span>
-                        <span className="hidden text-[12px] text-muted sm:inline">{t(`${r.lines.length} contract${r.lines.length > 1 ? 's' : ''}`, `${r.lines.length} contrat${r.lines.length > 1 ? 's' : ''}`)}</span>
+                        <span className="hidden text-[13px] text-muted sm:inline">{t(`${r.lines.length} contract${r.lines.length > 1 ? 's' : ''}`, `${r.lines.length} contrat${r.lines.length > 1 ? 's' : ''}`)}</span>
                       </button>
                     </th>
                     <td className={TD}><Qty v={r.boughtSigned} /></td>
@@ -102,7 +102,7 @@ export function MonthTable({ rows, title, unit }: { rows: MonthPosition[]; title
                   </tr>
                   {isOpen
                     ? r.lines.map((x) => (
-                        <tr key={x.contract.contract_id} className="border-b border-line text-[12.5px]">
+                        <tr key={x.contract.contract_id} className="border-b border-line text-[13.5px]">
                           <td className="sticky left-0 z-[1] bg-surface px-3 py-2 pl-11">
                             <span className="flex flex-col leading-tight">
                               <DealRef id={x.deal.deal_id} />

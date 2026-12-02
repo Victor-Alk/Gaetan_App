@@ -53,7 +53,7 @@ function BookingsContent() {
       cell: (b) => (
         <span className="flex flex-col">
           {b.booking_reference ? <span className="whitespace-nowrap font-medium">{b.booking_reference}</span> : <span className="font-normal text-muted">{t('no number yet', 'pas encore de numéro')}</span>}
-          {b.freight_forwarder_id ? <span className="text-[12.5px] font-normal text-muted">{companyName(index, b.freight_forwarder_id)}</span> : null}
+          {b.freight_forwarder_id ? <span className="text-[13.5px] font-normal text-muted">{companyName(index, b.freight_forwarder_id)}</span> : null}
         </span>
       ),
     },
@@ -74,7 +74,7 @@ function BookingsContent() {
           ) : (
             <Badge tone={statusTone(b)}>{label(BookingStatus, b.booking_status, lang)}</Badge>
           )}
-          {overdueFollowUp.has(b.booking_id) ? <span className="text-[12.5px] font-medium text-alert">{t('follow-up overdue', 'relance en retard')}</span> : null}
+          {overdueFollowUp.has(b.booking_id) ? <span className="text-[13.5px] font-medium text-alert">{t('follow-up overdue', 'relance en retard')}</span> : null}
         </span>
       ),
     },
@@ -85,7 +85,7 @@ function BookingsContent() {
       cell: (b) => (
         <span className="flex flex-col">
           {b.vessel_name ? <span>{`${b.vessel_name}${b.voyage_number ? `, ${b.voyage_number}` : ''}`}</span> : <span className="text-faint">{t('vessel not known', 'navire inconnu')}</span>}
-          <span className="whitespace-nowrap text-[12.5px] text-muted">
+          <span className="whitespace-nowrap text-[13.5px] text-muted">
             {portLabel(b.port_of_loading) || '?'} → {portLabel(b.port_of_discharge) || '?'}
           </span>
         </span>
@@ -108,7 +108,7 @@ function BookingsContent() {
     <div>
       <PageHeader title={t('Bookings', 'Réservations')} subtitle={t('Booking requests to forwarders, their confirmation, the vessel and the cut-off dates.', 'Demandes de réservation aux transitaires, leur confirmation, le navire et les dates de clôture.')} />
       {missing.length ? (
-        <p className="-mt-2 mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13.5px] text-ink-2">
+        <p className="-mt-2 mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[14.5px] text-ink-2">
           <span className="inline-flex items-center gap-2 font-medium text-wait">
             <Dot tone="wait" className="self-center" />
             {t(`${missing.length} shipment(s) still need a booking request:`, `${missing.length} expédition(s) sans demande de réservation :`)}

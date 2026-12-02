@@ -27,8 +27,8 @@ function Row({ icon, name, status, tone, detail, outage }: { icon: ReactNode; na
       <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-ink-2">{icon}</span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <span className="text-[14px] font-medium text-ink">{name}</span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
+          <span className="text-[15px] font-medium text-ink">{name}</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[14px]">
             <span className="inline-flex items-center gap-1.5 text-ink-2">
               <Dot tone={tone} />
               {status}
@@ -41,7 +41,7 @@ function Row({ icon, name, status, tone, detail, outage }: { icon: ReactNode; na
             ) : null}
           </span>
         </div>
-        {detail ? <div className="mt-0.5 text-[13px] leading-snug text-muted">{detail}</div> : null}
+        {detail ? <div className="mt-0.5 text-[14px] leading-snug text-muted">{detail}</div> : null}
       </div>
     </li>
   );
@@ -76,7 +76,7 @@ export function ConnectionsSettings() {
               <>
                 {ai.hasKey ? (
                   <>
-                    <span className="font-mono text-[12.5px]">{ai.masked}</span>, {ai.consent ? t('sending documents allowed. ', 'envoi de documents autorisé. ') : t('sending documents not yet allowed. ', 'envoi de documents pas encore autorisé. ')}
+                    <span className="font-mono text-[13.5px]">{ai.masked}</span>, {ai.consent ? t('sending documents allowed. ', 'envoi de documents autorisé. ') : t('sending documents not yet allowed. ', 'envoi de documents pas encore autorisé. ')}
                   </>
                 ) : null}
                 <Link href={routes.settings('ai')} className="text-accent underline underline-offset-2">

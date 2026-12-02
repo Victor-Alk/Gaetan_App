@@ -75,7 +75,7 @@ function ChannelLink({ href, icon, children, external, title }: { href: string; 
       href={href}
       title={title}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-sunken px-3 text-[13px] text-ink-2 ring-1 ring-inset ring-line transition-colors hover:text-ink hover:ring-line-strong"
+      className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-sunken px-3 text-[14px] text-ink-2 ring-1 ring-inset ring-line transition-colors hover:text-ink hover:ring-line-strong"
     >
       <span className="shrink-0 text-muted">{icon}</span>
       <span className="truncate">{children}</span>
@@ -95,7 +95,7 @@ function Channels({ c, company }: { c: Contact; company: Company }) {
           {r.number}
         </ChannelLink>
       ) : r.number ? (
-        <span className="inline-flex h-8 items-center px-1 text-[13px] text-muted" title={t('Add the country code (+225…) to open WhatsApp', "Ajoutez l'indicatif (+225…) pour ouvrir WhatsApp")}>
+        <span className="inline-flex h-8 items-center px-1 text-[14px] text-muted" title={t('Add the country code (+225…) to open WhatsApp', "Ajoutez l'indicatif (+225…) pour ouvrir WhatsApp")}>
           {r.number}
         </span>
       ) : null}
@@ -138,16 +138,16 @@ function DealRow({ d, showRole }: { d: CompanyDeal; showRole: boolean }) {
         <Link href={routes.deal(deal.deal_id)} className="font-medium text-ink hover:text-accent hover:underline">
           {deal.deal_reference}
         </Link>
-        <div className="text-[13px] text-muted">{what}</div>
+        <div className="text-[14px] text-muted">{what}</div>
       </div>
       {view ? <JourneyRail tracks={view.tracks} size="sm" animate /> : <span />}
-      <div className="min-w-0 text-[13px]">
+      <div className="min-w-0 text-[14px]">
         {next ? (
           <>
             <div className="line-clamp-2 text-ink-2" title={describeTask(next, index, settings, lang)}>
               {describeTask(next, index, settings, lang)}
             </div>
-            <DueText date={effectiveDue(next)} className="text-[12.5px] text-muted" />
+            <DueText date={effectiveDue(next)} className="text-[13.5px] text-muted" />
           </>
         ) : worst && worst.state !== 'done' && worst.state !== 'na' ? (
           <div className="flex items-center gap-1.5 text-ink-2">
@@ -192,7 +192,7 @@ function FollowUps({ tasks }: { tasks: Task[] }) {
       title={t('Follow-ups', 'Relances')}
       padded={false}
       action={
-        <Link href={routes.tasks()} className="text-[13px] text-accent hover:underline">
+        <Link href={routes.tasks()} className="text-[14px] text-accent hover:underline">
           {t('All follow-ups', 'Toutes les relances')}
         </Link>
       }
@@ -202,9 +202,9 @@ function FollowUps({ tasks }: { tasks: Task[] }) {
           const deal = task.deal_id ? index.deals.get(task.deal_id) : undefined;
           return (
             <li key={task.task_id} className={cx('flex items-start justify-between gap-3 px-4 py-3', leaving.includes(task.task_id) && 'animate-done')}>
-              <div className="min-w-0 text-[13.5px]">
+              <div className="min-w-0 text-[14.5px]">
                 <div className="text-ink">{describeTask(task, index, settings, lang)}</div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13.5px] text-muted">
                   {deal ? (
                     <Link href={routes.deal(deal.deal_id)} className="hover:text-accent hover:underline">
                       {deal.deal_reference}
@@ -221,7 +221,7 @@ function FollowUps({ tasks }: { tasks: Task[] }) {
         })}
       </ul>
       {tasks.length > 5 ? (
-        <button type="button" onClick={() => setAll((v) => !v)} className="w-full border-t border-line px-4 py-2.5 text-left text-[13px] font-medium text-accent hover:bg-canvas/60">
+        <button type="button" onClick={() => setAll((v) => !v)} className="w-full border-t border-line px-4 py-2.5 text-left text-[14px] font-medium text-accent hover:bg-canvas/60">
           {all ? t('Show fewer', 'Afficher moins') : t(`Show the ${tasks.length - 5} later ones`, `Afficher les ${tasks.length - 5} suivantes`)}
         </button>
       ) : null}
@@ -236,7 +236,7 @@ function PaymentRows({ title, rows, total }: { title: string; rows: Payment[]; t
   if (!rows.length) return null;
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-3 text-[13px]">
+      <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-3 text-[14px]">
         <span className="font-medium text-ink-2">{title}</span>
         <span className="text-right font-tabular font-semibold text-ink">
           {[...total.entries()].map(([c, v]) => (
@@ -251,10 +251,10 @@ function PaymentRows({ title, rows, total }: { title: string; rows: Payment[]; t
           const cur = p.currency ?? (p.deal_id ? index.deals.get(p.deal_id)?.currency : null) ?? null;
           const partly = !!p.amount_paid && p.amount_due !== null;
           return (
-            <li key={p.payment_id} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[13.5px]">
+            <li key={p.payment_id} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[14.5px]">
               <div className="min-w-0">
                 <div className="text-ink">{p.payment_type ? label(PaymentType, p.payment_type, lang) : t('Payment', 'Paiement')}</div>
-                <div className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
+                <div className="flex flex-wrap items-center gap-x-2 text-[13.5px] text-muted">
                   {p.deal_id ? (
                     <Link href={routes.deal(p.deal_id, 'payments')} className="hover:text-accent hover:underline">
                       {index.deals.get(p.deal_id)?.deal_reference ?? p.deal_id}
@@ -265,7 +265,7 @@ function PaymentRows({ title, rows, total }: { title: string; rows: Payment[]; t
               </div>
               <div className="shrink-0 text-right">
                 <div className="whitespace-nowrap font-tabular font-medium text-ink">{p.amount_due !== null ? fmtMoney(outstanding(p), cur, lang) : '—'}</div>
-                {partly ? <div className="whitespace-nowrap text-[12px] text-muted">{t(`of ${fmtMoney(p.amount_due, cur, lang)}`, `sur ${fmtMoney(p.amount_due, cur, lang)}`)}</div> : null}
+                {partly ? <div className="whitespace-nowrap text-[13px] text-muted">{t(`of ${fmtMoney(p.amount_due, cur, lang)}`, `sur ${fmtMoney(p.amount_due, cur, lang)}`)}</div> : null}
               </div>
             </li>
           );
@@ -316,20 +316,20 @@ function Documents({ docs }: { docs: OutstandingDocument[] }) {
           const names = g.map((x) => label(DocumentType, x.type, lang)).map((n) => (g.length > 1 && !/^[A-Z0-9/]{2,}/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n));
           const shown = names.length > 3 ? `${names.slice(0, 3).join(', ')} ${t(`and ${names.length - 3} more`, `et ${names.length - 3} autres`)}` : names.join(', ');
           return (
-            <li key={`${d.dealId}|${d.shipmentRef}|${d.status}`} className="flex flex-col gap-1 px-4 py-2.5 text-[13.5px] sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+            <li key={`${d.dealId}|${d.shipmentRef}|${d.status}`} className="flex flex-col gap-1 px-4 py-2.5 text-[14.5px] sm:flex-row sm:items-start sm:justify-between sm:gap-3">
               <div className="min-w-0">
                 <div className="text-ink" title={names.join(', ')}>
                   {g.length > 1 ? <span className="font-medium">{t(`${g.length} documents: `, `${g.length} documents : `)}</span> : null}
                   {shown}
                 </div>
-                <div className="flex flex-wrap gap-x-2 text-[12.5px] text-muted">
+                <div className="flex flex-wrap gap-x-2 text-[13.5px] text-muted">
                   <Link href={routes.deal(d.dealId, 'documents')} className="hover:text-accent hover:underline">
                     {d.shipmentRef ?? d.dealRef}
                   </Link>
                   <span>{l(CHECKLIST_STATUS_LABELS[d.status]).toLowerCase()}</span>
                 </div>
               </div>
-              <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12.5px] text-ink-2">
+              <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13.5px] text-ink-2">
                 <Dot tone={waiting[d.waitingOn].tone} />
                 {waiting[d.waitingOn].text}
               </span>
@@ -349,14 +349,14 @@ function Communications({ company }: { company: Company }) {
   const [all, setAll] = useState(false);
   const comms = useMemo(() => [...(index.commsByCompany.get(company.company_id) ?? [])].filter((c) => !c.archived).sort((a, b) => b.timestamp.localeCompare(a.timestamp)), [index, company.company_id]);
   const dir: Record<string, string> = { incoming: t('received', 'reçu'), outgoing: t('sent', 'envoyé'), internal: t('note', 'note') };
-  if (!comms.length) return <p className="text-[13.5px] text-muted">{t('No e-mail, call or message recorded with this company yet. They appear here once linked.', 'Aucun e-mail, appel ou message enregistré avec cette société. Ils apparaîtront ici une fois rattachés.')}</p>;
+  if (!comms.length) return <p className="text-[14.5px] text-muted">{t('No e-mail, call or message recorded with this company yet. They appear here once linked.', 'Aucun e-mail, appel ou message enregistré avec cette société. Ils apparaîtront ici une fois rattachés.')}</p>;
   const shown = all ? comms : comms.slice(0, 6);
   return (
     <Card padded={false}>
       <ol className="divide-y divide-line">
         {shown.map((c) => (
-          <li key={c.communication_id} className="flex flex-col gap-1 px-4 py-3 text-[13.5px] sm:flex-row sm:gap-5">
-            <div className="shrink-0 text-[12.5px] text-muted sm:w-32">
+          <li key={c.communication_id} className="flex flex-col gap-1 px-4 py-3 text-[14.5px] sm:flex-row sm:gap-5">
+            <div className="shrink-0 text-[13.5px] text-muted sm:w-32">
               <div className="font-tabular">{fmtDateTime(c.timestamp, lang)}</div>
               <div>
                 {label(CommunicationChannel, c.channel, lang)}, {dir[c.communication_direction]}
@@ -365,7 +365,7 @@ function Communications({ company }: { company: Company }) {
             <div className="min-w-0 flex-1">
               {c.subject ? <div className="font-medium text-ink">{c.subject}</div> : null}
               {c.short_summary ? <div className="text-ink-2">{c.short_summary}</div> : null}
-              <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-muted">
+              <div className="mt-0.5 flex flex-wrap gap-x-3 text-[13.5px] text-muted">
                 {c.contact_id && index.contacts.get(c.contact_id) ? <span>{index.contacts.get(c.contact_id)!.full_name}</span> : c.sender ? <span>{c.sender}</span> : null}
                 {c.deal_id ? (
                   <Link href={routes.deal(c.deal_id)} className="hover:text-accent hover:underline">
@@ -380,7 +380,7 @@ function Communications({ company }: { company: Company }) {
         ))}
       </ol>
       {comms.length > 6 ? (
-        <button type="button" onClick={() => setAll((v) => !v)} className="w-full border-t border-line px-4 py-2.5 text-left text-[13px] font-medium text-accent hover:bg-canvas/60">
+        <button type="button" onClick={() => setAll((v) => !v)} className="w-full border-t border-line px-4 py-2.5 text-left text-[14px] font-medium text-accent hover:bg-canvas/60">
           {all ? t('Show fewer', 'Afficher moins') : t(`Show the ${comms.length - 6} older ones`, `Afficher les ${comms.length - 6} plus anciens`)}
         </button>
       ) : null}
@@ -399,12 +399,12 @@ function PastDeals({ rows }: { rows: CompanyDeal[] }) {
           const commodity = deal.commodity_id ? index.commodities.get(deal.commodity_id) : undefined;
           const stage = view?.stage;
           return (
-            <li key={deal.deal_id} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[13.5px]">
+            <li key={deal.deal_id} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[14.5px]">
               <div className="min-w-0">
                 <Link href={routes.deal(deal.deal_id)} className="font-medium text-ink hover:text-accent hover:underline">
                   {deal.deal_reference}
                 </Link>
-                <div className="truncate text-[12.5px] text-muted">{[roles.map((r) => l(DEAL_ROLE_LABELS[r])).join(', '), commodity ? (lang === 'fr' ? commodity.name_fr : commodity.name_en) : deal.product_description, d(deal.agreement_date ?? deal.creation_date)].filter(Boolean).join(', ')}</div>
+                <div className="truncate text-[13.5px] text-muted">{[roles.map((r) => l(DEAL_ROLE_LABELS[r])).join(', '), commodity ? (lang === 'fr' ? commodity.name_fr : commodity.name_en) : deal.product_description, d(deal.agreement_date ?? deal.creation_date)].filter(Boolean).join(', ')}</div>
               </div>
               {deal.archived ? <Badge tone="na">{t('Archived', 'Archivée')}</Badge> : stage ? <Badge tone={stage === 'completed' ? 'ok' : stage === 'cancelled' ? 'na' : 'neutral'}>{label(ExecutionStage, stage, lang)}</Badge> : null}
             </li>
@@ -420,13 +420,13 @@ function Contracts({ company }: { company: Company }) {
   const { index } = useWorkspace();
   const d = useDateText();
   const contracts = useMemo(() => companyContracts(index, company.company_id), [index, company.company_id]);
-  if (!contracts.length) return <p className="text-[13.5px] text-muted">{t('No contract recorded.', 'Aucun contrat enregistré.')}</p>;
+  if (!contracts.length) return <p className="text-[14.5px] text-muted">{t('No contract recorded.', 'Aucun contrat enregistré.')}</p>;
   return (
     <Card padded={false}>
       <div className="scroll-thin overflow-x-auto">
-        <table className="w-full text-[13.5px]">
+        <table className="w-full text-[14.5px]">
           <thead>
-            <tr className="border-b border-line text-left text-[12.5px] text-muted">
+            <tr className="border-b border-line text-left text-[13.5px] text-muted">
               <th className="px-4 py-2.5 font-medium">{t('Contract', 'Contrat')}</th>
               <th className="px-4 py-2.5 font-medium">{t('Status', 'Statut')}</th>
               <th className="px-4 py-2.5 text-right font-medium">{t('Quantity and price', 'Quantité et prix')}</th>
@@ -440,9 +440,9 @@ function Contracts({ company }: { company: Company }) {
                 <tr key={c.contract_id} className="border-b border-line align-top last:border-0">
                   <td className="px-4 py-2.5">
                     <div className="whitespace-nowrap font-medium text-ink">
-                      {c.contract_reference ?? '—'} {c.version_number > 1 ? <span className="text-[12px] font-normal text-muted">{t(`version ${c.version_number}`, `version ${c.version_number}`)}</span> : null}
+                      {c.contract_reference ?? '—'} {c.version_number > 1 ? <span className="text-[13px] font-normal text-muted">{t(`version ${c.version_number}`, `version ${c.version_number}`)}</span> : null}
                     </div>
-                    <div className="whitespace-nowrap text-[12.5px] text-muted">
+                    <div className="whitespace-nowrap text-[13.5px] text-muted">
                       {label(ContractDirection, c.contract_direction, lang)}
                       {c.deal_id ? (
                         <>
@@ -459,11 +459,11 @@ function Contracts({ company }: { company: Company }) {
                       <Dot tone={tone} />
                       {label(ContractStatus, c.contract_status, lang)}
                     </span>
-                    {c.signed_date ? <span className="block text-[12.5px] text-muted">{t(`signed ${d(c.signed_date)}`, `signé le ${d(c.signed_date)}`)}</span> : null}
+                    {c.signed_date ? <span className="block text-[13.5px] text-muted">{t(`signed ${d(c.signed_date)}`, `signé le ${d(c.signed_date)}`)}</span> : null}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right font-tabular">
                     {fmtQty(c.quantity, c.quantity_unit, lang)}
-                    {c.unit_price !== null ? <span className="block text-[12.5px] text-muted">{fmtMoney(c.unit_price, c.currency, lang)}/{c.quantity_unit ?? ''}</span> : null}
+                    {c.unit_price !== null ? <span className="block text-[13.5px] text-muted">{fmtMoney(c.unit_price, c.currency, lang)}/{c.quantity_unit ?? ''}</span> : null}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right font-tabular">{c.total_value !== null ? fmtMoney(c.total_value, c.currency, lang) : '—'}</td>
                 </tr>
@@ -510,8 +510,8 @@ function Contacts({ company }: { company: Company }) {
                       <span className="truncate">{c.full_name}</span>
                       {c.archived ? <Badge tone="na">{t('Archived', 'Archivé')}</Badge> : null}
                     </div>
-                    {c.position || c.role ? <div className="text-[13px] text-muted">{[c.position, c.role].filter(Boolean).join(', ')}</div> : null}
-                    {speaks(c.preferred_language, t) ? <div className="text-[12.5px] text-muted">{speaks(c.preferred_language, t)}</div> : null}
+                    {c.position || c.role ? <div className="text-[14px] text-muted">{[c.position, c.role].filter(Boolean).join(', ')}</div> : null}
+                    {speaks(c.preferred_language, t) ? <div className="text-[13.5px] text-muted">{speaks(c.preferred_language, t)}</div> : null}
                   </div>
                   <Button size="sm" variant="ghost" icon={<Pencil size={13} />} onClick={() => setEditing(c)} aria-label={t(`Edit ${c.full_name}`, `Modifier ${c.full_name}`)} title={t('Edit', 'Modifier')} />
                 </div>
@@ -524,13 +524,13 @@ function Contacts({ company }: { company: Company }) {
             ))}
           </ul>
           {archivedCount ? (
-            <button type="button" onClick={() => setShowArchived((v) => !v)} className="w-full border-t border-line px-4 py-2 text-left text-[12.5px] text-muted hover:text-ink">
+            <button type="button" onClick={() => setShowArchived((v) => !v)} className="w-full border-t border-line px-4 py-2 text-left text-[13.5px] text-muted hover:text-ink">
               {showArchived ? t('Hide archived contacts', 'Masquer les contacts archivés') : t(`Show ${archivedCount} archived contact(s)`, `Afficher ${archivedCount} contact(s) archivé(s)`)}
             </button>
           ) : null}
         </Card>
       ) : (
-        <p className="text-[13.5px] text-muted">
+        <p className="text-[14.5px] text-muted">
           {t('No contact yet. Add the person you deal with to reach them in one tap.', 'Aucun contact pour l’instant. Ajoutez la personne avec qui vous traitez pour la joindre en un geste.')}
         </p>
       )}
@@ -584,7 +584,7 @@ function InternalNotes({ company }: { company: Company }) {
         ) : null}
         <TextArea label={<span className="sr-only">{t('Internal notes', 'Notes internes')}</span>} rows={4} value={text} onChange={setText} placeholder={t('Negotiation habits, quality remarks, who decides…', 'Habitudes de négociation, remarques qualité, qui décide…')} />
         <div className="mt-2.5 flex items-center justify-end gap-3">
-          {dirty ? <span className="text-[12.5px] text-wait">{t('Not saved yet', 'Pas encore enregistré')}</span> : null}
+          {dirty ? <span className="text-[13.5px] text-wait">{t('Not saved yet', 'Pas encore enregistré')}</span> : null}
           <Button size="sm" variant={dirty ? 'primary' : 'secondary'} disabled={!dirty} onClick={save}>
             {t('Save notes', 'Enregistrer les notes')}
           </Button>
@@ -602,7 +602,7 @@ function Credit({ company }: { company: Company }) {
   return (
     <Section title={t('Credit', 'Crédit')} description={t('Unpaid invoices plus contracted sales not yet invoiced, per currency.', 'Factures impayées plus ventes contractées non encore facturées, par devise.')}>
       <Card>
-        <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+        <div className="flex items-baseline justify-between gap-3 text-[14.5px]">
           <span className="text-muted">{t('Credit limit', 'Limite de crédit')}</span>
           <span className="font-tabular font-medium text-ink">{company.credit_limit !== null ? fmtMoney(company.credit_limit, company.credit_limit_currency, lang) : t('None recorded', 'Aucune enregistrée')}</span>
         </div>
@@ -612,12 +612,12 @@ function Credit({ company }: { company: Company }) {
               const pct = e.usedPct;
               const bar = pct === null ? 'bg-info' : pct > 100 ? 'bg-alert' : pct >= 80 ? 'bg-wait' : 'bg-ok';
               return (
-                <li key={e.currency} className="text-[13px]">
+                <li key={e.currency} className="text-[14px]">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-muted">{t(`Exposure in ${e.currency}`, `Exposition en ${e.currency}`)}</span>
                     <span className="font-tabular font-semibold text-ink">{fmtMoney(e.total, e.currency, lang)}</span>
                   </div>
-                  <div className="mt-0.5 text-[12.5px] text-muted">
+                  <div className="mt-0.5 text-[13.5px] text-muted">
                     <div>{t(`Unpaid invoices: ${fmtMoney(e.receivable, e.currency, lang)}`, `Factures impayées : ${fmtMoney(e.receivable, e.currency, lang)}`)}</div>
                     <div>{t(`Contracted, not yet invoiced: ${fmtMoney(e.unshippedSales, e.currency, lang)}`, `Contracté, pas encore facturé : ${fmtMoney(e.unshippedSales, e.currency, lang)}`)}</div>
                   </div>
@@ -626,17 +626,17 @@ function Credit({ company }: { company: Company }) {
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken" role="meter" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
                         <div className={cx('h-full rounded-full', bar)} style={{ width: `${Math.min(100, pct)}%` }} />
                       </div>
-                      <div className={cx('mt-1 text-[12.5px]', pct > 100 ? 'font-semibold text-alert' : 'text-muted')}>{t(`${fmtNumber(pct, lang, 0)}% of the limit used`, `${fmtNumber(pct, lang, 0)} % de la limite utilisée`)}</div>
+                      <div className={cx('mt-1 text-[13.5px]', pct > 100 ? 'font-semibold text-alert' : 'text-muted')}>{t(`${fmtNumber(pct, lang, 0)}% of the limit used`, `${fmtNumber(pct, lang, 0)} % de la limite utilisée`)}</div>
                     </>
                   ) : e.limit !== null ? (
-                    <div className="mt-1 text-[12.5px] text-muted">{t(`Not compared with the limit: the limit is in ${e.limitCurrency ?? '?'} and no conversion is made.`, `Non comparé à la limite : elle est en ${e.limitCurrency ?? '?'} et aucune conversion n’est faite.`)}</div>
+                    <div className="mt-1 text-[13.5px] text-muted">{t(`Not compared with the limit: the limit is in ${e.limitCurrency ?? '?'} and no conversion is made.`, `Non comparé à la limite : elle est en ${e.limitCurrency ?? '?'} et aucune conversion n’est faite.`)}</div>
                   ) : null}
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="mt-2 text-[12.5px] text-muted">{t('No open exposure.', 'Aucune exposition en cours.')}</p>
+          <p className="mt-2 text-[13.5px] text-muted">{t('No open exposure.', 'Aucune exposition en cours.')}</p>
         )}
       </Card>
     </Section>
@@ -653,10 +653,10 @@ function Deadlines({ company }: { company: Company }) {
       {items.length ? (
         <ul className="flex flex-col gap-2.5">
           {items.slice(0, 8).map((d, i) => (
-            <li key={i} className="flex items-start gap-3 text-[13px]">
+            <li key={i} className="flex items-start gap-3 text-[14px]">
               <span className={cx('w-16 shrink-0 font-tabular', d.overdue ? 'font-semibold text-alert' : 'text-ink-2')}>
                 {fmtDate(d.date, lang, { withYear: false })}
-                <span className={cx('block text-[11.5px] font-normal', d.overdue ? 'text-alert' : 'text-muted')}>{fmtRelative(d.date, today, lang)}</span>
+                <span className={cx('block text-[12.5px] font-normal', d.overdue ? 'text-alert' : 'text-muted')}>{fmtRelative(d.date, today, lang)}</span>
               </span>
               <span className="min-w-0 flex-1 text-ink-2">
                 {d.dealId ? (
@@ -671,7 +671,7 @@ function Deadlines({ company }: { company: Company }) {
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted">{t('No loading, cut-off or arrival in the next 45 days.', 'Aucun chargement, clôture ni arrivée d’ici 45 jours.')}</p>
+        <p className="text-[14px] text-muted">{t('No loading, cut-off or arrival in the next 45 days.', 'Aucun chargement, clôture ni arrivée d’ici 45 jours.')}</p>
       )}
     </Section>
   );
@@ -709,19 +709,19 @@ function Information({ company, onEdit }: { company: Company; onEdit: () => void
                 <Button size="sm" icon={<FolderOpen size={14} />} disabled title={t('Needs the server-hosted version', 'Nécessite la version hébergée sur serveur')}>
                   {t('Open in Google Drive', 'Ouvrir dans Google Drive')}
                 </Button>
-                <span className="text-[12.5px] text-muted">
+                <span className="text-[13.5px] text-muted">
                   {workspace === 'demo'
                     ? t('Demo: no real Drive folder exists for this fictional company.', 'Démo : aucun dossier Drive réel pour cette société fictive.')
                     : t('Google Drive is not connected in this browser-only version (see docs/SETUP.md). Documents are kept in this browser.', 'Google Drive n’est pas connecté dans cette version navigateur (voir docs/SETUP.md). Les documents restent dans ce navigateur.')}
                 </span>
-                {company.drive_folder_id ? <span className="font-mono text-[11.5px] text-faint">{company.drive_folder_id}</span> : null}
+                {company.drive_folder_id ? <span className="font-mono text-[12.5px] text-faint">{company.drive_folder_id}</span> : null}
               </span>
             ),
           },
         ] as { label: string; value: ReactNode }[]).filter((it) => it.value !== null && it.value !== undefined && it.value !== '')}
       />
       {missing ? (
-        <button type="button" onClick={onEdit} className="mt-3 text-[13px] text-accent hover:underline">
+        <button type="button" onClick={onEdit} className="mt-3 text-[14px] text-accent hover:underline">
           {t(`Complete the record (${missing} detail${missing > 1 ? 's' : ''} missing)`, `Compléter la fiche (${missing} information${missing > 1 ? 's' : ''} manquante${missing > 1 ? 's' : ''})`)}
         </button>
       ) : null}
@@ -816,14 +816,14 @@ export function CompanyProfile() {
   return (
     <>
       <header className="mb-8">
-        <Link href={routes.companies(mainRole)} className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
+        <Link href={routes.companies(mainRole)} className="mb-3 inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-ink">
           <ArrowLeft size={14} /> {back}
         </Link>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <PhotoPicker target={{ kind: 'company', row: company }} size={64} />
             <div className="min-w-0">
-              <h1 className="text-title font-light tracking-[-0.025em] text-ink">
+              <h1 className="text-title font-medium tracking-[-0.025em] text-ink">
                 {company.company_name}
                 {company.archived ? (
                   <Badge tone="na" className="ml-2 align-middle">
@@ -831,7 +831,7 @@ export function CompanyProfile() {
                   </Badge>
                 ) : null}
               </h1>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px] text-muted">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14.5px] text-muted">
                 {company.roles.length ? (
                   <span className="flex flex-wrap gap-1">
                     {company.roles.map((r) => (
@@ -852,13 +852,13 @@ export function CompanyProfile() {
         </div>
         {lead ? (
           <div className="mt-5 flex flex-wrap items-center gap-2 sm:pl-16">
-            <span className="mr-1 text-[13.5px] text-ink-2">
+            <span className="mr-1 text-[14.5px] text-ink-2">
               <span className="font-medium text-ink">{lead.full_name}</span>
               {lead.position ? <span className="text-muted">, {lead.position}</span> : null}
             </span>
             <Channels c={lead} company={company} />
             {contacts.length > 1 ? (
-              <a href="#contacts" className="text-[13px] text-muted hover:text-accent">
+              <a href="#contacts" className="text-[14px] text-muted hover:text-accent">
                 {t(`and ${contacts.length - 1} other contact${contacts.length > 2 ? 's' : ''}`, `et ${contacts.length - 1} autre${contacts.length > 2 ? 's' : ''} contact${contacts.length > 2 ? 's' : ''}`)}
               </a>
             ) : null}
@@ -885,13 +885,13 @@ export function CompanyProfile() {
                 </ul>
               </Card>
             ) : (
-              <p className="text-[13.5px] text-muted">{t('No open deal with this company.', 'Aucune affaire en cours avec cette société.')}</p>
+              <p className="text-[14.5px] text-muted">{t('No open deal with this company.', 'Aucune affaire en cours avec cette société.')}</p>
             )}
           </Section>
 
           <Section id="a-faire" className="scroll-mt-24" title={t('Still to be done', 'Ce qui reste à faire')}>
             {nothingDue ? (
-              <p className="text-[13.5px] text-muted">{t('Nothing outstanding: no follow-up, payment or document waiting.', 'Rien en attente : aucune relance, aucun paiement ni document.')}</p>
+              <p className="text-[14.5px] text-muted">{t('Nothing outstanding: no follow-up, payment or document waiting.', 'Rien en attente : aucune relance, aucun paiement ni document.')}</p>
             ) : (
               <div className="flex flex-col gap-4">
                 {tasks.length ? <FollowUps tasks={tasks} /> : null}
@@ -908,17 +908,17 @@ export function CompanyProfile() {
           <Section id="historique" className="scroll-mt-24" title={t('History', 'Historique')}>
             <div className="flex flex-col gap-8">
               <div>
-                <h3 className="mb-2 text-[13.5px] font-medium text-ink-2">{t('Messages and calls', 'Messages et appels')}</h3>
+                <h3 className="mb-2 text-[14.5px] font-medium text-ink-2">{t('Messages and calls', 'Messages et appels')}</h3>
                 <Communications company={company} />
               </div>
               {past.length ? (
                 <div>
-                  <h3 className="mb-2 text-[13.5px] font-medium text-ink-2">{t('Past deals', 'Affaires passées')}</h3>
+                  <h3 className="mb-2 text-[14.5px] font-medium text-ink-2">{t('Past deals', 'Affaires passées')}</h3>
                   <PastDeals rows={past} />
                 </div>
               ) : null}
               <div>
-                <h3 className="mb-2 text-[13.5px] font-medium text-ink-2">{t('Contracts', 'Contrats')}</h3>
+                <h3 className="mb-2 text-[14.5px] font-medium text-ink-2">{t('Contracts', 'Contrats')}</h3>
                 <Contracts company={company} />
               </div>
             </div>

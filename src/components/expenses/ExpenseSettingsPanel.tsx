@@ -47,7 +47,7 @@ export function ExpenseSettingsPanel() {
   return (
     <section aria-labelledby="expense-settings" className="panel rounded-[var(--radius-card)] px-5 py-4">
       <header className="flex items-center justify-between gap-3">
-        <h2 id="expense-settings" className="inline-flex items-center gap-2 text-[14px] font-medium text-ink">
+        <h2 id="expense-settings" className="inline-flex items-center gap-2 text-[15px] font-medium text-ink">
           <Settings2 size={15} className="text-muted" />
           {t('Settings', 'Réglages')}
         </h2>
@@ -58,7 +58,7 @@ export function ExpenseSettingsPanel() {
         ) : null}
       </header>
       {!editing ? (
-        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[14px]">
           <dt className="text-muted">{t('Sent to', 'Envoyées à')}</dt>
           <dd className="min-w-0 break-words text-ink-2">
             {who}
@@ -76,7 +76,7 @@ export function ExpenseSettingsPanel() {
           <TextField label={t('Manager’s name', 'Nom du responsable')} value={draft.manager_name} onChange={(v) => setDraft((d) => ({ ...d, manager_name: v ?? '' }))} hint={t('Greets him in the e-mail.', 'Pour le saluer dans l’e-mail.')} />
           <TextField label={t('Manager’s e-mail', 'E-mail du responsable')} type="email" value={draft.manager_email} onChange={(v) => setDraft((d) => ({ ...d, manager_email: (v ?? '').trim() }))} error={emailError} />
           <div className="flex flex-col gap-1">
-            <span className="text-[13px] font-medium text-ink-2">{t('Language of the e-mails', 'Langue des e-mails')}</span>
+            <span className="text-[14px] font-medium text-ink-2">{t('Language of the e-mails', 'Langue des e-mails')}</span>
             <Segmented
               size="sm"
               value={draft.manager_language}

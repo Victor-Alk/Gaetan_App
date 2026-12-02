@@ -53,7 +53,7 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
       description={
         <>
           {sum.mismatch || sum.pass ? (
-            <span className="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
+            <span className="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px]">
               {sum.mismatch ? (
                 <span className="inline-flex items-center gap-1.5 font-medium text-alert">
                   <Dot tone="alert" />
@@ -81,7 +81,7 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
           const hidden = g.checks.length - shown.length;
           return (
             <div key={g.shipment?.shipment_id ?? `deal-${gi}`} className="flex flex-col gap-2">
-              {groups.length > 1 ? <h3 className="text-[13.5px] font-semibold text-ink-2">{g.shipment ? `${t('Lot', 'Lot')} ${g.shipment.shipment_reference ?? ''}` : t('Documents without a lot', 'Documents sans lot')}</h3> : null}
+              {groups.length > 1 ? <h3 className="text-[14.5px] font-semibold text-ink-2">{g.shipment ? `${t('Lot', 'Lot')} ${g.shipment.shipment_reference ?? ''}` : t('Documents without a lot', 'Documents sans lot')}</h3> : null}
               {shown.length ? (
                 <div className="overflow-hidden rounded-[var(--radius-card)] panel">
                   {shown.map((c) => {
@@ -92,15 +92,15 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
                         <Icon s={c.status} />
                         {c.status === 'pass' ? (
                           <button type="button" aria-expanded={expanded} onClick={() => setOpened((o) => { const n = new Set(o); if (n.has(c.key)) n.delete(c.key); else n.add(c.key); return n; })} className="inline-flex min-w-0 items-center gap-2 text-left hover:text-accent">
-                            <span className="text-[14px] text-ink">{l(c.label)}</span>
+                            <span className="text-[15px] text-ink">{l(c.label)}</span>
                             <ChevronDown size={14} className={cx('shrink-0 text-muted transition-transform', expanded && 'rotate-180')} />
                           </button>
                         ) : (
-                          <span className="text-[14px] font-medium text-ink">{l(c.label)}</span>
+                          <span className="text-[15px] font-medium text-ink">{l(c.label)}</span>
                         )}
-                        <span className={cx('text-[13px]', c.status === 'mismatch' ? 'font-medium text-alert' : c.status === 'pass' ? 'text-ok' : 'text-muted')}>{statusLabel[c.status]}</span>
+                        <span className={cx('text-[14px]', c.status === 'mismatch' ? 'font-medium text-alert' : c.status === 'pass' ? 'text-ok' : 'text-muted')}>{statusLabel[c.status]}</span>
                         {!expanded && c.values[0] ? (
-                          <span className="ml-auto text-[13px] text-muted">
+                          <span className="ml-auto text-[14px] text-muted">
                             <ValueText check={c} v={c.values[0]} />
                           </span>
                         ) : null}
@@ -110,7 +110,7 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
                           {c.values.map((v, i) => {
                             const doc = v.source.documentId ? index.documents.get(v.source.documentId) : undefined;
                             return (
-                              <div key={i} className="grid grid-cols-1 gap-x-4 text-[13px] sm:grid-cols-[minmax(180px,260px)_1fr]">
+                              <div key={i} className="grid grid-cols-1 gap-x-4 text-[14px] sm:grid-cols-[minmax(180px,260px)_1fr]">
                                 <span className="flex min-w-0 items-center gap-1 text-muted">
                                   {doc && onOpenDocument ? (
                                     <button type="button" className="inline-flex min-w-0 items-center gap-1.5 text-left hover:text-accent hover:underline" onClick={() => onOpenDocument(doc)}>
@@ -129,14 +129,14 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
                           })}
                         </div>
                       ) : null}
-                      {expanded && c.note ? <div className="mt-1.5 pl-[23px] text-[12.5px] text-muted">{l(c.note)}</div> : null}
+                      {expanded && c.note ? <div className="mt-1.5 pl-[23px] text-[13.5px] text-muted">{l(c.note)}</div> : null}
                     </div>
                     );
                   })}
                 </div>
               ) : null}
               {hidden ? (
-                <button type="button" onClick={() => setShowAll(true)} className="self-start text-[13px] font-medium text-accent hover:underline">
+                <button type="button" onClick={() => setShowAll(true)} className="self-start text-[14px] font-medium text-accent hover:underline">
                   {t(`Show ${hidden} check(s) without enough data`, `Afficher ${hidden} contrôle(s) sans données suffisantes`)}
                 </button>
               ) : null}
@@ -144,7 +144,7 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
           );
         })}
         {showAll ? (
-          <button type="button" onClick={() => setShowAll(false)} className="self-start text-[13px] font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setShowAll(false)} className="self-start text-[14px] font-medium text-accent hover:underline">
             {t('Hide checks without enough data', 'Masquer les contrôles sans données suffisantes')}
           </button>
         ) : null}

@@ -33,8 +33,8 @@ function FactsGrid({ items }: { items: { label: ReactNode; value: ReactNode; wid
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-3">
       {items.map((it, i) => (
         <div key={i} className={cx('min-w-0', it.wide && 'col-span-full')}>
-          <dt className="text-[12.5px] text-muted">{it.label}</dt>
-          <dd className="mt-0.5 break-words text-[14px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
+          <dt className="text-[13.5px] text-muted">{it.label}</dt>
+          <dd className="mt-0.5 break-words text-[15px] text-ink">{it.value === null || it.value === undefined || it.value === '' ? <span className="text-faint">—</span> : it.value}</dd>
         </div>
       ))}
     </dl>
@@ -43,7 +43,7 @@ function FactsGrid({ items }: { items: { label: ReactNode; value: ReactNode; wid
 
 function QuietLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="text-[13px] font-medium text-accent hover:underline">
+    <button type="button" onClick={onClick} className="text-[14px] font-medium text-accent hover:underline">
       {children}
     </button>
   );
@@ -93,11 +93,11 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
               </div>
             </Card>
           ) : (
-            <p className="text-[13.5px] text-muted">{view.openTasks.length ? t('No other open task.', 'Aucune autre tâche ouverte.') : t('No open task. Reminders appear here when something needs a follow-up.', 'Aucune tâche ouverte. Les rappels apparaissent ici quand une relance est nécessaire.')}</p>
+            <p className="text-[14.5px] text-muted">{view.openTasks.length ? t('No other open task.', 'Aucune autre tâche ouverte.') : t('No open task. Reminders appear here when something needs a follow-up.', 'Aucune tâche ouverte. Les rappels apparaissent ici quand une relance est nécessaire.')}</p>
           )}
           {closed.length ? (
             <div className="mt-3">
-              <button type="button" onClick={() => setShowClosed((s) => !s)} aria-expanded={showClosed} className="inline-flex items-center gap-1 text-[13px] text-muted hover:text-ink">
+              <button type="button" onClick={() => setShowClosed((s) => !s)} aria-expanded={showClosed} className="inline-flex items-center gap-1 text-[14px] text-muted hover:text-ink">
                 <ChevronDown size={14} className={cx('transition-transform', showClosed && 'rotate-180')} />
                 {showClosed ? t('Hide closed tasks', 'Masquer les tâches fermées') : t(`Show ${closed.length} closed task(s)`, `Afficher ${closed.length} tâche(s) fermée(s)`)}
               </button>
@@ -106,8 +106,8 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
                   {closed.map((task) => (
                     <li key={task.task_id} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4">
                       <div className="min-w-0 flex-1">
-                        <div className="text-[13.5px] text-muted line-through decoration-line-strong">{describeTask(task, index, settings, lang)}</div>
-                        <div className="mt-0.5 text-[12.5px] text-muted">
+                        <div className="text-[14.5px] text-muted line-through decoration-line-strong">{describeTask(task, index, settings, lang)}</div>
+                        <div className="mt-0.5 text-[13.5px] text-muted">
                           {task.closed_reason ? CLOSED_REASON[task.closed_reason][lang] : label(TaskStatus, task.status, lang).toLowerCase()}
                           {task.completion_date ? ` ${t('on', 'le')} ${fmtDate(task.completion_date, lang)}` : ''}
                           {task.notes ? `, ${task.notes}` : ''}
@@ -188,24 +188,24 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
               />
               <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-4">
                 <div>
-                  <dt className="text-[12.5px] text-muted">{deal.deal_type === 'intermediary' ? t('Commission to receive', 'Commission à encaisser') : t('Still to receive', 'Reste à encaisser')}</dt>
-                  <dd className="mt-0.5 text-[15px] font-medium font-tabular text-ink">{fmtMoney(fin.receivableOutstanding, cur, lang)}</dd>
+                  <dt className="text-[13.5px] text-muted">{deal.deal_type === 'intermediary' ? t('Commission to receive', 'Commission à encaisser') : t('Still to receive', 'Reste à encaisser')}</dt>
+                  <dd className="mt-0.5 text-[16px] font-medium font-tabular text-ink">{fmtMoney(fin.receivableOutstanding, cur, lang)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[12.5px] text-muted">{t('Still to pay', 'Reste à payer')}</dt>
-                  <dd className="mt-0.5 text-[15px] font-medium font-tabular text-ink">{fmtMoney(fin.payableOutstanding, cur, lang)}</dd>
+                  <dt className="text-[13.5px] text-muted">{t('Still to pay', 'Reste à payer')}</dt>
+                  <dd className="mt-0.5 text-[16px] font-medium font-tabular text-ink">{fmtMoney(fin.payableOutstanding, cur, lang)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[12.5px] text-muted">{t('Gross profit on invoices', 'Marge sur factures')}</dt>
-                  <dd className="mt-0.5 text-[14px] font-tabular text-ink-2">{money(fin.actualGrossProfit)}</dd>
+                  <dt className="text-[13.5px] text-muted">{t('Gross profit on invoices', 'Marge sur factures')}</dt>
+                  <dd className="mt-0.5 text-[15px] font-tabular text-ink-2">{money(fin.actualGrossProfit)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[12.5px] text-muted">{t('Received so far', 'Déjà encaissé')}</dt>
-                  <dd className="mt-0.5 text-[14px] font-tabular text-ink-2">{fmtMoney(fin.revenueReceived, cur, lang)}</dd>
+                  <dt className="text-[13.5px] text-muted">{t('Received so far', 'Déjà encaissé')}</dt>
+                  <dd className="mt-0.5 text-[15px] font-tabular text-ink-2">{fmtMoney(fin.revenueReceived, cur, lang)}</dd>
                 </div>
               </dl>
               {fin.warnings.length ? (
-                <p className="text-[13px] text-wait">
+                <p className="text-[14px] text-wait">
                   {t(`${fin.warnings.length} point(s) to check on the figures.`, `${fin.warnings.length} point(s) à vérifier sur les montants.`)}{' '}
                   <QuietLink onClick={() => goTo('money')}>{t('See', 'Voir')}</QuietLink>
                 </p>
@@ -218,14 +218,14 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
           {recent.length ? (
             <ol className="relative flex flex-col gap-4 border-l border-line pl-5">
               {recent.map((a) => (
-                <li key={a.key} className="relative text-[13.5px]">
+                <li key={a.key} className="relative text-[14.5px]">
                   <span aria-hidden className="absolute -left-[24.5px] top-[7px] size-[8px] rounded-full bg-line-strong ring-4 ring-canvas" />
                   <div className="text-ink">
                     <span className="font-medium">{a.entityLabel}</span>
                     {a.actionLabel ? <span className="text-ink-2"> {a.actionLabel}</span> : null}
                   </div>
                   {a.changes.length ? (
-                    <div className="mt-0.5 text-[12.5px] text-ink-2">
+                    <div className="mt-0.5 text-[13.5px] text-ink-2">
                       {a.changes.slice(0, 2).map((c, i) => (
                         <span key={i} className="block truncate">
                           {c.fieldLabel}
@@ -235,14 +235,14 @@ export function OverviewTab({ view, openComposer, goTo }: TabProps) {
                       ))}
                     </div>
                   ) : null}
-                  <div className="mt-0.5 text-[12.5px] text-muted">
+                  <div className="mt-0.5 text-[13.5px] text-muted">
                     {a.actorLabel}, {fmtDateTime(a.timestamp, lang)}
                   </div>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-[13.5px] text-muted">{t('No activity yet.', 'Aucune activité pour le moment.')}</p>
+            <p className="text-[14.5px] text-muted">{t('No activity yet.', 'Aucune activité pour le moment.')}</p>
           )}
         </Section>
       </div>

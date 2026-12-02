@@ -175,7 +175,7 @@ function ChecklistTab() {
         />
         <ListSearch value={q} onChange={setQ} placeholder={t('Shipment, deal, company…', 'Expédition, affaire, société…')} />
       </div>
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-muted" aria-label={t('Legend', 'Légende')}>
+      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px] text-muted" aria-label={t('Legend', 'Légende')}>
         {legend.map((x) => (
           <li key={x.kind} className="inline-flex items-center gap-1.5">
             <Mark kind={x.kind} size={15} />
@@ -184,17 +184,17 @@ function ChecklistTab() {
         ))}
       </ul>
       <div className="scroll-thin relative overflow-x-auto rounded-[var(--radius-card)] panel">
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[14px]">
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className="sticky left-0 z-10 min-w-[150px] bg-surface px-4 py-3 text-left align-bottom text-[12.5px] font-medium text-muted sm:min-w-[236px]">
+              <th scope="col" className="sticky left-0 z-10 min-w-[150px] bg-surface px-4 py-3 text-left align-bottom text-[13.5px] font-medium text-muted sm:min-w-[236px]">
                 {t('Shipment', 'Expédition')}
               </th>
-              <th scope="col" className="hidden px-3 py-3 text-left align-bottom text-[12.5px] font-medium text-muted sm:table-cell">
+              <th scope="col" className="hidden px-3 py-3 text-left align-bottom text-[13.5px] font-medium text-muted sm:table-cell">
                 {t('Received', 'Reçus')}
               </th>
               {types.map((ty) => (
-                <th key={ty} scope="col" className="w-[74px] min-w-[68px] px-1 py-3 text-center align-bottom text-[12px] font-medium leading-tight text-muted">
+                <th key={ty} scope="col" className="w-[74px] min-w-[68px] px-1 py-3 text-center align-bottom text-[13px] font-medium leading-tight text-muted">
                   <span title={label(DocumentType, ty, lang)}>{SHORT[ty] ? l(SHORT[ty]) : label(DocumentType, ty, lang)}</span>
                 </th>
               ))}
@@ -209,15 +209,15 @@ function ChecklistTab() {
               return (
                 <tr key={r.key} className="group border-b border-line last:border-0">
                   <th scope="row" className="sticky left-0 z-[1] bg-surface px-4 py-3 text-left font-normal group-hover:bg-sunken">
-                    <Link href={routes.deal(r.dealId, 'documents')} className="block text-[13.5px] font-medium text-ink hover:text-accent hover:underline">
+                    <Link href={routes.deal(r.dealId, 'documents')} className="block text-[14.5px] font-medium text-ink hover:text-accent hover:underline">
                       {r.sref}
                     </Link>
-                    <span className="block max-w-[130px] truncate text-[12.5px] text-muted sm:max-w-[280px]">{r.parties || r.dealRef}</span>
-                    <span className="block text-[12px] text-faint">{stage}</span>
-                    <span className={cx('block text-[12px] sm:hidden', r.missingDue ? 'font-medium text-alert' : complete ? 'text-ok' : 'text-muted')}>{t(`${r.received} of ${r.total} received`, `${r.received} sur ${r.total} reçus`)}</span>
+                    <span className="block max-w-[130px] truncate text-[13.5px] text-muted sm:max-w-[280px]">{r.parties || r.dealRef}</span>
+                    <span className="block text-[13px] text-faint">{stage}</span>
+                    <span className={cx('block text-[13px] sm:hidden', r.missingDue ? 'font-medium text-alert' : complete ? 'text-ok' : 'text-muted')}>{t(`${r.received} of ${r.total} received`, `${r.received} sur ${r.total} reçus`)}</span>
                   </th>
                   <td className="hidden whitespace-nowrap px-3 py-3 align-middle group-hover:bg-sunken sm:table-cell">
-                    <span className={cx('font-tabular text-[13px]', r.missingDue ? 'font-semibold text-alert' : complete ? 'text-ok' : 'text-ink-2')}>{t(`${r.received} of ${r.total}`, `${r.received} sur ${r.total}`)}</span>
+                    <span className={cx('font-tabular text-[14px]', r.missingDue ? 'font-semibold text-alert' : complete ? 'text-ok' : 'text-ink-2')}>{t(`${r.received} of ${r.total}`, `${r.received} sur ${r.total}`)}</span>
                     <span className="mt-1.5 block h-[3px] w-14 overflow-hidden rounded-full bg-sunken">
                       <span className={cx('block h-full rounded-full', tone === 'alert' ? 'bg-alert' : tone === 'ok' ? 'bg-ok' : 'bg-info')} style={{ width: `${r.total ? Math.round((r.received / r.total) * 100) : 0}%` }} />
                     </span>
@@ -282,7 +282,7 @@ function statusTone(d: TradeDocument): Tone {
 
 function StatusText({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
-    <span className={cx('inline-flex items-center gap-2 whitespace-nowrap text-[13px]', tone === 'alert' ? cx('font-medium', TONE_TEXT.alert) : tone === 'na' ? 'text-muted' : 'text-ink-2')}>
+    <span className={cx('inline-flex items-center gap-2 whitespace-nowrap text-[14px]', tone === 'alert' ? cx('font-medium', TONE_TEXT.alert) : tone === 'na' ? 'text-muted' : 'text-ink-2')}>
       <Dot tone={tone} />
       {children}
     </span>
@@ -336,7 +336,7 @@ function AllDocumentsTab({ filter, setFilter }: { filter: DocumentFilter; setFil
       cell: (r) => (
         <span className="inline-flex flex-col leading-snug">
           <span className="font-medium text-ink">{r.kind === 'doc' && r.doc.document_type === 'unknown' ? (r.doc.original_filename ?? label(DocumentType, 'unknown', lang)) : label(DocumentType, typeOf(r), lang)}</span>
-          {r.kind === 'doc' && r.doc.document_reference ? <span className="text-[12.5px] text-muted">{r.doc.document_reference}</span> : null}
+          {r.kind === 'doc' && r.doc.document_reference ? <span className="text-[13.5px] text-muted">{r.doc.document_reference}</span> : null}
         </span>
       ),
     },
@@ -350,7 +350,7 @@ function AllDocumentsTab({ filter, setFilter }: { filter: DocumentFilter; setFil
         ) : (
           <span className="inline-flex flex-col gap-0.5">
             <StatusText tone={statusTone(r.doc)}>{label(DocumentStatus, r.doc.document_status, lang)}</StatusText>
-            {r.doc.document_status === 'corrections_requested' && r.doc.correction_details ? <span className="line-clamp-2 max-w-[280px] pl-4 text-[12.5px] text-alert">{r.doc.correction_details}</span> : null}
+            {r.doc.document_status === 'corrections_requested' && r.doc.correction_details ? <span className="line-clamp-2 max-w-[280px] pl-4 text-[13.5px] text-alert">{r.doc.correction_details}</span> : null}
           </span>
         ),
     },
@@ -392,23 +392,23 @@ function AllDocumentsTab({ filter, setFilter }: { filter: DocumentFilter; setFil
       label: t('Latest step', 'Dernière étape'),
       sort: (r) => (r.kind === 'doc' ? r.doc.received_date : null),
       cell: (r) => {
-        if (r.kind === 'missing') return <span className="text-[12.5px] text-muted">{r.m.shipment?.actual_departure ? t(`Vessel departed ${d(r.m.shipment.actual_departure)}`, `Navire parti le ${d(r.m.shipment.actual_departure)}`) : t('Goods loaded', 'Marchandise chargée')}</span>;
+        if (r.kind === 'missing') return <span className="text-[13.5px] text-muted">{r.m.shipment?.actual_departure ? t(`Vessel departed ${d(r.m.shipment.actual_departure)}`, `Navire parti le ${d(r.m.shipment.actual_departure)}`) : t('Goods loaded', 'Marchandise chargée')}</span>;
         const { last, received } = latest(r.doc);
         return (
           <span className="inline-flex flex-col leading-snug">
             <span className="whitespace-nowrap text-ink-2">{last ?? (received ? received.charAt(0).toUpperCase() + received.slice(1) : '—')}</span>
-            {last && received ? <span className="whitespace-nowrap text-[12.5px] text-muted">{received}</span> : null}
+            {last && received ? <span className="whitespace-nowrap text-[13.5px] text-muted">{received}</span> : null}
           </span>
         );
       },
     },
-    { key: 'file', header: t('File', 'Fichier'), defaultHidden: true, cell: (r) => (r.kind === 'doc' ? <span className="line-clamp-1 max-w-[240px] text-[12.5px] text-muted">{r.doc.original_filename ?? '—'}</span> : '—') },
+    { key: 'file', header: t('File', 'Fichier'), defaultHidden: true, cell: (r) => (r.kind === 'doc' ? <span className="line-clamp-1 max-w-[240px] text-[13.5px] text-muted">{r.doc.original_filename ?? '—'}</span> : '—') },
   ];
 
   return (
     <div className="flex flex-col gap-4">
       <FilterChips value={filter} onChange={setFilter} options={DOCUMENT_FILTERS.map((f) => ({ key: f.key, label: l(f.label), count: counts[f.key], tone: f.key === 'missing' || f.key === 'corrections' ? 'alert' : f.key === 'awaiting_approval' ? 'wait' : undefined }))} />
-      {filter === 'missing' ? <p className="text-[13px] text-muted">{t('Required documents for shipments already loaded that have not been received yet (neither draft nor final).', 'Documents requis pour des expéditions déjà chargées et pas encore reçus (ni provisoire ni définitif).')}</p> : null}
+      {filter === 'missing' ? <p className="text-[14px] text-muted">{t('Required documents for shipments already loaded that have not been received yet (neither draft nor final).', 'Documents requis pour des expéditions déjà chargées et pas encore reçus (ni provisoire ni définitif).')}</p> : null}
       <DataTable
         rows={shown}
         columns={columns}

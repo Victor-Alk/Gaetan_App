@@ -1,10 +1,12 @@
 @import 'tailwindcss';
 
 /*
- * TradeDesk design tokens — "Nuit au port" (night at the port). See docs/DESIGN.md.
- * Dark by default: deep night-blue ground, translucent panels with a hairline edge, one lagoon
- * gradient (teal → periwinkle) for the primary action and the active place, amber ship lights.
- * A light theme ("Jour") swaps the same tokens: <html data-theme="light">.
+ * TradeDesk design tokens — see docs/DESIGN.md.
+ * Light by default ("Jour"): pale ground, white panels, near-black text, one lagoon gradient
+ * (teal → blue) for the primary action and the active place.
+ * A dark theme ("Nuit") swaps the same tokens: <html data-theme="dark">.
+ * Every text colour reaches 4.5:1 on canvas, surface, raised and sunken, in both themes
+ * (tests/unit/contrast.test.ts): change a colour here only if that test still passes.
  * Status colours keep their meaning in both: green done, blue in progress, amber waiting,
  * red needs attention, grey not applicable.
  */
@@ -12,45 +14,47 @@
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Ground and surfaces (dark) */
-  --color-canvas: #070b13;
-  --color-surface: #0d1320;
-  --color-raised: #121a2a;
-  --color-sunken: #0a0f19;
-  --color-line: rgb(148 163 184 / 0.12);
-  --color-line-strong: rgb(148 163 184 / 0.24);
+  /* Ground and surfaces */
+  --color-canvas: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-raised: #ffffff;
+  --color-sunken: #e9edf3;
+  /* Form fields: white by day, so they never look disabled */
+  --color-field: #ffffff;
+  --color-line: rgb(15 23 42 / 0.12);
+  --color-line-strong: rgb(15 23 42 / 0.24);
 
   /* Ink */
-  --color-ink: #e7edf5;
-  --color-ink-2: #b9c5d6;
-  --color-muted: #8492a8;
-  --color-faint: #58657c;
+  --color-ink: #0b1424;
+  --color-ink-2: #26344a;
+  --color-muted: #46556b;
+  --color-faint: #5a697f;
 
   /* Sidebar */
-  --color-sidebar: #060a11;
-  --color-sidebar-2: #0f1726;
-  --color-sidebar-ink: #c9d4e3;
-  --color-sidebar-muted: #6f7d93;
+  --color-sidebar: #ffffff;
+  --color-sidebar-2: #eef2f7;
+  --color-sidebar-ink: #0b1424;
+  --color-sidebar-muted: #3b4a60;
 
   /* Lagoon accent */
-  --color-accent: #5ee6d0;
-  --color-accent-strong: #2fd1b8;
-  --color-accent-soft: rgb(94 230 208 / 0.12);
-  --color-accent-2: #93b4ff;
+  --color-accent: #0a7064;
+  --color-accent-strong: #075a50;
+  --color-accent-soft: rgb(10 112 100 / 0.1);
+  --color-accent-2: #3558cc;
   /* Text on any saturated fill (accent, alert, ok, info buttons and badges) */
-  --color-on-solid: #04141a;
+  --color-on-solid: #ffffff;
 
   /* States */
-  --color-ok: #4fd28c;
-  --color-ok-soft: rgb(79 210 140 / 0.13);
-  --color-wait: #f3b74c;
-  --color-wait-soft: rgb(243 183 76 / 0.14);
-  --color-alert: #ff6f61;
-  --color-alert-soft: rgb(255 111 97 / 0.14);
-  --color-na: #6b7891;
-  --color-na-soft: rgb(107 120 145 / 0.16);
-  --color-info: #7cb4ff;
-  --color-info-soft: rgb(124 180 255 / 0.14);
+  --color-ok: #12692f;
+  --color-ok-soft: rgb(18 105 47 / 0.1);
+  --color-wait: #8f4505;
+  --color-wait-soft: rgb(180 83 9 / 0.12);
+  --color-alert: #bd2318;
+  --color-alert-soft: rgb(189 35 24 / 0.09);
+  --color-na: #57667b;
+  --color-na-soft: rgb(87 102 123 / 0.13);
+  --color-info: #1d4fd0;
+  --color-info-soft: rgb(29 79 208 / 0.09);
 
   /* Avatars (partners without a photo) */
   --color-tint-teal: #2b8f83;
@@ -63,21 +67,21 @@
   --color-tint-sand: #9a7f62;
 
   /* Map */
-  --color-map-sea: #0a1424;
-  --color-map-land: #17233a;
-  --color-map-coast: #22324f;
-  --color-map-grid: rgb(148 163 184 / 0.06);
-  --color-ship: #f3b74c;
+  --color-map-sea: #e3ebf4;
+  --color-map-land: #c9d4e2;
+  --color-map-coast: #aebccf;
+  --color-map-grid: rgb(15 23 42 / 0.05);
+  --color-ship: #c2600a;
 
   --radius-card: 18px;
   --radius-control: 12px;
 
-  /* Type scale (14 px body). Display and titles are set light, the way large type reads best on dark. */
+  /* Type scale (15 px body, nothing under 12 px). Display and titles are set medium. */
   --text-display: 2.35rem;
   --text-display--line-height: 2.7rem;
   --text-title: 1.7rem;
   --text-title--line-height: 2.1rem;
-  --text-heading: 1rem;
+  --text-heading: 1.0625rem;
   --text-heading--line-height: 1.4rem;
 
   --animate-rail: rail-fill 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -85,42 +89,43 @@
   --animate-rise: rise-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* "Jour": the same tokens, for daylight. */
-:root[data-theme='light'] {
-  --color-canvas: #f3f5f8;
-  --color-surface: #ffffff;
-  --color-raised: #ffffff;
-  --color-sunken: #eaeef3;
-  --color-line: rgb(15 23 42 / 0.08);
-  --color-line-strong: rgb(15 23 42 / 0.16);
-  --color-ink: #0e1726;
-  --color-ink-2: #334155;
-  --color-muted: #5b6b80;
-  --color-faint: #94a3b8;
-  --color-sidebar: #ffffff;
-  --color-sidebar-2: #f1f4f8;
-  --color-sidebar-ink: #1e293b;
-  --color-sidebar-muted: #64748b;
-  --color-accent: #0c8a7c;
-  --color-accent-strong: #08766a;
-  --color-accent-soft: rgb(12 138 124 / 0.1);
-  --color-accent-2: #4a73e8;
-  --color-on-solid: #ffffff;
-  --color-ok: #15803d;
-  --color-ok-soft: rgb(21 128 61 / 0.1);
-  --color-wait: #b45309;
-  --color-wait-soft: rgb(180 83 9 / 0.1);
-  --color-alert: #d92d20;
-  --color-alert-soft: rgb(217 45 32 / 0.09);
-  --color-na: #8391a6;
-  --color-na-soft: rgb(100 116 139 / 0.12);
-  --color-info: #2563eb;
-  --color-info-soft: rgb(37 99 235 / 0.09);
-  --color-map-sea: #e8eef5;
-  --color-map-land: #d4dde8;
-  --color-map-coast: #c2cddc;
-  --color-map-grid: rgb(15 23 42 / 0.04);
-  --color-ship: #d97706;
+/* "Nuit": the same tokens, for the evening. A lifted slate blue, never near-black. */
+:root[data-theme='dark'] {
+  --color-canvas: #141d2e;
+  --color-surface: #1b2639;
+  --color-raised: #243148;
+  --color-sunken: #111927;
+  --color-field: #111927;
+  --color-line: rgb(176 190 210 / 0.18);
+  --color-line-strong: rgb(176 190 210 / 0.34);
+  --color-ink: #f4f7fb;
+  --color-ink-2: #d6dfeb;
+  --color-muted: #b0bccd;
+  --color-faint: #93a2b8;
+  --color-sidebar: #111927;
+  --color-sidebar-2: #22304a;
+  --color-sidebar-ink: #f4f7fb;
+  --color-sidebar-muted: #c3cedd;
+  --color-accent: #6eead6;
+  --color-accent-strong: #43d8c1;
+  --color-accent-soft: rgb(110 234 214 / 0.14);
+  --color-accent-2: #a5c0ff;
+  --color-on-solid: #04141a;
+  --color-ok: #6be0a2;
+  --color-ok-soft: rgb(107 224 162 / 0.14);
+  --color-wait: #f8c66a;
+  --color-wait-soft: rgb(248 198 106 / 0.15);
+  --color-alert: #ff8d81;
+  --color-alert-soft: rgb(255 141 129 / 0.15);
+  --color-na: #9aa8bd;
+  --color-na-soft: rgb(154 168 189 / 0.17);
+  --color-info: #96c3ff;
+  --color-info-soft: rgb(150 195 255 / 0.15);
+  --color-map-sea: #18253b;
+  --color-map-land: #2c3c58;
+  --color-map-coast: #425677;
+  --color-map-grid: rgb(176 190 210 / 0.08);
+  --color-ship: #f8c66a;
 }
 
 @keyframes rail-fill {
@@ -147,12 +152,11 @@
 }
 
 @keyframes rise-in {
+  /* Movement only: text is readable from the first frame, even if the animation is paused. */
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -170,10 +174,10 @@
 }
 
 html {
-  color-scheme: dark;
-}
-:root[data-theme='light'] {
   color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 html,
@@ -184,45 +188,47 @@ body {
 
 body {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1;
 }
 
-/* One quiet glow behind the work area: the lagoon at night. Never on cards. */
+/* Thinner strokes suit light text on a dark ground only. */
+:root[data-theme='dark'] body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One quiet glow behind the work area. Never on cards. */
 @utility canvas-glow {
   background:
-    radial-gradient(1100px 520px at 18% -8%, rgb(94 230 208 / 0.07), transparent 60%),
-    radial-gradient(900px 480px at 92% -12%, rgb(147 180 255 / 0.06), transparent 62%),
+    radial-gradient(1100px 520px at 18% -8%, rgb(10 112 100 / 0.05), transparent 60%),
+    radial-gradient(900px 480px at 92% -12%, rgb(53 88 204 / 0.05), transparent 62%),
     var(--color-canvas);
-  :root[data-theme='light'] & {
+  :root[data-theme='dark'] & {
     background:
-      radial-gradient(1100px 520px at 18% -8%, rgb(12 138 124 / 0.06), transparent 60%),
-      radial-gradient(900px 480px at 92% -12%, rgb(74 115 232 / 0.05), transparent 62%),
+      radial-gradient(1100px 520px at 18% -8%, rgb(110 234 214 / 0.07), transparent 60%),
+      radial-gradient(900px 480px at 92% -12%, rgb(165 192 255 / 0.07), transparent 62%),
       var(--color-canvas);
   }
 }
 
-/* Panels: translucent on dark with a hairline top light; plain white with a soft shadow on light. */
+/* Panels: plain white with a clear edge and a soft shadow; a lifted slate on dark. */
 @utility panel {
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.035),
-    0 10px 30px -18px rgb(0 0 0 / 0.6);
-  :root[data-theme='light'] & {
-    background: var(--color-surface);
+    0 1px 2px rgb(15 23 42 / 0.05),
+    0 8px 24px -16px rgb(15 23 42 / 0.16);
+  :root[data-theme='dark'] & {
     box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.04),
-      0 8px 24px -16px rgb(15 23 42 / 0.12);
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 10px 30px -18px rgb(0 0 0 / 0.5);
   }
 }
 
+/* Top bar and phone bar: opaque, so nothing shows through their labels. */
 @utility glass {
-  background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background: var(--color-canvas);
 }
 
 /* The lagoon gradient: primary action, active place, the one highlighted figure. */
@@ -282,13 +288,21 @@ textarea {
 }
 
 @media print {
-  :root {
+  :root,
+  :root[data-theme='dark'] {
     --color-canvas: #ffffff;
     --color-surface: #ffffff;
-    --color-ink: #0e1726;
-    --color-ink-2: #334155;
-    --color-muted: #5b6b80;
+    --color-ink: #0b1424;
+    --color-ink-2: #26344a;
+    --color-muted: #46556b;
+    --color-faint: #5a697f;
     --color-line: rgb(15 23 42 / 0.12);
+    --color-accent: #0a7064;
+    --color-ok: #12692f;
+    --color-wait: #8f4505;
+    --color-alert: #bd2318;
+    --color-info: #1d4fd0;
+    --color-na: #57667b;
   }
   .no-print {
     display: none !important;

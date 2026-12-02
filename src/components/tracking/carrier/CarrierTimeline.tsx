@@ -29,7 +29,7 @@ const DOT: Record<Milestone['classifier'], string> = {
 export function CarrierTimeline({ milestones, showSingleContainer }: { milestones: Milestone[]; showSingleContainer: boolean }) {
   const { t, lang } = useT();
   const { today } = useWorkspace();
-  if (!milestones.length) return <p className="text-[13px] text-muted">{t('The carrier sent no container or vessel event.', 'Le transporteur n’a envoyé aucun événement de conteneur ou de navire.')}</p>;
+  if (!milestones.length) return <p className="text-[14px] text-muted">{t('The carrier sent no container or vessel event.', 'Le transporteur n’a envoyé aucun événement de conteneur ou de navire.')}</p>;
   return (
     <ol className="relative ml-1.5 border-l border-line pl-4" aria-label={t('Steps reported by the carrier', 'Étapes signalées par le transporteur')}>
       {milestones.map((m) => {
@@ -40,7 +40,7 @@ export function CarrierTimeline({ milestones, showSingleContainer }: { milestone
           <li key={m.key} className="relative pb-3.5 last:pb-0">
             <span aria-hidden className={cx('absolute -left-[21px] top-1 size-2.5 rounded-full ring-2 ring-surface', m.latest ? 'bg-accent' : DOT[m.classifier])} />
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-              <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px]">
+              <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[14px]">
                 <span className={cx('font-medium', m.classifier === 'ACT' ? 'text-ink' : 'text-ink-2')}>
                   {label}
                   {m.empty ? ` ${t('(empty)', '(vide)')}` : ''}
@@ -48,28 +48,28 @@ export function CarrierTimeline({ milestones, showSingleContainer }: { milestone
                 {m.latest ? <Badge tone="accent">{t('latest event', 'dernier événement')}</Badge> : null}
                 {m.transhipment ? <Badge tone="neutral">{t('transhipment', 'transbordement')}</Badge> : null}
               </span>
-              <span className={cx('whitespace-nowrap text-[12px]', m.classifier === 'ACT' ? 'text-ok' : m.classifier === 'EST' ? 'text-info' : 'text-muted')}>{CLASSIFIER_WORDS[m.classifier][lang]}</span>
+              <span className={cx('whitespace-nowrap text-[13px]', m.classifier === 'ACT' ? 'text-ok' : m.classifier === 'EST' ? 'text-info' : 'text-muted')}>{CLASSIFIER_WORDS[m.classifier][lang]}</span>
             </div>
-            <div className="text-[12.5px] text-ink-2">
+            <div className="text-[13.5px] text-ink-2">
               <span title={m.time}>{carrierDateTime(m.time, lang, today)}</span>
               {place ? `, ${place}` : ''}
               {code ? ` (${code})` : ''}
             </div>
             {m.vesselName ? (
-              <div className="text-[12px] text-muted">
+              <div className="text-[13px] text-muted">
                 {m.vesselName}
                 {m.voyage ? `, ${t('voyage', 'voyage')} ${m.voyage}` : ''}
               </div>
             ) : null}
             {m.containers.length > 1 ? (
-              <div className="text-[12px] text-muted" title={m.containers.join(', ')}>
+              <div className="text-[13px] text-muted" title={m.containers.join(', ')}>
                 {t(`${m.containers.length} containers`, `${m.containers.length} conteneurs`)}
               </div>
             ) : m.containers.length === 1 && showSingleContainer ? (
-              <Mono className="text-[12px] text-muted">{m.containers[0]}</Mono>
+              <Mono className="text-[13px] text-muted">{m.containers[0]}</Mono>
             ) : null}
             {m.plannedTime ? (
-              <div className="text-[12px] text-faint">
+              <div className="text-[13px] text-faint">
                 {t('planned', 'prévu')} {carrierDateTime(m.plannedTime, lang, today)}
               </div>
             ) : null}

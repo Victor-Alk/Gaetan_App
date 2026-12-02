@@ -33,11 +33,11 @@ export function PriceChart({ series, unit, base, height = 260 }: { series: Serie
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
-            <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, lang)} tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={24} />
-            <YAxis tickFormatter={fmt} tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={56} domain={['auto', 'auto']} />
+            <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, lang)} tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={24} />
+            <YAxis tickFormatter={fmt} tick={{ fontSize: 12.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={56} domain={['auto', 'auto']} />
             <Tooltip
               cursor={{ stroke: 'var(--color-line-strong)' }}
-              contentStyle={{ background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', borderRadius: 12, fontSize: 12.5, color: 'var(--color-ink)' }}
+              contentStyle={{ background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', borderRadius: 12, fontSize: 13.5, color: 'var(--color-ink)' }}
               labelFormatter={(d) => fmtDate(String(d), lang, { withYear: true })}
               formatter={(value, key) => {
                 const s = series.find((x) => keyOf(x) === key);
@@ -61,7 +61,7 @@ export function PriceChart({ series, unit, base, height = 260 }: { series: Serie
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-ink-2">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-ink-2">
         {series.map((s) => (
           <li key={keyOf(s)} className="inline-flex items-center gap-1.5">
             <svg width="18" height="6" aria-hidden>

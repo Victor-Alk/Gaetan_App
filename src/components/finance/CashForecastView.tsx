@@ -54,20 +54,20 @@ function ItemRow({ it, base, showDate = true }: { it: CashItem; base: string; sh
         {incoming ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] text-ink">{text.title}</div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-muted">
+        <div className="truncate text-[14.5px] text-ink">{text.title}</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13.5px] text-muted">
           {showDate ? <span className={cx('font-tabular', it.date && it.date < today && 'font-medium text-alert')}>{dateLabel ?? t('no date', 'sans date')}</span> : null}
-          {it.deal_id ? <DealRef id={it.deal_id} className="text-[12.5px] text-ink-2" /> : null}
+          {it.deal_id ? <DealRef id={it.deal_id} className="text-[13.5px] text-ink-2" /> : null}
           {text.detail ? <span className="truncate">{text.detail}</span> : null}
         </div>
       </div>
       <div className="shrink-0 text-right">
-        <div className={cx('whitespace-nowrap text-[13.5px] font-tabular', incoming ? 'text-ok' : 'text-ink')}>
+        <div className={cx('whitespace-nowrap text-[14.5px] font-tabular', incoming ? 'text-ok' : 'text-ink')}>
           {it.amount === null ? <span className="text-wait">{t('amount not recorded', 'montant non enregistré')}</span> : `${incoming ? '+' : '−'}${fmtMoney(it.amount, it.currency ?? '', lang)}`}
         </div>
         {it.amount !== null && it.currency !== base ? (
           it.inBase !== null ? (
-            <div className="whitespace-nowrap text-[12px] text-muted font-tabular">≈ {fmtMoney(it.inBase, base, lang)}</div>
+            <div className="whitespace-nowrap text-[13px] text-muted font-tabular">≈ {fmtMoney(it.inBase, base, lang)}</div>
           ) : (
             <Badge tone="wait" className="mt-0.5" title={it.currency ? t(`No ${it.currency}→${base} rate recorded`, `Aucun taux ${it.currency}→${base} enregistré`) : undefined}>
               {it.currency ? t('not converted', 'non converti') : t('no currency', 'sans devise')}
@@ -161,7 +161,7 @@ export function CashForecastView() {
       <section className="panel mb-10 rounded-[var(--radius-card)] px-3 pb-4 pt-5 sm:px-5">
         <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-2 sm:px-0">
           <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{t('Week by week', 'Semaine par semaine')}</h2>
-          <span className="text-[12.5px] text-muted">{t(`In ${base}, weeks from Monday to Sunday`, `En ${base}, semaines du lundi au dimanche`)}</span>
+          <span className="text-[13.5px] text-muted">{t(`In ${base}, weeks from Monday to Sunday`, `En ${base}, semaines du lundi au dimanche`)}</span>
         </header>
         <CashChart fc={fc} />
       </section>
@@ -177,10 +177,10 @@ export function CashForecastView() {
                   <section key={b.key} className="panel overflow-hidden rounded-[var(--radius-card)]" aria-label={head.title}>
                     <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3 sm:px-5">
                       <div className="min-w-0">
-                        <h3 className={cx('text-[14px] font-medium', b.kind === 'overdue' ? 'text-alert' : 'text-ink')}>{head.title}</h3>
-                        {head.range ? <p className="text-[12.5px] text-muted">{head.range}</p> : null}
+                        <h3 className={cx('text-[15px] font-medium', b.kind === 'overdue' ? 'text-alert' : 'text-ink')}>{head.title}</h3>
+                        {head.range ? <p className="text-[13.5px] text-muted">{head.range}</p> : null}
                       </div>
-                      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[12.5px] font-tabular">
+                      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-[13.5px] font-tabular">
                         <span className="text-muted">
                           {t('In', 'Entrées')} <span className="text-ok">{fmtMoney(b.inBase, base, lang)}</span>
                         </span>
@@ -198,7 +198,7 @@ export function CashForecastView() {
                       ))}
                     </ul>
                     {unconv ? (
-                      <p className="border-t border-line bg-wait-soft px-4 py-2 text-[12.5px] text-wait sm:px-5">
+                      <p className="border-t border-line bg-wait-soft px-4 py-2 text-[13.5px] text-wait sm:px-5">
                         {t(`Not in the ${base} totals above: ${flowText(b.unconverted, lang, t)}.`, `Hors des totaux en ${base} ci-dessus : ${flowText(b.unconverted, lang, t)}.`)}
                       </p>
                     ) : null}
@@ -207,7 +207,7 @@ export function CashForecastView() {
               })}
             </div>
           ) : (
-            <p className="panel rounded-[var(--radius-card)] px-5 py-8 text-center text-[13.5px] text-muted">{t('Nothing expected in or out over these weeks.', 'Rien d’attendu ni à payer sur ces semaines.')}</p>
+            <p className="panel rounded-[var(--radius-card)] px-5 py-8 text-center text-[14.5px] text-muted">{t('Nothing expected in or out over these weeks.', 'Rien d’attendu ni à payer sur ces semaines.')}</p>
           )}
         </Section>
 
@@ -217,8 +217,8 @@ export function CashForecastView() {
               <ul className="panel divide-y divide-line rounded-[var(--radius-card)]">
                 {unconvTotals.map(([c, f]) => (
                   <li key={c} className="flex flex-col gap-1 px-4 py-3">
-                    <span className="text-[13.5px] font-medium text-ink">{c === '?' ? t('Currency not recorded', 'Devise non renseignée') : c}</span>
-                    <span className="text-[12.5px] text-ink-2 font-tabular">
+                    <span className="text-[14.5px] font-medium text-ink">{c === '?' ? t('Currency not recorded', 'Devise non renseignée') : c}</span>
+                    <span className="text-[13.5px] text-ink-2 font-tabular">
                       {f.in ? t(`To receive ${fmtMoney(f.in, c === '?' ? '' : c, lang)}`, `À recevoir ${fmtMoney(f.in, c === '?' ? '' : c, lang)}`) : null}
                       {f.in && f.out ? ', ' : null}
                       {f.out ? t(`to pay ${fmtMoney(f.out, c === '?' ? '' : c, lang)}`, `à payer ${fmtMoney(f.out, c === '?' ? '' : c, lang)}`) : null}
@@ -237,7 +237,7 @@ export function CashForecastView() {
           <ApartList title={t('Amount not recorded', 'Montant non enregistré')} description={t('Listed so they are not forgotten; never counted as zero.', 'Listés pour ne pas les oublier ; jamais comptés comme zéro.')} items={fc.unknownAmount} base={base} />
           <ApartList title={t(`After week ${WEEKS}`, `Après la semaine ${WEEKS}`)} description={t('Beyond the weeks shown.', 'Au-delà des semaines affichées.')} items={fc.beyond} base={base} />
           <Section title={t('How this is computed', 'Comment c’est calculé')}>
-            <ul className="flex list-disc flex-col gap-1.5 pl-4 text-[12.5px] text-muted marker:text-faint">
+            <ul className="flex list-disc flex-col gap-1.5 pl-4 text-[13.5px] text-muted marker:text-faint">
               <li>
                 {t(
                   `Weeks run Monday to Sunday; the first starts on Monday ${fmtDate(fc.firstMonday, lang, { withYear: false })}, and anything still outstanding and dated before today is under "Overdue".`,

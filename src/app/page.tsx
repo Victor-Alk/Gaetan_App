@@ -60,9 +60,9 @@ export default function TodayPage() {
   return (
     <div>
       <header className="animate-rise mb-7 max-w-[72ch]">
-        <p className="text-[13.5px] text-muted">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
-        <h1 className="mt-1 text-display font-light tracking-[-0.035em] text-ink">{name ? t(`Hello ${name}`, `Bonjour ${name}`) : t('Hello', 'Bonjour')}</h1>
-        <p className="mt-2.5 text-[16px] leading-relaxed text-ink-2">
+        <p className="text-[14.5px] text-muted">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
+        <h1 className="mt-1 text-display font-medium tracking-[-0.035em] text-ink">{name ? t(`Hello ${name}`, `Bonjour ${name}`) : t('Hello', 'Bonjour')}</h1>
+        <p className="mt-2.5 text-[17px] leading-relaxed text-ink-2">
           {l(daySentence(data.facts))}{' '}
           {expense ? (
             <Link href="/expenses/" className="text-muted underline decoration-line-strong underline-offset-4 hover:text-accent">
@@ -74,7 +74,7 @@ export default function TodayPage() {
 
       {data.tasks.length ? (
         <div className="mb-8">
-          <p className="mb-1 text-[13px] text-muted">{t('To contact today', "À contacter aujourd'hui")}</p>
+          <p className="mb-1 text-[14px] text-muted">{t('To contact today', "À contacter aujourd'hui")}</p>
           <ContactStrip tasks={data.tasks} />
         </div>
       ) : null}
@@ -95,7 +95,7 @@ export default function TodayPage() {
       {data.line ? (
         <Link
           href="/finance/?tab=lines"
-          className={cx('mb-8 flex items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] ring-1 ring-inset transition-colors', data.line.level === 'over' ? 'bg-alert-soft text-alert ring-alert/25 hover:bg-alert/20' : 'bg-wait-soft text-wait ring-wait/25 hover:bg-wait/20')}
+          className={cx('mb-8 flex items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[14.5px] ring-1 ring-inset transition-colors', data.line.level === 'over' ? 'bg-alert-soft text-alert ring-alert/25 hover:bg-alert/20' : 'bg-wait-soft text-wait ring-wait/25 hover:bg-wait/20')}
         >
           <Landmark size={17} className="shrink-0" />
           <span className="min-w-0 flex-1 text-ink-2">
@@ -116,7 +116,7 @@ export default function TodayPage() {
             title={t('What changed', 'Ce qui a changé')}
             description={t(`Since ${longDate(data.since, lang)}`, `Depuis le ${longDate(data.since, lang)}`)}
             action={
-              <Link href={routes.briefing()} className="text-[13px] font-medium text-accent hover:underline">
+              <Link href={routes.briefing()} className="text-[14px] font-medium text-accent hover:underline">
                 {t('Read the briefing', 'Lire le briefing')}
               </Link>
             }
@@ -132,7 +132,7 @@ export default function TodayPage() {
             <Section
               title={t('Quotes about to expire', 'Cotations qui expirent')}
               action={
-                <Link href="/quotes/" className="text-[13px] font-medium text-accent hover:underline">
+                <Link href="/quotes/" className="text-[14px] font-medium text-accent hover:underline">
                   {t('All quotes', 'Toutes les cotations')}
                 </Link>
               }
@@ -145,12 +145,12 @@ export default function TodayPage() {
                       <Link href={`/quotes/?q=${q.quote_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-raised/40">
                         {c ? <Avatar name={c.company_name} id={c.company_id} photoId={c.photo_id} driveId={c.photo_drive_id} size={32} square /> : <CandlestickChart size={18} className="text-muted" />}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13.5px] text-ink">{c?.company_name ?? t('Quote', 'Cotation')}</span>
-                          <span className="block truncate text-[12.5px] text-muted">
+                          <span className="block truncate text-[14.5px] text-ink">{c?.company_name ?? t('Quote', 'Cotation')}</span>
+                          <span className="block truncate text-[13.5px] text-muted">
                             {q.side === 'buy' ? t('Offer', 'Offre') : q.side === 'sell' ? t('Bid', 'Prix client') : t('Freight', 'Fret')} {quoteLine(q, locale)}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[12.5px] font-medium text-wait">{relativeDays(q.valid_until, today, lang)}</span>
+                        <span className="shrink-0 text-[13.5px] font-medium text-wait">{relativeDays(q.valid_until, today, lang)}</span>
                       </Link>
                     </li>
                   );
@@ -160,7 +160,7 @@ export default function TodayPage() {
           ) : null}
 
           {data.reviews ? (
-            <Link href={routes.inbox()} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-wait-soft px-4 py-3 text-[13.5px] text-ink-2 ring-1 ring-inset ring-wait/20 hover:bg-wait/20">
+            <Link href={routes.inbox()} className="group flex items-center gap-3 rounded-[var(--radius-card)] bg-wait-soft px-4 py-3 text-[14.5px] text-ink-2 ring-1 ring-inset ring-wait/20 hover:bg-wait/20">
               <FileSearch size={17} className="shrink-0 text-wait" />
               <span className="min-w-0 flex-1">
                 <span className="font-medium text-ink">{t('To check', 'À vérifier')}</span>{' '}

@@ -76,7 +76,7 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
       title={t('Prepare a follow-up', 'Préparer une relance')}
       footer={
         <>
-          <span className="mr-auto text-[12px] text-muted">{t('Nothing is sent automatically. Review before sending.', "Rien n'est envoyé automatiquement. Relisez avant d'envoyer.")}</span>
+          <span className="mr-auto text-[13px] text-muted">{t('Nothing is sent automatically. Review before sending.', "Rien n'est envoyé automatiquement. Relisez avant d'envoyer.")}</span>
           <Button
             icon={<Copy size={15} />}
             onClick={async () => {
@@ -97,7 +97,7 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => logIt('WhatsApp', 'whatsapp')}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium text-ink ring-1 ring-inset ring-line-strong hover:bg-raised"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-medium text-ink ring-1 ring-inset ring-line-strong hover:bg-raised"
             >
               <MessageCircle size={15} style={{ color: WHATSAPP_GREEN }} /> {t('Send on WhatsApp', 'Envoyer par WhatsApp')}
             </a>
@@ -105,7 +105,7 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
           <a
             href={mailtoHref(final)}
             onClick={() => logIt('mail program')}
-            className="bg-lagoon inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-on-solid hover:brightness-110"
+            className="bg-lagoon inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-semibold text-on-solid hover:brightness-110"
           >
             <Mail size={15} /> {t('Open in my mail program', 'Ouvrir dans ma messagerie')}
           </a>

@@ -114,7 +114,7 @@ export function ContainerLookup({
   return (
     <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span id={groupId} className="text-[13px] font-medium text-ink-2">
+        <span id={groupId} className="text-[14px] font-medium text-ink-2">
           {t('Search by', 'Rechercher par')}
         </span>
         <div role="group" aria-labelledby={groupId}>
@@ -149,7 +149,7 @@ export function ContainerLookup({
 
       {kind === 'container' && containers.length ? (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-muted">{t('Containers on this shipment', 'Conteneurs de cette expédition')}</span>
+          <span className="text-[13px] text-muted">{t('Containers on this shipment', 'Conteneurs de cette expédition')}</span>
           <div className="flex flex-wrap gap-1.5">
             {chips.map((c) => {
               const valid = validContainerNumber(c.container_number);
@@ -165,7 +165,7 @@ export function ContainerLookup({
                     setTried(true);
                   }}
                   className={cx(
-                    'inline-flex h-8 items-center rounded-full px-2.5 font-mono text-[12px] ring-1 ring-inset transition-colors',
+                    'inline-flex h-8 items-center rounded-full px-2.5 font-mono text-[13px] ring-1 ring-inset transition-colors',
                     selected ? 'bg-accent-soft text-accent ring-accent/40' : valid ? 'bg-sunken text-ink-2 ring-line hover:text-ink hover:ring-line-strong' : 'bg-alert-soft text-alert ring-alert/30',
                   )}
                 >
@@ -174,7 +174,7 @@ export function ContainerLookup({
               );
             })}
             {containers.length > CHIPS_SHOWN ? (
-              <button type="button" onClick={() => setAllChips((a) => !a)} className="inline-flex h-8 items-center rounded-full px-2.5 text-[12.5px] text-accent hover:underline">
+              <button type="button" onClick={() => setAllChips((a) => !a)} className="inline-flex h-8 items-center rounded-full px-2.5 text-[13.5px] text-accent hover:underline">
                 {allChips ? t('Show fewer', 'Afficher moins') : t(`${containers.length - CHIPS_SHOWN} more`, `${containers.length - CHIPS_SHOWN} de plus`)}
               </button>
             ) : null}
@@ -183,7 +183,7 @@ export function ContainerLookup({
       ) : null}
 
       {recorded && value !== recorded ? (
-        <button type="button" className="self-start text-[12.5px] text-accent hover:underline" onClick={() => setValue(recorded)}>
+        <button type="button" className="self-start text-[13.5px] text-accent hover:underline" onClick={() => setValue(recorded)}>
           {kind === 'bl' ? t(`Use the shipment’s B/L (${recorded})`, `Utiliser le B/L de l’expédition (${recorded})`) : t(`Use the booking reference (${recorded})`, `Utiliser la référence de réservation (${recorded})`)}
         </button>
       ) : null}
@@ -206,9 +206,9 @@ export function ContainerLookup({
         ) : null}
       </div>
       {api && !canFetch ? (
-        <p className="-mt-1 text-[12.5px] text-muted">{t(`Enter your ${name} credentials above to ask its API, or open its tracking page (no credentials needed).`, `Saisissez vos identifiants ${name} ci-dessus pour interroger son API, ou ouvrez sa page de suivi (sans identifiants).`)}</p>
+        <p className="-mt-1 text-[13.5px] text-muted">{t(`Enter your ${name} credentials above to ask its API, or open its tracking page (no credentials needed).`, `Saisissez vos identifiants ${name} ci-dessus pour interroger son API, ou ouvrez sa page de suivi (sans identifiants).`)}</p>
       ) : link && !prefilled ? (
-        <p className="-mt-1 text-[12.5px] text-muted">{t(`The ${name} page opens without the number: paste it there.`, `La page de ${name} s’ouvre sans le numéro : collez-le.`)}</p>
+        <p className="-mt-1 text-[13.5px] text-muted">{t(`The ${name} page opens without the number: paste it there.`, `La page de ${name} s’ouvre sans le numéro : collez-le.`)}</p>
       ) : null}
     </form>
   );

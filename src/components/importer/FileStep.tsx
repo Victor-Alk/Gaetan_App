@@ -42,7 +42,7 @@ export function FileStep({ current, busy, error, onFile, onNext }: { current: { 
         <h2 className="max-w-[32ch] text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-title">
           {drag ? t('Let go to read the file', 'Relâchez pour lire le fichier') : t('Drop your deal-tracking spreadsheet', 'Déposez votre tableur de suivi des affaires')}
         </h2>
-        <p className="mt-2 max-w-[56ch] text-[14px] text-muted">
+        <p className="mt-2 max-w-[56ch] text-[15px] text-muted">
           {t(
             'TradeDesk reads it in this browser and shows you what it understood. Nothing is saved before you confirm, and your file is never modified.',
             'TradeDesk le lit dans ce navigateur et vous montre ce qu’il a compris. Rien n’est enregistré avant votre accord, et votre fichier n’est jamais modifié.',
@@ -51,7 +51,7 @@ export function FileStep({ current, busy, error, onFile, onNext }: { current: { 
         <Button variant="primary" className="mt-6 h-11 sm:h-10" icon={<FileUp size={16} />} disabled={busy} onClick={() => input.current?.click()}>
           {current ? t('Choose another file', 'Choisir un autre fichier') : t('Choose a file', 'Choisir un fichier')}
         </Button>
-        <p className="mt-4 text-[12.5px] text-muted">{t('Excel (.xlsx) or CSV, up to 25 MB', 'Excel (.xlsx) ou CSV, 25 Mo maximum')}</p>
+        <p className="mt-4 text-[13.5px] text-muted">{t('Excel (.xlsx) or CSV, up to 25 MB', 'Excel (.xlsx) ou CSV, 25 Mo maximum')}</p>
         <input
           ref={input}
           type="file"
@@ -77,8 +77,8 @@ export function FileStep({ current, busy, error, onFile, onNext }: { current: { 
           <div className="flex items-center gap-3 px-1">
             <FileSpreadsheet size={18} className="shrink-0 text-accent" />
             <div className="min-w-0">
-              <div className="break-all text-[14px] font-medium text-ink">{current.name}</div>
-              <div className="text-[12.5px] text-muted">
+              <div className="break-all text-[15px] font-medium text-ink">{current.name}</div>
+              <div className="text-[13.5px] text-muted">
                 {fmtBytes(current.size)}, {t(`${current.sheets} sheet(s)`, `${current.sheets} feuille(s)`)}
               </div>
             </div>
@@ -86,18 +86,18 @@ export function FileStep({ current, busy, error, onFile, onNext }: { current: { 
           <StepNav onNext={onNext} />
         </div>
       ) : (
-        <ul className="grid gap-x-8 gap-y-3 px-1 text-[13.5px] text-ink-2 sm:grid-cols-3">
+        <ul className="grid gap-x-8 gap-y-3 px-1 text-[14.5px] text-ink-2 sm:grid-cols-3">
           <li>
             <div className="font-medium text-ink">{t('You check every column', 'Vous vérifiez chaque colonne')}</div>
-            <div className="text-[13px] text-muted">{t('TradeDesk suggests where each one goes and says why.', 'TradeDesk propose où va chacune et dit pourquoi.')}</div>
+            <div className="text-[14px] text-muted">{t('TradeDesk suggests where each one goes and says why.', 'TradeDesk propose où va chacune et dit pourquoi.')}</div>
           </li>
           <li>
             <div className="font-medium text-ink">{t('Nothing is guessed', 'Rien n’est deviné')}</div>
-            <div className="text-[13px] text-muted">{t('An unclear value is left empty and kept in the deal notes.', 'Une valeur douteuse est laissée vide et gardée dans les notes de l’affaire.')}</div>
+            <div className="text-[14px] text-muted">{t('An unclear value is left empty and kept in the deal notes.', 'Une valeur douteuse est laissée vide et gardée dans les notes de l’affaire.')}</div>
           </li>
           <li>
             <div className="font-medium text-ink">{t('You decide at the end', 'Vous décidez à la fin')}</div>
-            <div className="text-[13px] text-muted">{t('A preview lists every deal and company before anything is saved.', 'Un aperçu liste chaque affaire et société avant tout enregistrement.')}</div>
+            <div className="text-[14px] text-muted">{t('A preview lists every deal and company before anything is saved.', 'Un aperçu liste chaque affaire et société avant tout enregistrement.')}</div>
           </li>
         </ul>
       )}

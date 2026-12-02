@@ -38,7 +38,7 @@ message, an importer for his existing spreadsheet, and an installable phone app.
 needs a free OAuth client ID created with his Gmail: see [docs/GOOGLE_SETUP.fr.md](docs/GOOGLE_SETUP.fr.md).
 See [docs/FEATURES.md](docs/FEATURES.md) for exactly what is implemented, partial or planned.
 
-**Round 3** brings a new dark, trading-platform design with a light theme, partner photos, WhatsApp
+**Round 3** brings a new trading-platform design (light, with a dark theme on request), partner photos, WhatsApp
 from every phone number, price quotes with history and quote-from-message, reference prices with
 daily central-bank exchange rates, positions with indicative mark-to-market, warehouse stock lots,
 bank lines and a cash forecast, business expenses with reimbursement requests and reminders,

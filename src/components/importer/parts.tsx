@@ -26,12 +26,12 @@ export function Stepper({ step, reached, locked, onGo }: { step: StepKey; reache
                 disabled={!canGo}
                 onClick={() => onGo(s.key)}
                 aria-current={active ? 'step' : undefined}
-                className={cx('group flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-[13.5px] transition-colors', canGo ? 'hover:bg-sunken' : 'cursor-default')}
+                className={cx('group flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-[14.5px] transition-colors', canGo ? 'hover:bg-sunken' : 'cursor-default')}
               >
                 <span
                   aria-hidden
                   className={cx(
-                    'inline-flex size-6 items-center justify-center rounded-full text-[12px] font-semibold font-tabular',
+                    'inline-flex size-6 items-center justify-center rounded-full text-[13px] font-semibold font-tabular',
                     active ? 'bg-ink text-canvas' : done ? 'bg-accent-soft text-accent' : 'text-faint ring-1 ring-inset ring-line-strong',
                   )}
                 >
@@ -46,8 +46,8 @@ export function Stepper({ step, reached, locked, onGo }: { step: StepKey; reache
       </ol>
       <div className="md:hidden">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] font-semibold text-ink">{l(current.label)}</span>
-          <span className="text-[13px] text-muted font-tabular">{t(`Step ${step} of ${STEPS.length}`, `Étape ${step} sur ${STEPS.length}`)}</span>
+          <span className="text-[16px] font-semibold text-ink">{l(current.label)}</span>
+          <span className="text-[14px] text-muted font-tabular">{t(`Step ${step} of ${STEPS.length}`, `Étape ${step} sur ${STEPS.length}`)}</span>
         </div>
         <div aria-hidden className="mt-2 flex gap-1">
           {STEPS.map((s) => (
@@ -74,7 +74,7 @@ export function StepNav({ onBack, onNext, nextLabel, nextDisabled, note, sticky 
           {t('Back', 'Retour')}
         </Button>
       ) : null}
-      {note ? <span className={cx('text-[12.5px] text-muted sm:flex-1', sticky ? 'hidden sm:block' : 'order-last w-full sm:order-none sm:w-auto')}>{note}</span> : <span className="hidden flex-1 sm:block" />}
+      {note ? <span className={cx('text-[13.5px] text-muted sm:flex-1', sticky ? 'hidden sm:block' : 'order-last w-full sm:order-none sm:w-auto')}>{note}</span> : <span className="hidden flex-1 sm:block" />}
       {onNext ? (
         <Button variant="primary" className="ml-auto sm:ml-0" disabled={nextDisabled} onClick={onNext}>
           {nextLabel ?? t('Continue', 'Continuer')}

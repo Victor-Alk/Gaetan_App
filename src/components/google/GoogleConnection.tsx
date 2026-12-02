@@ -47,7 +47,7 @@ function AccessList() {
     t('Keep the access: it lasts about an hour, stays in this tab and is never saved.', 'Garder l’accès : il dure environ une heure, reste dans cet onglet et n’est jamais enregistré.'),
   ];
   return (
-    <div className="grid gap-x-8 gap-y-4 text-[13px] leading-snug sm:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-4 text-[14px] leading-snug sm:grid-cols-2">
       <div>
         <div className="mb-1.5 font-medium text-ink">{t('TradeDesk can', 'TradeDesk peut')}</div>
         <ul className="flex flex-col gap-1.5 text-ink-2">
@@ -128,12 +128,12 @@ function ClientIdForm({ onDone }: { onDone?: () => void }) {
 function SetupStep({ n, title, done, children }: { n: number; title: ReactNode; done?: boolean; children?: ReactNode }) {
   return (
     <li className="flex gap-3.5">
-      <span aria-hidden className={cx('mt-[1px] inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold font-tabular', done ? 'bg-ok text-on-solid' : 'bg-ink text-canvas')}>
+      <span aria-hidden className={cx('mt-[1px] inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold font-tabular', done ? 'bg-ok text-on-solid' : 'bg-ink text-canvas')}>
         {n}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] font-medium text-ink">{title}</div>
-        {children ? <div className="mt-1.5 text-[13px] leading-snug text-muted">{children}</div> : null}
+        <div className="text-[15px] font-medium text-ink">{title}</div>
+        {children ? <div className="mt-1.5 text-[14px] leading-snug text-muted">{children}</div> : null}
       </div>
     </li>
   );
@@ -143,13 +143,13 @@ function StatusLine({ tone, label, email, action }: { tone: 'ok' | 'wait' | 'na'
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold', tone === 'ok' ? 'bg-ok-soft text-ok' : tone === 'wait' ? 'bg-wait-soft text-wait' : tone === 'info' ? 'bg-info-soft text-info' : 'bg-sunken text-muted')}>G</span>
+        <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-full text-[16px] font-semibold', tone === 'ok' ? 'bg-ok-soft text-ok' : tone === 'wait' ? 'bg-wait-soft text-wait' : tone === 'info' ? 'bg-info-soft text-info' : 'bg-sunken text-muted')}>G</span>
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[14px] font-medium text-ink">
+          <div className="flex items-center gap-1.5 text-[15px] font-medium text-ink">
             <Dot tone={tone} />
             {label}
           </div>
-          {email ? <div className="truncate text-[13px] text-muted">{email}</div> : null}
+          {email ? <div className="truncate text-[14px] text-muted">{email}</div> : null}
         </div>
       </div>
       {action ? <div className="flex shrink-0 flex-wrap gap-2">{action}</div> : null}
@@ -163,9 +163,9 @@ function ClientIdLine() {
   const [editing, setEditing] = useState(false);
   if (editing) return <ClientIdForm onDone={() => setEditing(false)} />;
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-muted">
       <span>{t('Client ID', 'Identifiant client')}</span>
-      <span title={g.clientId} className="min-w-0 break-all font-mono text-[12px] text-ink-2">
+      <span title={g.clientId} className="min-w-0 break-all font-mono text-[13px] text-ink-2">
         {shortClientId(g.clientId)}
       </span>
       <button type="button" onClick={() => setEditing(true)} className="font-medium text-accent hover:underline">
@@ -206,9 +206,9 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
       <ul className="flex flex-col gap-3">
         <li className="flex items-start gap-3">
           <FileSpreadsheet size={17} className="mt-[2px] shrink-0 text-ok" />
-          <div className="min-w-0 flex-1 text-[13.5px]">
+          <div className="min-w-0 flex-1 text-[14.5px]">
             <div className="text-ink">{t('The workbook', 'Le classeur')}</div>
-            <div className="text-[13px] text-muted">
+            <div className="text-[14px] text-muted">
               {g.workbook ? (
                 <>
                   {SPREADSHEET_TITLE}
@@ -229,9 +229,9 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
         </li>
         <li className="flex items-start gap-3">
           <FolderOpen size={17} className="mt-[2px] shrink-0 text-info" />
-          <div className="min-w-0 flex-1 text-[13.5px]">
+          <div className="min-w-0 flex-1 text-[14.5px]">
             <div className="text-ink">{t('The TradeDesk folder in Drive', 'Le dossier TradeDesk dans Drive')}</div>
-            <div className="text-[13px] text-muted">
+            <div className="text-[14px] text-muted">
               {folderUrl ? (
                 <>
                   {t('Approved documents are filed in one folder per deal, ', 'Les documents approuvés y sont classés, un dossier par affaire, ')}
@@ -249,11 +249,11 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
       <div className="border-t border-line pt-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[14px] font-medium text-ink">
+            <div className="flex items-center gap-2 text-[15px] font-medium text-ink">
               {syncing ? <Loader2 size={14} className="animate-spin text-info" /> : <Dot tone={s?.state === 'error' ? 'alert' : s?.state === 'needs-reconnect' ? 'wait' : s?.lastSyncedAt ? 'ok' : 'na'} />}
               {syncing ? t('Synchronising…', 'Synchronisation…') : s?.lastSyncedAt ? syncedLabel(s.lastSyncedAt, now, lang) : t('Not synchronised yet', 'Pas encore synchronisé')}
             </div>
-            <p className="mt-0.5 max-w-[62ch] text-[13px] leading-snug text-muted">
+            <p className="mt-0.5 max-w-[62ch] text-[14px] leading-snug text-muted">
               {mode ? `${mode} ` : ''}
               {detail.length ? `${detail.join(', ')}.` : s?.lastSyncedAt ? t('Nothing to change.', 'Rien à changer.') : t('Every change is sent to the workbook a few seconds later, and edits made in Google Sheets come back here.', 'Chaque modification part vers le classeur quelques secondes plus tard, et ce que vous modifiez dans Google Sheets revient ici.')}
             </p>
@@ -271,7 +271,7 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
           </div>
         ) : null}
         {s?.baseStorage === 'memory' ? (
-          <p className="mt-3 text-[12.5px] text-muted">
+          <p className="mt-3 text-[13.5px] text-muted">
             {t('This browser could not keep the last synchronised version: after a reload, the next synchronisation compares everything again. Nothing is lost; differences are listed as conflicts.', 'Ce navigateur n’a pas pu garder la dernière version synchronisée : après un rechargement, la prochaine synchronisation compare tout à nouveau. Rien n’est perdu ; les écarts sont listés comme conflits.')}
           </p>
         ) : null}
@@ -288,9 +288,9 @@ function WorkbookAndSync({ g }: { g: GoogleContextValue }) {
       {s && s.conflicts.length ? <Conflicts conflicts={s.conflicts} /> : null}
       {s && s.invalid.length ? (
         <div>
-          <div className="mb-1.5 text-[14px] font-medium text-ink">{t(`${s.invalid.length} row(s) of the workbook could not be read`, `${s.invalid.length} ligne(s) du classeur illisible(s)`)}</div>
-          <p className="mb-2 text-[13px] text-muted">{t('They are left as they are in the workbook and are not taken into TradeDesk. Correct them in Google Sheets.', 'Elles restent telles quelles dans le classeur et ne sont pas reprises dans TradeDesk. Corrigez-les dans Google Sheets.')}</p>
-          <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
+          <div className="mb-1.5 text-[15px] font-medium text-ink">{t(`${s.invalid.length} row(s) of the workbook could not be read`, `${s.invalid.length} ligne(s) du classeur illisible(s)`)}</div>
+          <p className="mb-2 text-[14px] text-muted">{t('They are left as they are in the workbook and are not taken into TradeDesk. Correct them in Google Sheets.', 'Elles restent telles quelles dans le classeur et ne sont pas reprises dans TradeDesk. Corrigez-les dans Google Sheets.')}</p>
+          <ul className="flex flex-col gap-1 text-[14px] text-ink-2">
             {s.invalid.slice(0, 8).map((r) => (
               <li key={`${r.sheet}-${r.rowNumber}`}>
                 {t(`Tab ${r.sheet}, row ${r.rowNumber}: `, `Onglet ${r.sheet}, ligne ${r.rowNumber} : `)}
@@ -324,35 +324,35 @@ export function Conflicts({ conflicts }: { conflicts: SyncConflict[] }) {
   };
   return (
     <div>
-      <div className="mb-1 flex items-center gap-2 text-[14px] font-medium text-ink">
+      <div className="mb-1 flex items-center gap-2 text-[15px] font-medium text-ink">
         {t('Different values to settle', 'Valeurs différentes à régler')}
         <Badge tone="wait">{conflicts.length}</Badge>
       </div>
-      <p className="mb-3 max-w-[66ch] text-[13px] leading-snug text-muted">
+      <p className="mb-3 max-w-[66ch] text-[14px] leading-snug text-muted">
         {t('Nothing was overwritten: TradeDesk keeps its value and the workbook keeps its own. Correct the wrong one, in TradeDesk or in Google Sheets, then synchronise.', 'Rien n’a été écrasé : TradeDesk garde sa valeur et le classeur garde la sienne. Corrigez celle qui est fausse, dans TradeDesk ou dans Google Sheets, puis synchronisez.')}
       </p>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-wait-soft/40 ring-1 ring-inset ring-wait/15">
         {conflicts.slice(0, 30).map((c) => (
           <li key={`${c.table}|${c.id}|${c.field}`} className="px-4 py-3">
-            <div className="text-[13.5px] text-ink">
+            <div className="text-[14.5px] text-ink">
               <span className="font-medium">{l(fieldLabel(c.field))}</span>
               <span className="text-muted">{t(`, ${record(c)} (tab ${c.sheet})`, `, ${record(c)} (onglet ${c.sheet})`)}</span>
             </div>
-            <dl className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
+            <dl className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 text-[14px] sm:grid-cols-2">
               <div className="min-w-0">
-                <dt className="text-[12px] text-muted">{t('Kept in TradeDesk', 'Gardé dans TradeDesk')}</dt>
+                <dt className="text-[13px] text-muted">{t('Kept in TradeDesk', 'Gardé dans TradeDesk')}</dt>
                 <dd className="break-words font-medium text-ink">{displayValue(c.localValue, lang)}</dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-[12px] text-muted">{t('Kept in the workbook', 'Gardé dans le classeur')}</dt>
+                <dt className="text-[13px] text-muted">{t('Kept in the workbook', 'Gardé dans le classeur')}</dt>
                 <dd className="break-words font-medium text-ink">{displayValue(c.sheetValue, lang)}</dd>
               </div>
             </dl>
-            <p className="mt-1 text-[12.5px] text-muted">{CONFLICT_REASON[c.reason][lang]}</p>
+            <p className="mt-1 text-[13.5px] text-muted">{CONFLICT_REASON[c.reason][lang]}</p>
           </li>
         ))}
       </ul>
-      {conflicts.length > 30 ? <p className="mt-2 text-[12.5px] text-muted">{t(`And ${conflicts.length - 30} more.`, `Et ${conflicts.length - 30} autre(s).`)}</p> : null}
+      {conflicts.length > 30 ? <p className="mt-2 text-[13.5px] text-muted">{t(`And ${conflicts.length - 30} more.`, `Et ${conflicts.length - 30} autre(s).`)}</p> : null}
     </div>
   );
 }
@@ -380,7 +380,7 @@ export function GoogleConnectionSection() {
   };
   const offControl = confirmOff ? (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[12.5px] text-muted">{t('Stop using Google here?', 'Arrêter Google ici ?')}</span>
+      <span className="text-[13.5px] text-muted">{t('Stop using Google here?', 'Arrêter Google ici ?')}</span>
       <Button size="sm" variant="ghost" onClick={() => setConfirmOff(false)}>
         {t('Cancel', 'Annuler')}
       </Button>
@@ -403,8 +403,8 @@ export function GoogleConnectionSection() {
             <FlaskConical size={18} />
           </span>
           <div className="max-w-[56ch]">
-            <div className="text-[14px] font-medium text-ink">{t('Google connects to your own workspace', 'Google se connecte à votre propre espace')}</div>
-            <p className="mt-0.5 text-[13px] leading-snug text-muted">
+            <div className="text-[15px] font-medium text-ink">{t('Google connects to your own workspace', 'Google se connecte à votre propre espace')}</div>
+            <p className="mt-0.5 text-[14px] leading-snug text-muted">
               {t('Nothing in the demonstration is linked to Google: your real e-mails and your Drive are never mixed with fictional data. Switch to your workspace to connect Google.', 'Rien dans la démonstration n’est relié à Google : vos vrais e-mails et votre Drive ne sont jamais mélangés aux données fictives. Passez à votre espace pour connecter Google.')}
             </p>
           </div>
@@ -446,7 +446,7 @@ export function GoogleConnectionSection() {
             </Button>
           }
         />
-        <p className="max-w-[66ch] text-[13px] leading-snug text-muted">
+        <p className="max-w-[66ch] text-[14px] leading-snug text-muted">
           {t('A Google window opens: choose your account, then allow Drive and Gmail. Google may say it “has not verified this app”: that is normal for your personal app; click Advanced, then Go to TradeDesk.', 'Une fenêtre Google s’ouvre : choisissez votre compte, puis autorisez Drive et Gmail. Google peut indiquer qu’il « n’a pas validé cette application » : c’est normal pour votre application personnelle ; cliquez sur Paramètres avancés, puis Accéder à TradeDesk.')}
         </p>
         {g.error && !connecting ? <Notice tone="alert">{g.error[lang]}</Notice> : null}
@@ -495,7 +495,7 @@ export function GoogleConnectionSection() {
           </Notice>
         ) : null}
         {g.setup.state === 'working' && !g.tree ? (
-          <div role="status" className="flex items-center gap-2 text-[13.5px] text-info">
+          <div role="status" className="flex items-center gap-2 text-[14.5px] text-info">
             <Loader2 size={15} className="animate-spin" />
             {t('Preparing the TradeDesk folder and the workbook in your Drive…', 'Préparation du dossier TradeDesk et du classeur dans votre Drive…')}
           </div>
@@ -528,7 +528,7 @@ export function GoogleConnectionSection() {
           </div>
         ) : null}
         {g.phase === 'connected' || g.phase === 'expired' ? (
-          <p className="text-[12.5px] text-muted">
+          <p className="text-[13.5px] text-muted">
             {t('Which e-mails are read is set in ', 'Les e-mails lus sont choisis dans ')}
             <Link href={routes.settings('email')} className="font-medium text-accent hover:underline">
               {t('Settings, E-mail', 'Paramètres, E-mail')}

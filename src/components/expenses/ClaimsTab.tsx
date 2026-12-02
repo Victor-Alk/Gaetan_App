@@ -108,13 +108,13 @@ function ExportPanel({ claims }: { claims: ExpenseClaim[] }) {
   const connected = google.phase === 'connected' && !!google.workbook;
   return (
     <section className="panel rounded-[var(--radius-card)] px-5 py-4">
-      <h2 className="text-[14px] font-medium text-ink">{t('Spreadsheet', 'Tableau')}</h2>
-      <p className="mt-1 text-[13px] text-muted">{t(`Every expense and request in one Excel file, with the amounts in ${currency} at the recorded rates.`, `Toutes les dépenses et demandes dans un fichier Excel, avec les montants en ${currency} aux taux enregistrés.`)}</p>
+      <h2 className="text-[15px] font-medium text-ink">{t('Spreadsheet', 'Tableau')}</h2>
+      <p className="mt-1 text-[14px] text-muted">{t(`Every expense and request in one Excel file, with the amounts in ${currency} at the recorded rates.`, `Toutes les dépenses et demandes dans un fichier Excel, avec les montants en ${currency} aux taux enregistrés.`)}</p>
       <Button size="sm" className="mt-3" icon={<FileSpreadsheet size={14} />} disabled={!count} onClick={exportAll}>
         {t('Export all expenses (Excel)', 'Exporter toutes les dépenses (Excel)')}
       </Button>
       {connected ? (
-        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-muted">
+        <p className="mt-3 border-t border-line pt-3 text-[13.5px] text-muted">
           {t('They are also kept in the “Expenses” and “Expense Claims” sheets of your Google workbook.', 'Elles sont aussi tenues dans les onglets « Expenses » et « Expense Claims » de votre classeur Google.')}{' '}
           {google.workbook?.url ? (
             <a href={google.workbook.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
