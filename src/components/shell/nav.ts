@@ -45,7 +45,7 @@ export const SECTIONS: NavSection[] = [
       { href: '/shipments/', en: 'Shipments', fr: 'Expéditions' },
       { href: '/payments/', en: 'Payments', fr: 'Paiements' },
     ],
-    also: ['/deal/'],
+    also: ['/deal/', '/import/'],
   },
   {
     key: 'documents',

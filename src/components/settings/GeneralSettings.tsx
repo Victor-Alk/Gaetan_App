@@ -4,7 +4,7 @@ import { Segmented } from '@/components/ui/ui';
 import { COMMON_CURRENCIES } from '@/lib/domain/enums';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { SaveBar, Section, useDraft } from './shared';
+import { SaveBar, Section, SettingRow, useDraft } from './shared';
 
 const PREFIX = /^[A-Z0-9]{1,10}$/;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -26,27 +26,29 @@ export function GeneralSettings() {
   const currencies = [...new Set([...COMMON_CURRENCIES, draft.base_currency])].filter(Boolean).map((c) => ({ value: c, label: c }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <Section title={t('Language', 'Langue')} description={t('Applies immediately to every screen.', 'S’applique immédiatement à tous les écrans.')}>
-        <Segmented
-          value={lang}
-          onChange={setLanguage}
-          options={[
-            { key: 'fr', label: 'Français' },
-            { key: 'en', label: 'English' },
-          ]}
-        />
+    <div className="flex flex-col gap-10">
+      <Section title={t('Language', 'Langue')}>
+        <SettingRow title={t('Language of the screens', 'Langue des écrans')} hint={t('Applies at once to every screen.', 'S’applique tout de suite à tous les écrans.')}>
+          <Segmented
+            value={lang}
+            onChange={setLanguage}
+            options={[
+              { key: 'fr', label: 'Français' },
+              { key: 'en', label: 'English' },
+            ]}
+          />
+        </SettingRow>
       </Section>
 
-      <Section title={t('People', 'Personnes')}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Section title={t('People', 'Personnes')} description={t('Who writes the follow-ups and who signs the contracts.', 'Qui écrit les relances et qui signe les contrats.')}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label={t('Your name', 'Votre nom')} value={draft.user_name} onChange={(v) => set('user_name', v ?? '')} hint={t('Used to sign follow-up messages.', 'Utilisé pour signer les relances.')} />
           <TextField label={t('Manager’s name', 'Nom du responsable')} value={draft.manager_name} onChange={(v) => set('manager_name', v ?? '')} hint={t('Who approves and signs contracts internally.', 'Qui approuve et signe les contrats en interne.')} />
         </div>
       </Section>
 
       <Section title={t('Your company', 'Votre société')} description={t('Printed on contracts and reports.', 'Imprimé sur les contrats et rapports.')}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label={t('Company name', 'Raison sociale')} value={draft.company.name} onChange={(v) => setCo('name', v)} />
           <TextField label={t('Registration (RCCM, tax number…)', 'Immatriculation (RCCM, NCC…)')} value={draft.company.registration} onChange={(v) => setCo('registration', v)} />
           <TextField label={t('Address', 'Adresse')} value={draft.company.address} onChange={(v) => setCo('address', v)} className="sm:col-span-2" />
@@ -57,8 +59,8 @@ export function GeneralSettings() {
         </div>
       </Section>
 
-      <Section title={t('Figures and references', 'Chiffres et références')}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Section title={t('Figures and references', 'Chiffres et références')} description={t('The currency for converted totals and how new deals are numbered.', 'La devise des totaux convertis et la numérotation des nouvelles affaires.')}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField
             label={t('Base currency', 'Devise de référence')}
             value={draft.base_currency}

@@ -31,10 +31,12 @@ without any credentials:
 * **Companies** with contacts, history and measured performance; **reports** (profitability with explicit
   FX, position book, exposure, exports to CSV/Excel and the full Google Sheets workbook layout).
 
-The server-hosted stage (Google sign-in, Google Sheets as the live database, Google Drive filing, Gmail
-synchronisation) is designed and documented but not yet deployed: it needs a Google Cloud project and
-hosting with secrets. See [docs/FEATURES.md](docs/FEATURES.md) for exactly what is implemented,
-partial or planned.
+**Round 2** adds a calmer design built around the voyage rail, a direct connection to the trader's **own
+Gmail and Google Drive from the browser** (no server: database as a Google Sheets workbook in his Drive,
+documents filed in his Drive folders, e-mail import), a first-use wizard, deals created from a pasted
+message, an importer for his existing spreadsheet, and an installable phone app. The Google connection
+needs a free OAuth client ID created with his Gmail: see [docs/GOOGLE_SETUP.fr.md](docs/GOOGLE_SETUP.fr.md).
+See [docs/FEATURES.md](docs/FEATURES.md) for exactly what is implemented, partial or planned.
 
 ## Quick start
 
@@ -60,6 +62,8 @@ src/lib/pipeline/      document processing and matching
 src/lib/ai/            Claude extraction (prompt, schema, cost control, session key)
 src/lib/tracking/      ports, sea routes, position estimates, links
 src/lib/sheets/        Google Sheets codec and sync logic
+src/lib/google/        Browser connection to the trader's Gmail, Drive and Sheets
+src/lib/importer/      Spreadsheet importer
 src/lib/export/        CSV and XLSX
 src/lib/demo/          demonstration data
 public/demo-docs/      fictional sample documents for every test scenario
@@ -70,7 +74,7 @@ docs/                  architecture, setup, security, backup, schema, rules, use
 
 ## Documentation
 
-* [Architecture](docs/ARCHITECTURE.md) · [Setup and deployment](docs/SETUP.md) (Google Cloud, OAuth, APIs, Anthropic key)
+* [Design guide](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Setup and deployment](docs/SETUP.md) · [Connecter Gmail et Drive (FR)](docs/GOOGLE_SETUP.fr.md)
 * [Google Sheets schema](docs/SHEETS_SCHEMA.md) · [Workflow and reminder rules](docs/WORKFLOW_RULES.md) · [Extraction](docs/EXTRACTION.md)
 * [Security](docs/SECURITY.md) · [Backup and recovery](docs/BACKUP.md)
 * [Guide d'utilisation (FR)](docs/USER_MANUAL.fr.md) · [User manual (EN)](docs/USER_MANUAL.en.md)

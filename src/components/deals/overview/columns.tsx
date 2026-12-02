@@ -2,21 +2,20 @@
 /**
  * Column definitions of the Deals overview table.
  */
-import { AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { commodityShortName } from '@/lib/domain/catalog';
 import { ExecutionStage, Priority, label, type Label } from '@/lib/domain/enums';
 import type { DbIndex } from '@/lib/engine/dbIndex';
-import { describeTask } from '@/lib/engine/developments';
 import { effectiveDue, isOverdue } from '@/lib/engine/reminders';
 import { TRACK_LABELS, TRACK_ORDER, latestEtaOf, type DealView, type TrackState } from '@/lib/engine/workflow';
 import { fmtDate, fmtMoney, fmtQty, fmtRelative } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import type { AppSettings } from '@/lib/settings';
 import { portLabel } from '@/lib/tracking/ports';
-import { Badge, TrackPill, cx } from '../../ui/ui';
+import { Badge, Dot, TrackPill } from '../../ui/ui';
 import { CompanyLink, StageBadge, priorityTone } from '../common';
+import { NowCell, readableDates, whatMattersNow } from '../status';
 import { needsAttention } from './views';
 
 export type CellCtx = {
@@ -62,26 +61,31 @@ function Dashed() {
   return <span className="text-faint">—</span>;
 }
 
-export function NextAction({ v, ctx, wrap }: { v: DealView; ctx: CellCtx; wrap?: boolean }) {
+/** The deal's own name, when it says more than its reference (demo names repeat it). */
+export function dealNameOf(v: DealView): string | null {
+  const n = v.deal.deal_name?.trim();
+  if (!n || n.startsWith(v.deal.deal_reference)) return null;
+  return n;
+}
+
+/** Sort key for "what matters now": overdue first (most late first), then attention, then by due date. */
+export function urgencyKey(v: DealView, today: string): string {
   const task = v.nextTask;
-  if (!task) return v.deal.next_required_action ? <span className="text-muted">{v.deal.next_required_action}</span> : <Dashed />;
-  const due = effectiveDue(task);
-  const overdue = isOverdue(task, ctx.today);
-  const text = describeTask(task, ctx.index, ctx.settings, ctx.lang);
-  return (
-    <div className="min-w-0">
-      <div className={cx('text-[12.5px] text-ink', wrap ? 'line-clamp-2' : 'truncate')} title={text}>
-        {text}
-      </div>
-      <div className="flex items-center gap-1.5 text-[11.5px] text-muted">
-        {overdue ? <Badge tone="alert">{ctx.t('Overdue', 'En retard')}</Badge> : due === ctx.today ? <Badge tone="wait">{ctx.t('Today', "Aujourd'hui")}</Badge> : null}
-        <span className="truncate">
-          {fmtDate(due, ctx.lang, { withYear: false })} · {fmtRelative(due, ctx.today, ctx.lang)}
-          {v.openTasks.length > 1 ? ` · +${v.openTasks.length - 1}` : ''}
-        </span>
-      </div>
-    </div>
-  );
+  const due = task ? effectiveDue(task) : null;
+  if (task && isOverdue(task, today)) return `0${due ?? ''}`;
+  if (Object.values(v.tracks).some((c) => c.state === 'attention')) return `1${due ?? '9999'}`;
+  if (due) return `2${due}`;
+  return `3${STATE_RANK[worstTrackOf(v)]}`;
+}
+
+function worstTrackOf(v: DealView): TrackState {
+  return TRACK_ORDER.map((k) => v.tracks[k].state).sort((a, b) => STATE_RANK[a] - STATE_RANK[b])[0];
+}
+
+/** Sort key for the rail: least advanced first (most stations still open, worst state). */
+export function progressKey(v: DealView): number {
+  const open = TRACK_ORDER.filter((k) => v.tracks[k].state !== 'done' && v.tracks[k].state !== 'na').length;
+  return STATE_RANK[worstTrackOf(v)] * 10 + (7 - open);
 }
 
 function trackColumn(key: (typeof TRACK_ORDER)[number]): DealColumn {
@@ -93,13 +97,15 @@ function trackColumn(key: (typeof TRACK_ORDER)[number]): DealColumn {
     sort: (v) => STATE_RANK[v.tracks[key].state],
     cell: (v, ctx) => {
       const cell = v.tracks[key];
-      if (!ctx.detailed) return <TrackPill cell={cell} compact />;
+      const pretty = { ...cell, label: { en: readableDates(cell.label.en, 'en', ctx.today), fr: readableDates(cell.label.fr, 'fr', ctx.today) } };
+      if (!ctx.detailed) return <TrackPill cell={pretty} compact />;
+      const detail = cell.detail ? readableDates(ctx.l(cell.detail), ctx.lang, ctx.today) : null;
       return (
         <div className="flex min-w-0 flex-col gap-0.5">
-          <TrackPill cell={cell} compact />
-          {cell.detail || cell.date ? (
-            <span className="truncate text-[11.5px] text-muted" title={[ctx.l(cell.detail), cell.date].filter(Boolean).join(' · ')}>
-              {[ctx.l(cell.detail), cell.date && !ctx.l(cell.label).includes(cell.date) ? fmtDate(cell.date, ctx.lang, { withYear: false }) : null].filter(Boolean).join(' · ')}
+          <TrackPill cell={pretty} compact />
+          {detail ? (
+            <span className="truncate pl-3.5 text-[12px] text-muted" title={detail}>
+              {detail}
             </span>
           ) : null}
         </div>
@@ -112,21 +118,24 @@ export const DEAL_COLUMNS: DealColumn[] = [
   {
     key: 'deal',
     label: { en: 'Deal', fr: 'Affaire' },
-    width: 210,
+    width: 200,
     defaultVisible: true,
     fixed: true,
     sort: (v) => v.deal.deal_reference,
     cell: (v, ctx) => (
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
-          <Link href={routes.deal(v.deal.deal_id)} className="font-mono text-[12.5px] font-semibold tracking-tight text-ink hover:text-accent hover:underline">
+        <div className="flex items-center gap-2">
+          <Link href={routes.deal(v.deal.deal_id)} className="truncate text-[13.5px] font-semibold text-ink hover:text-accent hover:underline">
             {v.deal.deal_reference}
           </Link>
-          {needsAttention(v) ? <AlertTriangle size={13} className="shrink-0 text-alert" aria-label={ctx.t('Needs attention', 'À traiter')} /> : null}
+          {needsAttention(v) ? <Dot tone="alert" className="shrink-0" /> : null}
+          {needsAttention(v) ? <span className="sr-only">{ctx.t('Needs attention', 'À traiter')}</span> : null}
         </div>
-        <div className={cx('text-[12px] text-muted', ctx.detailed ? 'line-clamp-2' : 'truncate')} title={v.deal.deal_name ?? undefined}>
-          {v.deal.deal_name ?? '—'}
-        </div>
+        {dealNameOf(v) ? (
+          <div className="truncate text-[12.5px] text-muted" title={dealNameOf(v) ?? undefined}>
+            {dealNameOf(v)}
+          </div>
+        ) : null}
       </div>
     ),
   },
@@ -174,11 +183,11 @@ export const DEAL_COLUMNS: DealColumn[] = [
   ...TRACK_ORDER.map(trackColumn),
   {
     key: 'next',
-    label: { en: 'Next action', fr: 'Prochaine action' },
-    width: 280,
+    label: { en: 'What matters now', fr: 'Ce qui compte maintenant' },
+    width: 300,
     defaultVisible: true,
-    sort: (v) => (v.nextTask ? `${v.overdueTasks ? 0 : 1}${effectiveDue(v.nextTask) ?? '9999'}` : null),
-    cell: (v, ctx) => <NextAction v={v} ctx={ctx} wrap={ctx.detailed} />,
+    sort: (v, ctx) => urgencyKey(v, ctx.today),
+    cell: (v, ctx) => <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap={ctx.detailed} />,
   },
   {
     key: 'stage',
@@ -208,7 +217,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
       const sell = d.sales_incoterm ? `${d.sales_incoterm} ${d.sales_named_place ?? ''}`.trim() : null;
       if (!buy && !sell) return <Dashed />;
       return (
-        <div className="truncate text-[12px]" title={[buy && `${ctx.t('Buy', 'Achat')}: ${buy}`, sell && `${ctx.t('Sell', 'Vente')}: ${sell}`].filter(Boolean).join(' · ')}>
+        <div className="truncate text-[12.5px]" title={[buy && `${ctx.t('Buy', 'Achat')} ${buy}`, sell && `${ctx.t('Sell', 'Vente')} ${sell}`].filter(Boolean).join(', ')}>
           {buy ? <span>{buy}</span> : null}
           {buy && sell ? <span className="text-faint"> → </span> : null}
           {sell ? <span>{sell}</span> : null}
@@ -218,7 +227,7 @@ export const DEAL_COLUMNS: DealColumn[] = [
   },
   {
     key: 'ports',
-    label: { en: 'POL → POD', fr: 'POL → POD' },
+    label: { en: 'Route (loading → discharge)', fr: 'Trajet (chargement → déchargement)' },
     width: 190,
     defaultVisible: false,
     sort: (v) => v.deal.port_of_loading,
@@ -294,12 +303,9 @@ export const DEAL_COLUMNS: DealColumn[] = [
 
 export const DEFAULT_VISIBLE = DEAL_COLUMNS.filter((c) => c.defaultVisible).map((c) => c.key);
 
-export function worstTrack(v: DealView) {
-  const order: TrackState[] = ['attention', 'waiting', 'progress', 'not_started'];
-  for (const s of order) {
-    const k = TRACK_ORDER.find((key) => v.tracks[key].state === s);
-    if (k) return { key: k, cell: v.tracks[k] };
-  }
-  return null;
+/** "RCN, 300 MT": product and quantity in one quiet phrase. */
+export function productLine(v: DealView, ctx: Pick<CellCtx, 'index' | 'lang'>): string {
+  const q = quantityOf(v);
+  return [productOf(v, ctx.index, ctx.lang), q !== null ? fmtQty(q, v.deal.quantity_unit, ctx.lang) : null].filter(Boolean).join(', ');
 }
 

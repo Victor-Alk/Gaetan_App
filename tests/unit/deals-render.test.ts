@@ -62,7 +62,8 @@ describe.each(['fr', 'en'] as const)('deal screens render (%s)', (lang) => {
     const ws = workspace(lang);
     state.value = ws;
     for (const v of ws.allViews) {
-      for (const tab of ['overview', 'contracts', 'booking', 'shipments', 'documents', 'payments', 'communications', 'tasks', 'activity']) {
+      // The five tabs, and the keys of the earlier nine-tab page that links across the app still use.
+      for (const tab of ['overview', 'contracts', 'shipping', 'money', 'history', 'booking', 'shipments', 'documents', 'payments', 'communications', 'tasks', 'activity']) {
         state.params = new URLSearchParams({ id: v.deal.deal_id, tab });
         const html = renderToString(createElement(DealWorkspace));
         expect(html).toContain(v.deal.deal_reference);
@@ -78,6 +79,26 @@ describe.each(['fr', 'en'] as const)('deal screens render (%s)', (lang) => {
     const html = renderToString(createElement(DealWorkspace));
     expect(html).toContain(lang === 'fr' ? 'Écart' : 'Mismatch');
     expect(html).toMatch(/15[\s,.  ]?867/);
+  });
+
+  it('names each station of the voyage rail by its track and state', () => {
+    const ws = workspace(lang);
+    state.value = ws;
+    const d = ws.allViews.find((v) => v.deal.deal_reference === 'DEMO-2026-0043')!;
+    state.params = new URLSearchParams({ id: d.deal.deal_id });
+    const html = renderToString(createElement(DealWorkspace));
+    expect(html).toMatch(lang === 'fr' ? /Approbation<\/span> <span[^>]*>.*?(Attente|Approuv|Corrections|À envoyer|Non commencée)/ : /Approval<\/span> <span[^>]*>.*?(Awaiting|Approved|Corrections|To send|Not started)/);
+    expect(html).toContain(lang === 'fr' ? 'Prochaine action' : 'Next action');
+    expect(html).toContain(lang === 'fr' ? 'Contrats et réservation' : 'Contracts and booking');
+  });
+
+  it('lists deals as calm rows with the counterparties and what matters now', () => {
+    state.value = workspace(lang);
+    state.params = new URLSearchParams('');
+    const html = renderToString(createElement(DealsOverview));
+    expect(html).toContain(lang === 'fr' ? '13 affaire(s)' : '13 deal(s)');
+    expect(html).toContain(lang === 'fr' ? 'Ce qui compte maintenant' : 'What matters now');
+    expect(html).toMatch(lang === 'fr' ? /en retard de \d+ j/ : /\d+ days? late/);
   });
 
   it('shows a clear message for an unknown deal', () => {

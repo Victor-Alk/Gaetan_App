@@ -137,7 +137,7 @@ export function CompanyForm({ open, onClose, company, defaultRole, onSaved }: { 
                   <Link href={routes.company(m.company.company_id)} className="font-medium text-ink underline underline-offset-2" onClick={onClose}>
                     {m.company.company_name}
                   </Link>{' '}
-                  <span className="text-muted">— {m.reasons.map((r) => r[lang]).join(' · ')}</span>
+                  <span className="block text-[12.5px] text-muted">{m.reasons.map((r) => r[lang]).join(', ')}</span>
                 </li>
               ))}
             </ul>

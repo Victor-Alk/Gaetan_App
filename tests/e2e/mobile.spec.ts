@@ -16,10 +16,10 @@ test.describe('phone width (375 px): no horizontal page scroll', () => {
   }
 });
 
-test('mobile bar gives quick access to today, deals, upload, follow-ups and vessels', async ({ page }) => {
+test('mobile bar gives quick access to today, deals, upload, vessels and the menu', async ({ page }) => {
   await open(page, '/');
-  const bar = page.locator('nav').last();
-  for (const label of ["Aujourd'hui", 'Affaires', 'Ajouter', 'Relances', 'Navires']) {
+  const bar = page.getByRole('navigation', { name: 'Navigation' });
+  for (const label of ["Aujourd'hui", 'Affaires', 'Ajouter', 'Navires', 'Plus']) {
     await expect(bar.getByText(label)).toBeVisible();
   }
 });

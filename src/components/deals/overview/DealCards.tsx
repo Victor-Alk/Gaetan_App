@@ -1,68 +1,41 @@
 'use client';
 /**
- * Deals as cards (phones). Every card shows what is not finished yet, so nobody has to open
- * a deal to know where it stands.
+ * Deals as cards (phones): reference, counterparties, the voyage rail and the one thing that
+ * matters now. The whole card opens the deal.
  */
-import { AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
-import { TRACK_LABELS, TRACK_ORDER, type DealView } from '@/lib/engine/workflow';
-import { fmtQty } from '@/lib/format';
+import type { ReactNode } from 'react';
+import type { DealView } from '@/lib/engine/workflow';
 import { routes } from '@/lib/routes';
-import { TrackPill } from '../../ui/ui';
-import { CompanyLink, PriorityBadge, StageBadge } from '../common';
-import { NextAction, productOf, quantityOf, type CellCtx } from './columns';
-import { needsAttention } from './views';
+import { JourneyRail } from '../../ui/ui';
+import { DealParties } from '../common';
+import { NowCell, whatMattersNow } from '../status';
+import { productLine, type CellCtx } from './columns';
 
-export function DealCard({ v, ctx }: { v: DealView; ctx: CellCtx }) {
-  const open = TRACK_ORDER.filter((k) => v.tracks[k].state !== 'done' && v.tracks[k].state !== 'na');
-  const done = TRACK_ORDER.filter((k) => v.tracks[k].state === 'done').length;
+export function DealCard({ v, ctx, animate = false }: { v: DealView; ctx: CellCtx; animate?: boolean }) {
   return (
-    <article className="rounded-[var(--radius-card)] border border-line bg-surface p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <Link href={routes.deal(v.deal.deal_id)} className="font-mono text-[13px] font-semibold text-ink hover:text-accent">
-            {v.deal.deal_reference}
-          </Link>
-          <div className="truncate text-[12.5px] text-muted">{v.deal.deal_name}</div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <StageBadge stage={v.stage} override={v.stageIsOverride} reason={v.deal.stage_override_reason} />
-          <PriorityBadge priority={v.deal.priority} />
-        </div>
+    <article className="relative rounded-[var(--radius-card)] bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] active:bg-canvas/70">
+      <div className="flex items-baseline justify-between gap-3">
+        <Link href={routes.deal(v.deal.deal_id)} className="text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-['']">
+          {v.deal.deal_reference}
+        </Link>
+        <span className="shrink-0 text-[12.5px] text-muted">{productLine(v, ctx)}</span>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px]">
-        <CompanyLink id={v.deal.supplier_id} />
-        <span className="text-faint">→</span>
-        <CompanyLink id={v.deal.customer_id} />
+      <div className="mt-0.5 line-clamp-2 text-[13px]">
+        <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} links={false} />
       </div>
-      <div className="mt-0.5 text-[12.5px] text-ink-2">
-        {[productOf(v, ctx.index, ctx.lang), quantityOf(v) !== null ? fmtQty(quantityOf(v), v.deal.quantity_unit, ctx.lang) : null].filter(Boolean).join(' · ')}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {open.map((k) => (
-          <span key={k} className="inline-flex items-center gap-1 text-[11.5px] text-muted">
-            {ctx.l(TRACK_LABELS[k])}
-            <TrackPill cell={v.tracks[k]} compact />
-          </span>
-        ))}
-        {done ? <span className="text-[11.5px] text-ok">✓ {done} {ctx.t('done', 'terminé(s)')}</span> : null}
-      </div>
-      <div className="mt-2 flex items-start gap-1.5 border-t border-line pt-2">
-        {needsAttention(v) ? <AlertTriangle size={14} className="mt-0.5 shrink-0 text-alert" /> : null}
-        <div className="min-w-0 flex-1">
-          <NextAction v={v} ctx={ctx} wrap />
-        </div>
-      </div>
+      <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-3" />
+      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap className="mt-3 border-t border-line pt-3" />
     </article>
   );
 }
 
-export function DealCards({ rows, ctx }: { rows: DealView[]; ctx: CellCtx }) {
-  if (!rows.length) return <div className="rounded-lg border border-line bg-surface px-4 py-8 text-center text-[13px] text-muted">{ctx.t('No deal matches these filters.', 'Aucune affaire ne correspond à ces filtres.')}</div>;
+export function DealCards({ rows, ctx, animate = false, empty }: { rows: DealView[]; ctx: CellCtx; animate?: boolean; empty?: ReactNode }) {
+  if (!rows.length) return <div className="rounded-[var(--radius-card)] bg-surface">{empty}</div>;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       {rows.map((v) => (
-        <DealCard key={v.deal.deal_id} v={v} ctx={ctx} />
+        <DealCard key={v.deal.deal_id} v={v} ctx={ctx} animate={animate} />
       ))}
     </div>
   );

@@ -10,22 +10,26 @@ import land110 from 'world-atlas/land-110m.json';
 import { pointAtDistance, splitRoute, type LonLat } from '@/lib/tracking/searoute';
 import { shortPortName, type VoyageInfo, type VoyageStatus } from '@/lib/tracking/voyages';
 
-/** Hex copies of the design tokens in globals.css, so the SVG renders the same everywhere. */
+/**
+ * Map palette. Sea a very light chart blue, land a warm grey, routes in the lagoon accent; state
+ * colours are hex copies of the tokens in globals.css so the SVG renders the same everywhere.
+ */
 export const MAP_COLORS = {
-  ocean: '#f7f9fa',
-  graticule: '#e4e8ea',
-  land: '#eef0ec', // --color-sunken
-  coast: '#cdd2ca', // --color-line-strong
-  ink: '#17201c',
-  ink2: '#3a4540',
-  muted: '#66716b',
+  ocean: '#e8f0f4',
+  graticule: '#dae5eb',
+  land: '#e2ded6',
+  coast: '#cfc8bc',
+  ink: '#13262a',
+  ink2: '#34484b',
+  muted: '#5f716d',
   surface: '#ffffff',
-  accent: '#1f6b4f',
-  ok: '#2a7a4b',
-  wait: '#a0610a',
-  alert: '#b8352a',
-  na: '#6f7873',
-  info: '#2b5f9e',
+  halo: '#f6f8f9',
+  accent: '#17695e',
+  ok: '#2e7a50',
+  wait: '#a86b12',
+  alert: '#bf3b2b',
+  na: '#8a9692',
+  info: '#2c6797',
 } as const;
 
 /** Blue in transit, amber delayed, green arrived, grey awaiting departure. */
@@ -131,8 +135,8 @@ export type PortLayer = {
 export type ShipLayer = { id: string; x: number; y: number; angle: number; color: string; status: VoyageStatus; selected: boolean; dim: boolean };
 export type MapLayers = { routes: RouteLayer[]; ports: PortLayer[]; ships: ShipLayer[] };
 
-const LABEL_FONT = 11;
-const CHAR_W = 6.1;
+const LABEL_FONT = 12;
+const CHAR_W = 6.7;
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -202,7 +206,7 @@ export function buildLayers(frame: MapFrame, voyages: VoyageInfo[], selectedId: 
     .filter((e): e is { p: (typeof e)['p']; xy: [number, number] } => !!e.xy);
   const taken: Box[] = [
     ...ships.map((s) => {
-      const r = s.status === 'in_transit' || s.status === 'delayed' ? 8 : 5;
+      const r = s.status === 'in_transit' || s.status === 'delayed' ? 10 : 7;
       return { x0: s.x - r, y0: s.y - r, x1: s.x + r, y1: s.y + r };
     }),
     ...entries.map(({ xy: [x, y] }) => ({ x0: x - 4, y0: y - 4, x1: x + 4, y1: y + 4 })),
@@ -228,3 +232,9 @@ export function buildLayers(frame: MapFrame, voyages: VoyageInfo[], selectedId: 
 
 /** Vessel glyph pointing east (rotate by the heading): a hull with a pointed bow. */
 export const SHIP_GLYPH = 'M -7 -3.6 L 2.5 -3.6 L 8 0 L 2.5 3.6 L -7 3.6 Q -8.4 0 -7 -3.6 Z';
+
+/** Heading chevron drawn inside a round vessel marker, pointing east (rotate by the heading). */
+export const HEADING_CHEVRON = 'M -1.9 -2.9 L 2.3 0 L -1.9 2.9';
+
+/** Vessels whose marker breathes on the map: only those at sea. */
+export const isAtSea = (status: VoyageStatus) => status === 'in_transit' || status === 'delayed';

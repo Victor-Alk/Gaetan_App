@@ -16,6 +16,8 @@ export const ROUTES = [
   '/companies/?role=supplier',
   '/companies/?role=freight_forwarder',
   '/inbox/',
+  '/import/',
+  '/settings/?tab=connections',
   '/reports/',
   '/reports/?tab=positions',
   '/reports/?tab=exports',

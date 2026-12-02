@@ -76,6 +76,7 @@ export const FIELD_LABELS: Record<string, Label> = {
   documentation_cutoff_date: L('Documentation cut-off', 'Clôture documentaire'),
   container_type: L('Container type', 'Type de conteneur'),
   number_of_containers: L('Number of containers', 'Nombre de conteneurs'),
+  freight_cost: L('Freight cost', 'Coût du fret'),
   freight_forwarder_id: L('Freight forwarder', 'Transitaire'),
   bill_of_lading_reference: L('B/L number', 'N° de connaissement'),
   shipment_status: L('Shipment status', 'Statut de l’expédition'),
@@ -103,7 +104,9 @@ export const FIELD_LABELS: Record<string, Label> = {
   total_amount: L('Total amount', 'Montant total'),
   balance_due: L('Balance due', 'Solde dû'),
   email_from: L('From', 'De'),
+  email_to: L('To', 'À'),
   email_subject: L('Subject', 'Objet'),
+  email_direction: L('Direction', 'Sens'),
   // payments
   amount_paid: L('Amount paid', 'Montant payé'),
   payment_date: L('Payment date', 'Date de paiement'),
@@ -168,7 +171,7 @@ export const JOB_STATUS: Record<JobStatus, { label: Label; tone: Tone }> = {
 /** Fields whose value is a code or a status: shown with labels and not edited as free text. */
 export function isEditableField(name: string): boolean {
   if (name.endsWith('_id') || name.endsWith('_status')) return false;
-  return !['deal_type', 'commercial_status', 'contract_direction', 'contract_type', 'payment_direction', 'deal_reference', 'email_from', 'email_subject'].includes(name);
+  return !['deal_type', 'commercial_status', 'contract_direction', 'contract_type', 'payment_direction', 'deal_reference', 'email_from', 'email_to', 'email_subject', 'email_direction'].includes(name);
 }
 
 export function isDateField(name: string): boolean {

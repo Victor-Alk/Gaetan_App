@@ -168,7 +168,7 @@ export function ShipmentForm({ deal, record, onClose }: { deal: Deal; record: Sh
   const fields: FieldDef[] = [
     { key: 'shipment_reference', en: 'Lot reference', fr: 'Référence du lot', kind: 'text', mono: true, required: true },
     { key: 'shipment_status', en: 'Status', fr: 'Statut', kind: 'select', options: vocabOptions(ShipmentStatus), required: true },
-    { key: 'booking_id', en: 'Booking', fr: 'Réservation', kind: 'select', options: bookings.map((b) => ({ value: b.booking_id, label: { en: `${b.booking_reference ?? '(no reference)'} · ${BookingStatus.labels[b.booking_status].en}`, fr: `${b.booking_reference ?? '(sans référence)'} · ${BookingStatus.labels[b.booking_status].fr}` } })) },
+    { key: 'booking_id', en: 'Booking', fr: 'Réservation', kind: 'select', options: bookings.map((b) => ({ value: b.booking_id, label: { en: `${b.booking_reference ?? '(no reference)'} (${BookingStatus.labels[b.booking_status].en.toLowerCase()})`, fr: `${b.booking_reference ?? '(sans référence)'} (${BookingStatus.labels[b.booking_status].fr.toLowerCase()})` } })) },
     { key: 'commodity', en: 'Goods', fr: 'Marchandise', kind: 'text' },
     { key: 'expected_quantity', en: 'Expected quantity', fr: 'Quantité prévue', kind: 'number' },
     { key: 'shipped_quantity', en: 'Shipped quantity', fr: 'Quantité expédiée', kind: 'number' },

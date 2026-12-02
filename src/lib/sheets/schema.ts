@@ -18,7 +18,10 @@ export type ColumnDef = {
   kind: FieldKind;
   /** 'day' for YYYY-MM-DD columns, 'datetime' for timestamp-like text columns, else null. */
   date: DateMode;
-  /** Maintained by TradeDesk: never read back from the sheet, always rewritten. */
+  /**
+   * Maintained by TradeDesk: not read back from the sheet for records that exist locally, always
+   * rewritten (records new to this device keep their facts: see sheets/sync.ts FACT_COLUMNS).
+   */
   system: boolean;
   /** The column that identifies the record. */
   id: boolean;
@@ -115,7 +118,7 @@ export function sheetRange(sheet: string): string {
 
 /**
  * Body of spreadsheets.create for a new, empty database: one tab per table, header row filled
- * and frozen. Used by the server-hosted version when setting up a new spreadsheet.
+ * and frozen. Used by google/spreadsheet.ts createWorkbook.
  * Not live-tested: no Google credentials in this build.
  */
 export function newSpreadsheetBody(): unknown {
@@ -131,8 +134,14 @@ export function newSpreadsheetBody(): unknown {
 /**
  * spreadsheets.batchUpdate requests that protect each header row, so column names cannot be
  * renamed by accident. `sheetIds` maps sheet titles to their numeric ids.
+ *
+ * Default: a hard protection that only `editors` may bypass. `warningOnly: true`: everyone may
+ * still edit, after confirming a warning (ProtectedRange.warningOnly); no editor list is sent,
+ * because "Editors are not supported with warning_only protection". The workbook created by the
+ * browser (google/spreadsheet.ts) uses the warning form, so its owner is never locked out.
  */
-export function headerProtectionRequests(sheetIds: Record<string, number>, editors: string[] = []): unknown[] {
+export function headerProtectionRequests(sheetIds: Record<string, number>, editors: string[] = [], opts: { warningOnly?: boolean } = {}): unknown[] {
+  const warningOnly = opts.warningOnly === true;
   return worksheetDefs()
     .filter((def) => sheetIds[def.sheet] !== undefined)
     .map((def) => ({
@@ -140,8 +149,8 @@ export function headerProtectionRequests(sheetIds: Record<string, number>, edito
         protectedRange: {
           range: { sheetId: sheetIds[def.sheet], startRowIndex: 0, endRowIndex: 1 },
           description: 'TradeDesk column names — do not rename or move',
-          warningOnly: false,
-          editors: editors.length ? { users: editors } : undefined,
+          warningOnly,
+          ...(warningOnly ? {} : { editors: editors.length ? { users: editors } : undefined }),
         },
       },
     }));

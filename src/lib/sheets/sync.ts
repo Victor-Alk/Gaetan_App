@@ -15,7 +15,10 @@
  *         overwritten until someone chooses.
  *     record_version tells which version each side holds and is reported with every conflict.
  *  4. System columns (record_version, dates of change, computed figures, Drive ids…) are never
- *     taken from the sheet; TradeDesk rewrites them.
+ *     taken from the sheet for a record that exists locally; TradeDesk rewrites them. A record
+ *     that exists only in the sheet (created on another device) keeps its facts — file hash,
+ *     Drive ids, stored file name, dates, version (FACT_COLUMNS); computed figures are always
+ *     recomputed locally.
  *  5. An emptied cell never erases a value typed in TradeDesk: it is reported as a conflict.
  *  6. Rows removed from the sheet are written back (business records are never deleted).
  *  7. At most one batch update and one append per sheet; 429/5xx answers are retried with
@@ -157,6 +160,32 @@ function parseSheet(def: WorksheetDef, grid: CellValue[][]): ParsedSheet {
   return { header, records, invalid, notes, skip };
 }
 
+/**
+ * System columns that record facts about a record rather than values TradeDesk computes: the
+ * SHA-256 of the original file, its Drive ids and stored name, the dates of creation and change,
+ * the version number. They are taken from the sheet only when the record does not exist locally
+ * (so a second device keeps them); on records that exist on both sides they are never read back.
+ * Computed columns (estimated_revenue, next_required_action…) are always computed locally.
+ */
+export const FACT_COLUMNS: ReadonlySet<string> = new Set(['file_hash', 'drive_file_id', 'drive_folder_id', 'stored_filename', 'created_at', 'updated_at', 'record_version']);
+
+/** The usable fact columns of a sheet row; a missing, empty or unreadable value is left out. */
+function factValues(def: WorksheetDef, rec: SheetRecord): Row {
+  const out: Row = {};
+  for (const c of def.columns) {
+    if (!c.system || !FACT_COLUMNS.has(c.name) || !rec.present.has(c.name)) continue;
+    const v = rec.values[c.name];
+    if (c.name === 'record_version') {
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 1) out[c.name] = v;
+    } else if (c.name === 'created_at' || c.name === 'updated_at') {
+      if (typeof v === 'string' && v.trim() && !Number.isNaN(Date.parse(v.trim()))) out[c.name] = v.trim();
+    } else if (typeof v === 'string' && v.trim()) {
+      out[c.name] = v.trim();
+    }
+  }
+  return out;
+}
+
 function validate(table: TableName, row: Row): string[] {
   const r = TABLES[table].schema.safeParse(row);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.') || '(row)'}: ${i.message}`);
@@ -198,11 +227,17 @@ export function planSync(input: PlanInput): SyncPlan {
       }
 
       if (!l) {
-        // A record typed directly into the sheet (or missing locally): import it.
+        // A record typed directly into the sheet, or created on another device (e.g. a phone
+        // importing the workbook made on the laptop): import it, with the facts recorded about it.
         const draft: Row = blankRow(def.table, {} as never) as Row;
         for (const c of editable) if (rec.present.has(c.name)) draft[c.name] = rec.values[c.name];
+        const facts = factValues(def, rec);
+        Object.assign(draft, facts);
         draft[def.idColumn] = rec.id;
-        if (def.versioned) Object.assign(draft, { created_at: input.now, updated_at: input.now, record_version: 1 });
+        if (def.versioned) {
+          const created = (facts.created_at as string | undefined) ?? input.now;
+          Object.assign(draft, { created_at: created, updated_at: (facts.updated_at as string | undefined) ?? created, record_version: (facts.record_version as number | undefined) ?? 1 });
+        }
         const issues = validate(def.table, draft);
         if (issues.length) {
           plan.invalid.push({ table: def.table, sheet: def.sheet, rowNumber: rec.rowNumber, id: rec.id, messages: issues });

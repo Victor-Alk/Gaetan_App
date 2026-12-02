@@ -3,6 +3,7 @@
  * Small building blocks shared by the list screens: filter chips bound to the URL (?filter=),
  * deal reference links, dates with "in 3 days" hints, and company names.
  */
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, type ReactNode } from 'react';
@@ -44,10 +45,13 @@ const CHIP_TONE: Partial<Record<Tone, string>> = {
   info: 'text-info',
 };
 
-/** One-of filter shown as chips with counts. Scrolls sideways on narrow screens. */
+/**
+ * One-of filter shown as quiet chips with counts: plain text, a soft accent when chosen (the dark
+ * pills above belong to the section tabs). Scrolls sideways on narrow screens.
+ */
 export function FilterChips<K extends string>({ options, value, onChange, label }: { options: ChipOption<K>[]; value: K; onChange: (k: K) => void; label?: string }) {
   return (
-    <div role="group" aria-label={label} className="scroll-thin -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-0.5">
+    <div role="group" aria-label={label} className="scroll-thin -mx-1 flex max-w-full gap-0.5 overflow-x-auto px-1 pb-0.5">
       {options.map((o) => {
         const active = o.key === value;
         return (
@@ -56,13 +60,10 @@ export function FilterChips<K extends string>({ options, value, onChange, label 
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.key)}
-            className={cx(
-              'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors',
-              active ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken',
-            )}
+            className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors', active ? 'bg-accent-soft font-medium text-accent' : 'text-ink-2 hover:bg-sunken')}
           >
             {o.label}
-            {o.count !== undefined ? <span className={cx('font-tabular text-[11.5px]', active ? 'text-white/80' : o.count && o.tone ? CHIP_TONE[o.tone] : 'text-muted')}>{o.count}</span> : null}
+            {o.count !== undefined ? <span className={cx('font-tabular text-[12px]', active ? 'text-accent/80' : o.count && o.tone ? cx(CHIP_TONE[o.tone], 'font-medium') : 'text-muted')}>{o.count}</span> : null}
           </button>
         );
       })}
@@ -76,7 +77,7 @@ export function DealRef({ id, tab, className }: { id: string | null | undefined;
   if (!id) return <span className="text-faint">{t('No deal', 'Sans affaire')}</span>;
   const ref = index.deals.get(id)?.deal_reference ?? id;
   return (
-    <Link href={routes.deal(id, tab)} onClick={(e) => e.stopPropagation()} className={cx('font-mono text-[12.5px] tracking-tight text-ink hover:text-accent hover:underline', className)}>
+    <Link href={routes.deal(id, tab)} onClick={(e) => e.stopPropagation()} className={cx('whitespace-nowrap text-ink hover:text-accent hover:underline', className)}>
       {ref}
     </Link>
   );
@@ -112,7 +113,7 @@ export function DateCell({ iso, late, soonDays = 0, muted, actual }: { iso: stri
 export function CountLine({ shown, total, noun }: { shown: number; total: number; noun: string }) {
   const { t } = useT();
   return (
-    <span className="text-[12.5px] text-muted">
+    <span className="whitespace-nowrap text-[13px] text-muted">
       {shown === total ? `${total} ${noun}` : t(`${shown} of ${total} ${noun}`, `${shown} sur ${total} ${noun}`)}
     </span>
   );
@@ -121,13 +122,17 @@ export function CountLine({ shown, total, noun }: { shown: number; total: number
 /** Text search box used in list toolbars. */
 export function ListSearch({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <input
-      type="search"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className="h-8 w-full min-w-0 rounded-lg border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:w-64"
-    />
+    <label className="relative block w-full min-w-0 sm:w-72">
+      <span className="sr-only">{placeholder}</span>
+      <Search size={15} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="h-10 w-full min-w-0 rounded-full border border-line-strong bg-surface pl-10 pr-4 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:h-9 sm:text-[13.5px]"
+      />
+    </label>
   );
 }
 

@@ -2,7 +2,7 @@
 /**
  * Small building blocks shared by the inbox and the review screen.
  */
-import { Bot, Check, CircleAlert, CircleDashed, Loader2, Minus, X } from 'lucide-react';
+import { Bot, CircleAlert, FileSpreadsheet, FileText, Image as ImageIcon, Loader2, Mail, MessageSquareText } from 'lucide-react';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { Badge, cx } from '@/components/ui/ui';
@@ -53,7 +53,7 @@ export function AiStatusLine({ compact = false }: { compact?: boolean }) {
       ? t('API key entered, but sending documents to Anthropic is not allowed yet.', 'Clé API saisie, mais l’envoi des documents à Anthropic n’est pas encore autorisé.')
       : over
         ? t(`Monthly AI budget reached (${fmtMoney(used, 'USD', 'en')} of ${fmtMoney(budget, 'USD', 'en')}).`, `Budget IA du mois atteint (${fmtMoney(used, 'USD', 'fr')} sur ${fmtMoney(budget, 'USD', 'fr')}).`)
-        : t(`AI reading on (${settings.ai.model}) · ${fmtMoney(used, 'USD', lang)} of ${fmtMoney(budget, 'USD', lang)} used this month.`, `Lecture IA active (${settings.ai.model}) · ${fmtMoney(used, 'USD', lang)} sur ${fmtMoney(budget, 'USD', lang)} utilisés ce mois-ci.`);
+        : t(`AI reading on (${settings.ai.model}): ${fmtMoney(used, 'USD', lang)} of ${fmtMoney(budget, 'USD', lang)} used this month.`, `Lecture IA active (${settings.ai.model}) : ${fmtMoney(used, 'USD', lang)} sur ${fmtMoney(budget, 'USD', lang)} utilisés ce mois-ci.`);
   const tone = !s.hasKey || !s.consent ? 'text-muted' : over ? 'text-wait' : 'text-ok';
   return (
     <div className={cx('flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]', tone)}>
@@ -68,24 +68,44 @@ export function AiStatusLine({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function StepList({ steps, running }: { steps: JobStep[]; running: boolean }) {
-  const { l } = useT();
+/**
+ * The processing steps of a job as one compact line: a thin bar that fills step by step and the
+ * name of the step in progress (or the step that failed). The full list is in the bar's tooltip.
+ */
+export function JobProgress({ steps, running }: { steps: JobStep[]; running: boolean }) {
+  const { t, l } = useT();
   const done = new Map(steps.map((s) => [s.name, s]));
+  const finished = STEP_ORDER.filter((n) => done.has(n)).length;
+  const failed = steps.find((s) => s.status === 'failed');
   const next = STEP_ORDER.find((n) => !done.has(n));
+  const pct = Math.round((finished / STEP_ORDER.length) * 100);
+  const summary = STEP_ORDER.map((n) => {
+    const s = done.get(n);
+    const mark = s?.status === 'ok' ? '✓' : s?.status === 'failed' ? '✗' : s?.status === 'skipped' ? '–' : '○';
+    return `${mark} ${l(STEP_LABELS[n])}`;
+  }).join('\n');
+  const now = failed ? t(`Stopped at: ${l(STEP_LABELS[failed.name] ?? { en: failed.name, fr: failed.name })}`, `Arrêté à l’étape : ${l(STEP_LABELS[failed.name] ?? { en: failed.name, fr: failed.name })}`) : running && next ? `${l(STEP_LABELS[next])}…` : null;
   return (
-    <ol className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px]">
-      {STEP_ORDER.map((name) => {
-        const s = done.get(name);
-        const active = running && name === next;
-        const icon = s?.status === 'ok' ? <Check size={12} className="text-ok" /> : s?.status === 'failed' ? <X size={12} className="text-alert" /> : s?.status === 'skipped' ? <Minus size={12} className="text-faint" /> : active ? <Loader2 size={12} className="animate-spin text-info" /> : <CircleDashed size={12} className="text-faint" />;
-        return (
-          <li key={name} className={cx('inline-flex items-center gap-1', s ? 'text-ink-2' : 'text-faint')} title={s?.note}>
-            {icon}
-            {l(STEP_LABELS[name])}
-          </li>
-        );
-      })}
-    </ol>
+    <div className="flex min-w-0 items-center gap-2.5" title={summary}>
+      <span className="relative h-1 w-24 shrink-0 overflow-hidden rounded-full bg-sunken sm:w-32" role="progressbar" aria-valuemin={0} aria-valuemax={STEP_ORDER.length} aria-valuenow={finished} aria-label={t('Processing steps', 'Étapes du traitement')}>
+        <span className={cx('absolute inset-y-0 left-0 rounded-full transition-[width] duration-500', failed ? 'bg-alert' : 'bg-info')} style={{ width: `${Math.max(pct, 6)}%` }} />
+      </span>
+      <span className={cx('min-w-0 truncate text-[12.5px]', failed ? 'text-alert' : 'text-muted')}>
+        {running && !failed ? <Loader2 size={12} className="mr-1 inline animate-spin align-[-2px] text-info" /> : null}
+        {now ?? t(`${finished} of ${STEP_ORDER.length} steps`, `${finished} étapes sur ${STEP_ORDER.length}`)}
+      </span>
+    </div>
+  );
+}
+
+/** A quiet glyph for the kind of file: PDF or Word page, spreadsheet, picture, e-mail, pasted text. */
+export function FileGlyph({ name, className }: { name: string | null | undefined; className?: string }) {
+  const n = (name ?? '').toLowerCase();
+  const Icon = !name ? MessageSquareText : n.endsWith('.eml') ? Mail : /\.(jpe?g|png)$/.test(n) ? ImageIcon : /\.(xlsx|csv)$/.test(n) ? FileSpreadsheet : FileText;
+  return (
+    <span aria-hidden className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-sunken text-muted', className)}>
+      <Icon size={17} strokeWidth={1.7} />
+    </span>
   );
 }
 
@@ -111,6 +131,7 @@ export function useFieldDisplay() {
       payment_direction: PaymentDirection,
     };
     if (vocab[name]) return label(vocab[name] as never, s as never, lang);
+    if (name === 'email_direction') return s === 'outgoing' ? (lang === 'fr' ? 'Envoyé par vous' : 'Sent by you') : lang === 'fr' ? 'Reçu' : 'Received';
     if (name === 'required_documents') return s.split(/\s*;\s*/).map((x) => label(DocumentType, x as never, lang)).join(', ');
     if (name === 'commodity_id') {
       const c = index.commodities.get(s);
@@ -129,10 +150,10 @@ export function useFieldDisplay() {
 export function WarningList({ items, tone }: { items: string[]; tone: 'alert' | 'wait' }) {
   if (!items.length) return null;
   return (
-    <ul className={cx('flex flex-col gap-1.5 rounded-lg px-3 py-2.5 text-[12.5px] ring-1 ring-inset', tone === 'alert' ? 'bg-alert-soft text-alert ring-alert/25' : 'bg-wait-soft text-wait ring-wait/25')}>
+    <ul className={cx('flex flex-col gap-2 rounded-[10px] px-3.5 py-3 text-[13px] leading-snug', tone === 'alert' ? 'bg-alert-soft text-alert' : 'bg-wait-soft text-wait')}>
       {items.map((a, i) => (
         <li key={i} className="flex gap-2">
-          <CircleAlert size={14} className="mt-0.5 shrink-0" />
+          <CircleAlert size={15} className="mt-[1px] shrink-0" />
           <span className="text-ink-2">{a}</span>
         </li>
       ))}

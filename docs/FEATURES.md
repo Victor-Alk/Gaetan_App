@@ -1,5 +1,21 @@
 # Features: implemented, partial, planned
 
+## Round 2 (version 0.2.0, 2 December 2026)
+
+| Area | What changed | Tested |
+|---|---|---|
+| Design | New design system (`docs/DESIGN.md`): calmer type scale, colour only for state, spacing instead of boxes, the **voyage rail** (7 stations, contract → payment) replacing seven pills per deal; 7 sidebar sections with tabs instead of 17 entries; redesigned Today, Deals, deal page (5 tabs), Documents, review, Vessels, Partners, Reports, Settings | Browser (every screen, desktop and 375 px), visual review |
+| Gaetan's own Gmail & Drive | Browser-only Google connection (no server): his public OAuth client ID, Google Identity Services token in memory only; TradeDesk folder tree and the "TradeDesk — Commercial Operations" workbook created in his Drive; two-way Sheets sync with conflict reporting; originals uploaded to Drive and filed into the deal folder on approval; "Importer mes e-mails" (incremental, history id, full resync on 404), optional automatic import; sync status in the top bar | Unit (mocked Google, 100+ tests) and a browser run against a simulated Google — **not yet run against real Google** (needs the client ID, see `docs/GOOGLE_SETUP.fr.md`) |
+| First use | Welcome wizard for his own workspace (language, company, commodities, how to start) | Browser |
+| Deal from a message | Paste a WhatsApp or e-mail recap; every value shown with its excerpt; missing choices asked, never guessed | Unit + browser |
+| Spreadsheet import | XLSX/CSV, header detection, column mapping with French/English synonyms, ambiguous dates and numbers never guessed, possible duplicate companies to decide, preview, one-transaction import; the original file is never modified | Unit + browser (fictional fixture) |
+| Phone app | Installable (manifest, icons), opens offline (service worker), swipe a follow-up to mark it done or prepare the message, "Photographier un document" | Browser (manifest, icons, service worker registration) |
+
+Waiting on you: a copy of Gaetan's real spreadsheet to tune the column mapping, and the Google client ID
+(15 minutes, free) to run the live Google checklist.
+
+## Round 1
+
 Status on 1 December 2026, version 0.1.0 (static first version on GitHub Pages).
 "Tested" means covered by automated tests (202 unit and integration tests, 62 browser tests).
 
@@ -33,9 +49,9 @@ Status on 1 December 2026, version 0.1.0 (static first version on GitHub Pages).
 
 | Area | What exists | What is missing |
 |---|---|---|
-| Google Sheets as the live database | Exact workbook layout, codec, sync logic with conflict detection and backoff (tested with an in-memory transport), REST transport written | Google sign-in and a server; the REST transport has **not been run against Google** |
-| Google Drive | Folder structure and file naming implemented; files stored in the browser by hash | Uploading to Drive, folder creation, moving completed deals |
-| Gmail | `.eml` files and pasted e-mails go through the full pipeline; Gmail filters configurable | Gmail API sync (history-based, every 5–15 minutes), sent-mail monitoring |
+| Google Sheets as the live database | Since round 2: connected from the browser to his own Drive (see above) | Live run with his client ID |
+| Google Drive | Since round 2: folders, uploads, filing on approval from the browser | Live run; moving completed deals to `02 - Completed Deals` |
+| Gmail | Since round 2: import from his Gmail from the browser, sent mail included | Live run; background sync while the app is closed needs a server |
 | Scanned documents | Classified as "no readable text" and sent to review; Claude can read them | Without an API key, nothing is extracted from scans |
 | Backups | Daily automatic (7 kept), JSON export/restore, workbook export | Server-side backups to Drive |
 

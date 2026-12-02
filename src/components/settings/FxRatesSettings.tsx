@@ -7,11 +7,12 @@ import { Archive, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { DateField, NumberField, TextField } from '@/components/ui/fields';
 import { useToast } from '@/components/ui/overlay';
-import { Badge, Button, Card, EmptyState, Mono, Notice } from '@/components/ui/ui';
+import { Badge, Button, cx } from '@/components/ui/ui';
 import { blankRow } from '@/lib/domain/fields';
 import { fmtDate, fmtNumber } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
+import { Section } from './shared';
 
 export function FxRatesSettings() {
   const { db, store, today } = useWorkspace();
@@ -46,73 +47,56 @@ export function FxRatesSettings() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <Notice tone="info" title={t('How conversions work', 'Comment se font les conversions')}>
-        {t(
-          'Amounts in different currencies are never added together. Totals in the base currency use the most recent rate recorded here for each pair (or its inverse), and every report shows the rate, date and source used. Amounts without a rate are listed separately.',
-          "Les montants en devises différentes ne sont jamais additionnés. Les totaux dans la devise de référence utilisent le taux le plus récent enregistré ici pour chaque paire (ou son inverse), et chaque rapport indique le taux, la date et la source. Les montants sans taux sont listés à part.",
+    <div className="flex flex-col gap-10">
+      <Section
+        title={t('Add a rate', 'Ajouter un taux')}
+        description={t(
+          'A total in the base currency uses the latest rate for each pair (or its inverse); every report shows the rate, date and source used.',
+          'Un total dans la devise de référence utilise le taux le plus récent de chaque paire (ou son inverse) ; chaque rapport indique le taux, la date et la source utilisés.',
         )}
-      </Notice>
-      <Card title={t('Add a rate', 'Ajouter un taux')}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <DateField label={t('Date', 'Date')} value={date} onChange={setDate} />
+      >
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <DateField label={t('Date', 'Date')} value={date} onChange={setDate} className="col-span-2 sm:col-span-1" />
           <TextField label={t('From', 'De')} value={from} onChange={setFrom} placeholder="EUR" />
           <TextField label={t('To', 'Vers')} value={to} onChange={setTo} placeholder="USD" />
-          <NumberField label={t('Rate', 'Taux')} value={rate} onChange={setRate} hint={from && to ? `1 ${code(from)} = ? ${code(to)}` : undefined} />
-          <TextField label={t('Source', 'Source')} value={source} onChange={setSource} placeholder={t('e.g. bank advice', 'ex. avis de la banque')} />
+          <NumberField label={t('Rate', 'Taux')} value={rate} onChange={setRate} hint={from && to ? `1 ${code(from)} = ? ${code(to)}` : undefined} className="col-span-2 sm:col-span-1" />
+          <TextField label={t('Source', 'Source')} value={source} onChange={setSource} placeholder={t('e.g. bank advice', 'ex. avis de la banque')} className="col-span-2 sm:col-span-4" />
         </div>
-        {error ? <p className="mt-2 text-[12.5px] text-alert">{error}</p> : null}
-        <div className="mt-3 flex justify-end">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+          {error ? <p className="mr-auto text-[13px] text-alert">{error}</p> : null}
           <Button variant="primary" icon={<Plus size={15} />} onClick={add}>
             {t('Record the rate', 'Enregistrer le taux')}
           </Button>
         </div>
-      </Card>
-      <Card title={t('Recorded rates', 'Taux enregistrés')} padded={false}>
+      </Section>
+
+      <Section title={t('Recorded rates', 'Taux enregistrés')} description={rows.length ? t('Most recent first. Withdrawing a rate archives it; it is not erased.', 'Les plus récents d’abord. Retirer un taux l’archive, il n’est pas effacé.') : undefined} bare>
         {rows.length === 0 ? (
-          <EmptyState title={t('No exchange rate recorded', 'Aucun taux de change enregistré')} />
+          <p className="text-[13.5px] text-muted">{t('No exchange rate recorded yet. Totals then stay in each currency.', 'Aucun taux enregistré pour l’instant. Les totaux restent alors dans chaque devise.')}</p>
         ) : (
-          <div className="scroll-thin overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-line text-left text-[12px] text-muted">
-                  <th className="px-4 py-2 font-medium">{t('Date', 'Date')}</th>
-                  <th className="px-4 py-2 font-medium">{t('Pair', 'Paire')}</th>
-                  <th className="px-4 py-2 text-right font-medium">{t('Rate', 'Taux')}</th>
-                  <th className="px-4 py-2 font-medium">{t('Source', 'Source')}</th>
-                  <th className="px-4 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.fx_id} className="border-b border-line last:border-0">
-                    <td className="px-4 py-2 font-tabular">{fmtDate(r.rate_date, lang)}</td>
-                    <td className="px-4 py-2">
-                      <Mono>
-                        1 {r.from_currency} → {r.to_currency}
-                      </Mono>
-                    </td>
-                    <td className="px-4 py-2 text-right font-tabular">{fmtNumber(r.rate, lang, 6)}</td>
-                    <td className="px-4 py-2 text-ink-2">
-                      {r.source}
-                      {/demo/i.test(r.source) ? (
-                        <Badge tone="wait" className="ml-2">
-                          {t('illustrative', 'illustratif')}
-                        </Badge>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-2 text-right">
-                      <Button size="sm" variant="ghost" icon={<Archive size={14} />} onClick={() => store.archive('fxRates', r.fx_id, { actor: 'user', source: 'settings:fx', reason: 'Rate withdrawn' })}>
-                        {t('Withdraw', 'Retirer')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+            <ul className="divide-y divide-line">
+              {rows.map((r) => (
+                <li key={r.fx_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <div className="min-w-0">
+                    <div className="font-tabular text-[14px] text-ink">
+                      1 {r.from_currency} = <span className="font-semibold">{fmtNumber(r.rate, lang, 6)}</span> {r.to_currency}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+                      <span className="font-tabular">{fmtDate(r.rate_date, lang)}</span>
+                      <span>{r.source}</span>
+                      {/demo/i.test(r.source) ? <Badge tone="wait">{t('illustrative', 'illustratif')}</Badge> : null}
+                    </div>
+                  </div>
+                  <Button size="sm" variant="ghost" icon={<Archive size={14} />} className={cx('self-start sm:self-auto')} onClick={() => store.archive('fxRates', r.fx_id, { actor: 'user', source: 'settings:fx', reason: 'Rate withdrawn' })}>
+                    {t('Withdraw', 'Retirer')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
-      </Card>
+      </Section>
     </div>
   );
 }

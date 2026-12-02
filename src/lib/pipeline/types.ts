@@ -43,7 +43,19 @@ export type SourceMeta = {
   /** Message-ID of the e-mail this file was attached to. */
   parentEmailId?: string | null;
   parentThreadId?: string | null;
+  /**
+   * Mailbox identifiers of the e-mail (or, for an attachment, of the e-mail it came with), e.g.
+   * the Gmail message and thread ids from google/gmail.ts. When present they are stored as the
+   * document's source_email_id / source_thread_id instead of the RFC Message-ID, so the Gmail
+   * importer can tell which messages are already in TradeDesk.
+   */
+  sourceEmailId?: string | null;
+  sourceThreadId?: string | null;
+  /** 'outgoing' when the trader sent the e-mail (Gmail label SENT); null or absent = unknown. */
+  direction?: EmailDirection | null;
 };
+
+export type EmailDirection = 'incoming' | 'outgoing';
 
 export type Line = { text: string; page: number; index: number };
 

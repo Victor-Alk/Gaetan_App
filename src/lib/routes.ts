@@ -7,6 +7,7 @@ export const routes = {
   companies: (role?: string) => `/companies/${role ? `?role=${role}` : ''}`,
   review: (extractionId: string) => `/review/?id=${encodeURIComponent(extractionId)}`,
   inbox: () => '/inbox/',
+  importSheet: () => '/import/',
   tasks: (filter?: string) => `/tasks/${filter ? `?filter=${filter}` : ''}`,
   tracking: (shipmentId?: string) => `/tracking/${shipmentId ? `?shipment=${encodeURIComponent(shipmentId)}` : ''}`,
   documents: (filter?: string) => `/documents/${filter ? `?filter=${filter}` : ''}`,

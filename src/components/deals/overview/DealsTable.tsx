@@ -31,7 +31,7 @@ export function DealsTable({
   ctx: CellCtx;
 }) {
   const total = columns.reduce((s, c) => s + (widths[c.key] ?? c.width), 0);
-  const pad = ctx.detailed ? 'px-2.5 py-2' : 'px-2.5 py-1.5';
+  const pad = 'px-3 py-3';
 
   const startResize = (key: string, e: ReactPointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
@@ -51,21 +51,21 @@ export function DealsTable({
   };
 
   return (
-    <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-      <table className="border-collapse text-[13px]" style={{ width: total, tableLayout: 'fixed' }}>
+    <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+      <table className="border-collapse text-[13.5px]" style={{ width: total, tableLayout: 'fixed' }}>
         <colgroup>
           {columns.map((c) => (
             <col key={c.key} style={{ width: widths[c.key] ?? c.width }} />
           ))}
         </colgroup>
         <thead>
-          <tr className="border-b border-line bg-[#f8f9f7] text-left">
+          <tr className="border-b border-line text-left">
             {columns.map((c, i) => (
               <th
                 key={c.key}
                 scope="col"
                 aria-sort={sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                className={cx('relative select-none whitespace-nowrap text-[12px] font-medium text-muted', pad, c.align === 'right' && 'text-right', i === 0 && 'sticky left-0 z-20 bg-[#f8f9f7] shadow-[1px_0_0_var(--color-line)]')}
+                className={cx('relative select-none whitespace-nowrap px-3 py-2.5 text-[12.5px] font-normal text-muted', c.align === 'right' && 'text-right', i === 0 && 'sticky left-0 z-20 bg-surface shadow-[1px_0_0_var(--color-line)]')}
               >
                 {c.sort ? (
                   <button type="button" onClick={() => onSort(c.key)} className={cx('inline-flex max-w-full items-center gap-1 hover:text-ink', c.align === 'right' && 'flex-row-reverse')}>
@@ -80,7 +80,7 @@ export function DealsTable({
                   aria-orientation="vertical"
                   aria-label={ctx.t('Resize column', 'Redimensionner la colonne')}
                   onPointerDown={(e) => startResize(c.key, e)}
-                  className="absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none hover:bg-accent/20"
+                  className="absolute inset-y-1.5 right-0 z-10 w-1.5 cursor-col-resize touch-none rounded-full hover:bg-accent/25"
                 />
               </th>
             ))}
@@ -89,17 +89,17 @@ export function DealsTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-muted">
+              <td colSpan={columns.length} className="px-4 py-12 text-center text-muted">
                 {ctx.t('No deal matches these filters.', 'Aucune affaire ne correspond à ces filtres.')}
               </td>
             </tr>
           ) : (
             rows.map((v) => (
-              <tr key={v.deal.deal_id} className="group border-b border-line last:border-0 hover:bg-[#f8faf7]">
+              <tr key={v.deal.deal_id} className="group border-b border-line last:border-0 hover:bg-canvas/70">
                 {columns.map((c, i) => (
                   <td
                     key={c.key}
-                    className={cx(pad, 'overflow-hidden align-middle', c.align === 'right' && 'text-right', i === 0 && 'sticky left-0 z-[1] bg-surface shadow-[1px_0_0_var(--color-line)] group-hover:bg-[#f8faf7]')}
+                    className={cx(pad, 'overflow-hidden align-middle', c.align === 'right' && 'text-right font-tabular', i === 0 && 'sticky left-0 z-[1] bg-surface shadow-[1px_0_0_var(--color-line)] group-hover:bg-[#f4f6f5]')}
                   >
                     {c.cell(v, ctx)}
                   </td>

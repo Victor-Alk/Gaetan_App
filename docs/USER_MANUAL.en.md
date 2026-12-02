@@ -57,3 +57,17 @@ PDFs and e-mails; the key mainly helps with scanned documents.
 The site opens in **demonstration mode** (fictional companies and figures). For your real deals:
 *Settings → Workspace & data → Start my own workspace*. The demo stays separate. Your data stays in this
 browser: **download a backup regularly** (same screen).
+
+## New in version 0.2
+
+- **Seven sections** in the sidebar: Today, Deals, Documents, Vessels, Partners, Reports, Settings. The
+  former screens (contracts, bookings, follow-ups, calendar…) are tabs at the top of each section.
+- **The voyage rail**: each deal is a route of seven stations (contract → payment). A red station needs
+  your attention; click it on the deal page to open the right tab.
+- **Gaetan's Gmail and Google Drive**: *Settings → Connections → Google* (guide:
+  `docs/GOOGLE_SETUP.fr.md`). Then *Documents → Import my e-mails*; approved documents are filed in the
+  deal's Drive folder, and deals are saved to a Google Sheets workbook you can open.
+- **Deal from a message**: *Deals → From a message*, paste the WhatsApp recap.
+- **Import a spreadsheet**: *Deals → Import a spreadsheet* (your file is never modified).
+- **On the phone**: *More → Install TradeDesk*; swipe a follow-up left to mark it done; *Documents →
+  Take a photo of a document*.

@@ -252,19 +252,25 @@ function applyInner(store: TradeStore, req: ApplyRequest, ctx: ApplyContext): Ap
   if (doc && (review.source_kind === 'email' || review.source_kind === 'text')) {
     const info = (n: string) => all.find((f) => f.target === 'document' && f.field === n)?.value ?? null;
     const from = (info('email_from') as string | null) ?? null;
-    const senderCo = from ? db().companies.find((c) => c.email_domains.some((d) => from.toLowerCase().includes(`@${d.toLowerCase()}`))) : null;
+    const to = (info('email_to') as string | null) ?? null;
+    // ingest.ts marks mail the trader sent (Gmail label SENT); anything else was received.
+    const direction: 'incoming' | 'outgoing' = info('email_direction') === 'outgoing' ? 'outgoing' : 'incoming';
+    // The counterparty is the sender of a received message, the recipients of a sent one.
+    const party = direction === 'outgoing' ? to : from;
+    const partyCo = party ? db().companies.find((c) => c.email_domains.some((d) => party.toLowerCase().includes(`@${d.toLowerCase()}`))) : null;
     const c = store.insert(
       'communications',
       blankRow('communications', {
         deal_id: deal.deal_id,
-        company_id: senderCo?.company_id ?? null,
+        company_id: partyCo?.company_id ?? null,
         gmail_message_id: doc.source_email_id,
         thread_id: doc.source_thread_id,
         sender: from,
+        recipients: to,
         subject: (info('email_subject') as string | null) ?? doc.original_filename,
         timestamp: `${doc.received_date ?? ctx.today}T00:00:00Z`,
         short_summary: summaryOf(review, result),
-        communication_direction: 'incoming',
+        communication_direction: direction,
         channel: review.source_kind === 'email' ? 'email' : 'note',
         associated_document_ids: [doc.document_id, ...result.approvedDocuments.map((a) => a.document_id), ...[...byDoc.keys()].filter((k) => !result.approvedDocuments.some((a) => a.document_id === k))],
       }) as unknown as NewRow<'communications'>,

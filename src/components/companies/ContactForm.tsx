@@ -127,7 +127,7 @@ export function ContactForm({ open, onClose, companyId, contact }: { open: boole
                 {c.full_name}
                 {c.company_id ? (
                   <>
-                    {' — '}
+                    {', '}
                     <Link href={routes.company(c.company_id)} onClick={onClose} className="font-medium underline underline-offset-2">
                       {index.companies.get(c.company_id)?.company_name ?? c.company_id}
                     </Link>

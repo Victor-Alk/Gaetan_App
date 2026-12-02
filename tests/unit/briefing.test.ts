@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildDemoDb } from '@/lib/demo/seed';
 import { emptyDb } from '@/lib/domain/schemas';
+import { daySentence, type DayFacts } from '@/components/dashboard/summary';
+import { trimRepeats } from '@/components/dashboard/TaskRow';
 import { briefingText, buildBriefing, NOTHING_TO_REPORT } from '@/lib/engine/briefing';
 import { buildIndex } from '@/lib/engine/dbIndex';
 import { previousWorkingDay, recentDevelopments, taskText } from '@/lib/engine/developments';
@@ -127,5 +129,37 @@ describe('daily briefing on an empty workspace', () => {
     const { briefing } = demo();
     console.log(briefingText(briefing, 'fr'));
     console.log(briefingText(briefing, 'en'));
+  });
+});
+
+describe("the one-sentence summary of 'Aujourd'hui'", () => {
+  const base: DayFacts = { activeDeals: 5, overdueTasks: 0, todayTasks: 0, lateIncoming: 0, lateIncomingDays: 0, lateOutgoing: 0, arrivals: 0 };
+
+  it('agrees singular and plural in French and English', () => {
+    expect(daySentence({ ...base, overdueTasks: 1, lateIncoming: 1, lateIncomingDays: 1, arrivals: 1 })).toEqual({
+      fr: 'Une relance en retard, un paiement client attendu depuis 1 jour et un navire arrive dans la semaine.',
+      en: 'One follow-up overdue, a customer payment 1 day late and one vessel arriving within a week.',
+    });
+    expect(daySentence({ ...base, overdueTasks: 3, lateIncoming: 2, lateOutgoing: 2, arrivals: 2 })).toEqual({
+      fr: '3 relances en retard, 2 paiements clients en retard, 2 paiements fournisseurs en retard et 2 navires arrivent dans la semaine.',
+      en: '3 follow-ups overdue, 2 customer payments overdue, 2 supplier payments overdue and 2 vessels arriving within a week.',
+    });
+  });
+
+  it("mentions today's follow-ups only when nothing is overdue, and invents nothing when all is quiet", () => {
+    expect(daySentence({ ...base, todayTasks: 4 }).fr).toBe("4 relances pour aujourd'hui.");
+    expect(daySentence({ ...base, overdueTasks: 2, todayTasks: 4 }).fr).toBe('2 relances en retard.');
+    expect(daySentence(base).fr).toBe("Rien en retard et rien de prévu aujourd'hui.");
+    expect(daySentence({ ...base, activeDeals: 0 }).en).toBe('No deal in progress at the moment.');
+  });
+});
+
+describe('task rows under a counterparty heading', () => {
+  it('drop the company and the bracketed deal reference that the layout already shows', () => {
+    expect(trimRepeats('Relancer Ebrié Logistics (Demo) pour la confirmation de réservation (DEMO-2026-0034)', 'Ebrié Logistics (Demo)', 'DEMO-2026-0034')).toBe('Relancer pour la confirmation de réservation');
+    expect(trimRepeats('Demander à Bandama Noix SARL (Demo) un point sur le chargement de DEMO-2026-0037-B', 'Bandama Noix SARL (Demo)', 'DEMO-2026-0037')).toBe('Demander un point sur le chargement de DEMO-2026-0037-B');
+    expect(trimRepeats('Finaliser et envoyer le contrat de vente SC-DEMO-0042 à Mekong Cashew Processing Co. (Demo)', 'Mekong Cashew Processing Co. (Demo)', null)).toBe('Finaliser et envoyer le contrat de vente SC-DEMO-0042');
+    expect(trimRepeats('Relance : Reply to counteroffer (Coromandel Kernels Pvt Ltd (Demo))', 'Coromandel Kernels Pvt Ltd (Demo)', null)).toBe('Relance : Reply to counteroffer');
+    expect(trimRepeats('Request missing draft documents for DEMO-2026-0043-1 from Lagune CNSL Industries (Demo): bill of lading', 'Lagune CNSL Industries (Demo)', null)).toBe('Request missing draft documents for DEMO-2026-0043-1: bill of lading');
   });
 });

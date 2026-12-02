@@ -225,7 +225,7 @@ function entityLabel(index: DbIndex, type: string, id: string | null, lang: 'en'
     }
     case 'trackingEvents': {
       const e = lookups.tracking.get(id);
-      return `${T('Tracking', 'Suivi')}${e ? `: ${label(TrackingEventType, e.event_type, lang)}` : ''}`;
+      return `${T('Tracking', 'Suivi')}${e ? `${T(': ', ' : ')}${label(TrackingEventType, e.event_type, lang)}` : ''}`;
     }
     case 'extractionReviews':
       return T('Document review', 'Vérification de document');

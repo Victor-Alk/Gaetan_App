@@ -29,8 +29,8 @@ export type SavedView = { id: string; name: string; filters: DealFilters; column
 export type BuiltInView = SavedView & { label: Label };
 
 export const BUILT_IN_VIEWS: BuiltInView[] = [
-  { id: 'builtin:all', name: 'All open deals', label: { en: 'All open deals', fr: 'Toutes les affaires ouvertes' }, filters: EMPTY_FILTERS, columns: null, mode: 'compact' },
-  { id: 'builtin:attention', name: 'Needs attention', label: { en: 'Needs attention', fr: 'À traiter' }, filters: { ...EMPTY_FILTERS, attention: true }, columns: null, mode: 'detailed' },
+  { id: 'builtin:all', name: 'All open deals', label: { en: 'All open', fr: 'Toutes' }, filters: EMPTY_FILTERS, columns: null, mode: 'compact' },
+  { id: 'builtin:attention', name: 'Needs attention', label: { en: 'Needs attention', fr: 'À traiter' }, filters: { ...EMPTY_FILTERS, attention: true }, columns: null, mode: 'compact' },
   { id: 'builtin:transit', name: 'In transit', label: { en: 'In transit', fr: 'En mer' }, filters: { ...EMPTY_FILTERS, preset: 'transit' }, columns: null, mode: 'compact' },
   { id: 'builtin:signatures', name: 'Awaiting signatures', label: { en: 'Awaiting signatures', fr: 'Signatures en attente' }, filters: { ...EMPTY_FILTERS, preset: 'signatures' }, columns: null, mode: 'compact' },
 ];

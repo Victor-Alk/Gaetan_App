@@ -52,6 +52,8 @@ export function matchDeal(args: {
   db: Db;
   dealPrefixes: string[];
   preassignedDealId?: string | null;
+  /** Further thread ids of the e-mail, e.g. its Gmail thread id (documents store it as source_thread_id). */
+  threadIds?: string[];
 }): MatchResult {
   const { facts, companies, email, db } = args;
   const deals = new Map(db.deals.map((d) => [d.deal_id, d]));
@@ -92,7 +94,7 @@ export function matchDeal(args: {
   for (const c of facts.containers.filter((x) => x.valid)) {
     for (const row of db.containers) if (sameRef(row.container_number, c.number)) add(row.deal_id, 'identifier', SCORE.container, `Container ${c.number}`, `container:${c.number}`);
   }
-  const threadIds = [email?.threadId, email?.inReplyTo].filter((x): x is string => !!x);
+  const threadIds = [...new Set([email?.threadId, email?.inReplyTo, ...(args.threadIds ?? [])].filter((x): x is string => !!x))];
   for (const t of threadIds) {
     for (const d of db.documents) if (d.deal_id && (d.source_thread_id === t || d.source_email_id === t)) add(d.deal_id, 'identifier', SCORE.thread, 'Same e-mail thread as a document already filed', `thread:${t}`);
     for (const c of db.communications) if (c.deal_id && (c.thread_id === t || c.gmail_message_id === t)) add(c.deal_id, 'identifier', SCORE.thread, 'Same e-mail thread as a recorded message', `thread:${t}`);

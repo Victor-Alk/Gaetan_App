@@ -1,0 +1,13 @@
+﻿SUIVI DES DOSSIERS 2026 - DONNÉES FICTIVES;;;;;;;;;;;;;;;;;;;;;;;
+Exemple de test TradeDesk : sociétés, navires et références inventés;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;
+Réf.;Date;Fournisseur;Client;Produit;Qté (MT);Prix achat (USD/MT);Prix vente (USD/MT);Incoterm achat;Incoterm vente;POL;POD;Embarquement;Contrat achat;Contrat vente;Booking;Navire;N° BL;Conteneurs;ETA;Paiement;Statut;KOR;Observations
+ACH-26-001;15/03/2026;Bandama Noix;Mekong Cashew Processing;RCN Côte d'Ivoire;300;1 190,50;1 365,00;FOB Abidjan;CFR Ho Chi Minh;Abidjan;Ho Chi Minh;mars 2026;PC-FICT-001;SC-FICT-001;BKG-FICT-0001;FICTIVE STAR / 012E;BL-FICT-0001;FICU9900018, FICU9900023;20/04/2026;"30% avance T/T; solde CAD";Embarqué;47;Lot unique
+ACH-26-002;04/03/2026;BANDAMA NOIX S.A.R.L.;Coromandel Kernels;Noix de cajou brutes;250;1 180,00;1 350,00;FOB Abidjan;CFR Tuticorin;Abidjan;Tuticorin;avril 2026;PC-FICT-002;;;;;;;CAD;En cours;48;"Date à confirmer avec ""Bandama"""
+;;;;;;;;;;;;;;;;;;;;;;;
+ACH-26-003;2026-05-10;Savanne Agro Collect;Malabar Nut Exports;RCN;1.500;1 175,25;1 340,00;FOB San Pedro;CFR Cochin;San Pedro;Cochin;mai 2026;;;;;;2;;CAD;;46,5;
+ACH-26-004;12/05/2026;Kossou Anacarde Coop (fictive);Hanse Nut Import;Amandes W320;18;6 200,00;7 150,00;EXW Abidjan;CIF Hambourg;Abidjan;Hambourg;juin 2026;;SC-FICT-004;;;;;;LC à vue;Annulé;;Client a annulé
+ACH-26-003;13/05/2026;SAVANNE AGRO COLLECT;Mekong Cashew Processing;RCN Côte d'Ivoire;40;1 170,00;1 330,00;FOB Abidjan;CFR Ho Chi Minh;Abidjan;Ho Chi Minh;mai 2026;;;;;;;;CAD;;47;Doublon de référence (test)
+TOTAL;;;;;2108;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;
+Données fictives - aucune société réelle, usage test uniquement;;;;;;;;;;;;;;;;;;;;;;;

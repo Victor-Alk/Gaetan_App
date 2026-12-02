@@ -1,49 +1,46 @@
 'use client';
 /**
- * The deal workspace: everything about one deal on one page. Header with quick actions, the
- * seven status tracks, and tabs for each part of the deal.
+ * The deal page: everything about one deal. The header says what it is (reference, counterparties,
+ * product) and where it stands (the voyage rail and the next action); five tabs hold the rest.
+ * Secondary actions live in a quiet toolbar and a "…" menu.
  */
-import { Archive, ArrowLeft, CheckCircle2, Edit3, ExternalLink, FolderOpen, Gavel, MessageSquare, RotateCcw, Upload, XCircle } from 'lucide-react';
+import { Archive, ArrowLeft, CheckCircle2, Edit3, ExternalLink, Flag, FolderOpen, Gavel, MessageSquare, RotateCcw, Upload, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FollowUpComposer } from '@/components/shared/FollowUpComposer';
 import { archiveDeal, clearStageOverride, completeDeal, restoreDeal, setCommercialStatus, setStageOverride } from '@/lib/actions/deals';
-import { CommercialStatus, DealType, ExecutionStage, label, type ExecutionStage as Stage, type Label } from '@/lib/domain/enums';
-import { isUsable } from '@/lib/engine/checklist';
-import { TRACK_LABELS, TRACK_ORDER, canComplete, type DealView } from '@/lib/engine/workflow';
+import { CommercialStatus, ExecutionStage, label, type ExecutionStage as Stage, type Label } from '@/lib/domain/enums';
 import type { TrackKey } from '@/lib/engine/reminders';
-import { fmtDate, fmtRelative } from '@/lib/format';
+import { canComplete, type DealView } from '@/lib/engine/workflow';
+import { fmtQty } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { SelectField, TextArea } from '../../ui/fields';
 import { Modal } from '../../ui/overlay';
-import { Badge, Button, ButtonLink, EmptyState, Notice, Tabs, TrackPill, cx } from '../../ui/ui';
-import { ActionMenu, CompanyLink, ErrorNotice, Fact, PriorityBadge, ReasonDialog, StageBadge, useQuickAction, useSaver } from '../common';
+import { Badge, Button, ButtonLink, Dot, EmptyState, Notice, Tabs } from '../../ui/ui';
+import { ActionMenu, CompanyLink, ErrorNotice, PriorityBadge, ReasonDialog, StageBadge, useQuickAction, useSaver } from '../common';
 import { DealForm } from '../DealForm';
-import { ActivityTab } from './ActivityTab';
 import { BookingTab } from './BookingTab';
-import { CommunicationsTab } from './CommunicationsTab';
 import { ContractsTab } from './ContractsTab';
+import { DealRoute, NextActionCard } from './DealHeader';
 import { DocumentsTab } from './DocumentsTab';
+import { HistoryTab } from './HistoryTab';
+import { MoneyTab } from './MoneyTab';
 import { OverviewTab } from './OverviewTab';
-import { PaymentsTab } from './PaymentsTab';
 import { ShipmentsTab } from './ShipmentsTab';
-import { TasksTab } from './TasksTab';
-import { DEAL_TABS, type ComposerRequest, type DealTab } from './types';
-
-const TRACK_TAB: Record<TrackKey, DealTab> = {
-  contract: 'contracts',
-  booking: 'booking',
-  shipment: 'shipments',
-  drafts: 'documents',
-  approval: 'documents',
-  finals: 'documents',
-  payment: 'payments',
-};
+import { TRACK_TAB, resolveTab, type AnyTab, type ComposerRequest, type DealTab } from './types';
 
 type Dialog = 'edit' | 'stage' | 'complete' | 'cancel' | 'dispute' | 'archive' | null;
+
+const TAB_TRACKS: Record<DealTab, TrackKey[]> = {
+  overview: [],
+  contracts: ['contract', 'booking'],
+  shipping: ['shipment', 'drafts', 'approval', 'finals'],
+  money: ['payment'],
+  history: [],
+};
 
 function CompleteDialog({ view, onClose }: { view: DealView; onClose: () => void }) {
   const { store, today } = useWorkspace();
@@ -129,16 +126,29 @@ function StageDialog({ view, onClose }: { view: DealView; onClose: () => void })
 export function DealWorkspace() {
   const params = useSearchParams();
   const router = useRouter();
-  const { allViews, index, store, workspace, today } = useWorkspace();
-  const { t, l, lang } = useT();
+  const { allViews, index, store, workspace } = useWorkspace();
+  const { t, lang } = useT();
   const quick = useQuickAction();
   const [composer, setComposer] = useState<ComposerRequest | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const firstScroll = useRef(true);
 
   const id = params?.get('id') ?? null;
-  const tabParam = params?.get('tab') as DealTab | null;
-  const tab: DealTab = tabParam && DEAL_TABS.includes(tabParam) ? tabParam : 'overview';
+  const resolved = resolveTab(params?.get('tab'));
+  const tab = resolved.tab;
   const view = id ? (allViews.find((v) => v.deal.deal_id === id) ?? null) : null;
+
+  // Old links (?tab=booking, ?tab=documents…) open the merged tab at the right section.
+  const wanted = anchor ?? resolved.anchor ?? null;
+  useEffect(() => {
+    if (!wanted) return;
+    const el = document.getElementById(wanted);
+    if (!el) return;
+    const id = window.setTimeout(() => el.scrollIntoView({ behavior: firstScroll.current ? 'auto' : 'smooth', block: 'start' }), 60);
+    firstScroll.current = false;
+    return () => window.clearTimeout(id);
+  }, [wanted, tab]);
 
   if (!view) {
     return (
@@ -156,7 +166,11 @@ export function DealWorkspace() {
   }
 
   const deal = view.deal;
-  const goTo = (k: DealTab) => router.replace(routes.deal(deal.deal_id, k === 'overview' ? undefined : k), { scroll: false });
+  const goTo = (k: AnyTab) => {
+    const r = resolveTab(k);
+    setAnchor(r.anchor ?? null);
+    router.replace(routes.deal(deal.deal_id, r.tab === 'overview' ? undefined : r.tab), { scroll: false });
+  };
   const openComposer = (req: ComposerRequest) => setComposer(req);
   const commodity = index.commodities.get(deal.commodity_id ?? '');
   const driveOk = !!deal.drive_folder_url && /^https?:\/\//i.test(deal.drive_folder_url);
@@ -165,165 +179,139 @@ export function DealWorkspace() {
   const closedReason = closed
     ? ([...index.db.activityLog].reverse().find((x) => x.deal_id === deal.deal_id && x.entity_id === deal.deal_id && x.field === 'commercial_status' && x.new_value === deal.commercial_status)?.notes ?? null)
     : null;
-  const docCount = (index.documentsByDeal.get(deal.deal_id) ?? []).filter(isUsable).length;
-  const payCount = (index.paymentsByDeal.get(deal.deal_id) ?? []).filter((p) => !p.archived).length;
-  const commCount = (index.commsByDeal.get(deal.deal_id) ?? []).filter((c) => !c.archived).length;
-  const nextDue = view.nextTask?.due_date ?? null;
-  const etd = view.shipments.map((s) => s.actual_departure ?? s.estimated_departure).filter(Boolean).sort()[0] ?? null;
 
-  const tabs: { key: DealTab; label: string; count?: number }[] = [
+  // "Amandes de cajou, 15,876 MT, achat FCA Abidjan, vente CFR Hamburg"
+  const qty = deal.contracted_sales_quantity ?? deal.contracted_purchase_quantity;
+  const buy = deal.purchase_incoterm && deal.deal_type !== 'sale' ? `${t('buying', 'achat')} ${deal.purchase_incoterm} ${deal.purchase_named_place ?? ''}`.trim() : null;
+  const sell = deal.sales_incoterm && deal.deal_type !== 'purchase' ? `${t('selling', 'vente')} ${deal.sales_incoterm} ${deal.sales_named_place ?? ''}`.trim() : null;
+  const productLine = [commodity ? (lang === 'fr' ? commodity.name_fr : commodity.name_en) : deal.product_description || t('commodity not set', 'marchandise non définie'), qty !== null ? fmtQty(qty, deal.quantity_unit, lang) : null, buy, sell].filter(Boolean).join(', ');
+
+  const tabLabel = (k: DealTab, text: string) =>
+    TAB_TRACKS[k].some((tk) => view.tracks[tk].state === 'attention') ? (
+      <span className="inline-flex items-center gap-2">
+        {text}
+        <Dot tone="alert" />
+        <span className="sr-only">{t('(needs attention)', '(à traiter)')}</span>
+      </span>
+    ) : (
+      text
+    );
+  const tabs: { key: DealTab; label: ReactNode }[] = [
     { key: 'overview', label: t('Overview', "Vue d'ensemble") },
-    { key: 'contracts', label: t('Contracts', 'Contrats'), count: view.contracts.length },
-    { key: 'booking', label: t('Booking', 'Réservation'), count: view.bookings.length },
-    { key: 'shipments', label: t('Shipments', 'Expéditions'), count: view.shipments.length },
-    { key: 'documents', label: t('Documents', 'Documents'), count: docCount },
-    { key: 'payments', label: t('Payments', 'Paiements'), count: payCount },
-    { key: 'communications', label: t('Communications', 'Échanges'), count: commCount },
-    { key: 'tasks', label: t('Tasks', 'Tâches'), count: view.openTasks.length },
-    { key: 'activity', label: t('Activity', 'Historique') },
+    { key: 'contracts', label: tabLabel('contracts', t('Contracts and booking', 'Contrats et réservation')) },
+    { key: 'shipping', label: tabLabel('shipping', t('Shipping and documents', 'Expédition et documents')) },
+    { key: 'money', label: tabLabel('money', t('Money', 'Argent')) },
+    { key: 'history', label: t('History', 'Historique') },
   ];
 
   const props = { view, openComposer, goTo };
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {/* Header */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
-          <Link href={routes.deals()} className="inline-flex items-center gap-1 hover:text-accent">
-            <ArrowLeft size={13} /> {t('All deals', 'Toutes les affaires')}
-          </Link>
-          <span className="text-faint">·</span>
-          <span>{commodity ? (lang === 'fr' ? commodity.name_fr : commodity.name_en) : t('Commodity not set', 'Marchandise non définie')}</span>
-          <span className="text-faint">·</span>
-          <span>{label(DealType, deal.deal_type, lang)}</span>
-        </div>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div className="flex min-w-0 flex-col gap-7">
+      <header className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-mono text-[20px] font-semibold tracking-tight text-ink">{deal.deal_reference}</h1>
+            <Link href={routes.deals()} className="mb-2 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-accent">
+              <ArrowLeft size={14} /> {t('Deals', 'Affaires')}
+            </Link>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="text-title font-semibold tracking-[-0.01em] text-ink">{deal.deal_reference}</h1>
               <StageBadge stage={view.stage} override={view.stageIsOverride} reason={deal.stage_override_reason} />
               <PriorityBadge priority={deal.priority} />
               {deal.archived ? <Badge tone="na">{t('Archived', 'Archivée')}</Badge> : null}
               {deal.commercial_status !== 'agreement_reached' && !closed ? <Badge tone="neutral">{label(CommercialStatus, deal.commercial_status, lang)}</Badge> : null}
             </div>
-            {deal.deal_name ? <div className="mt-0.5 text-[14px] text-ink-2">{deal.deal_name}</div> : null}
-            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px]">
-              <span className="text-muted">{t('Supplier', 'Fournisseur')}</span>
-              <CompanyLink id={deal.supplier_id} className="font-medium" />
-              <span className="px-1 text-faint">→</span>
-              <span className="text-muted">{t('Customer', 'Client')}</span>
-              <CompanyLink id={deal.customer_id} className="font-medium" />
-            </div>
+            <p className="mt-1.5 text-[15px]">
+              <CompanyLink id={deal.supplier_id} fallback={t('no supplier', 'sans fournisseur')} className="font-medium" />
+              <span aria-hidden className="px-2 text-faint">
+                →
+              </span>
+              <span className="sr-only">{t(' to ', ' vers ')}</span>
+              <CompanyLink id={deal.customer_id} fallback={t('no customer', 'sans client')} className="font-medium" />
+            </p>
+            <p className="mt-0.5 text-[13.5px] text-muted">{productLine}</p>
+            {view.stageIsOverride ? (
+              <p className="mt-2 max-w-[75ch] text-[13px] text-ink-2">
+                <span className="font-medium text-wait">{t('Stage set by hand', 'Étape définie à la main')}</span>
+                {deal.stage_override_reason ? ` : ${deal.stage_override_reason}` : ''}{' '}
+                <button type="button" className="font-medium text-accent hover:underline" onClick={() => quick(() => clearStageOverride(store, deal, { source: 'deal-workspace' }), t('Back to the automatic stage', "Retour à l'étape automatique"))}>
+                  {t('Back to the automatic stage', "Revenir à l'étape calculée")}
+                </button>
+              </p>
+            ) : null}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" icon={<MessageSquare size={15} />} onClick={() => openComposer({ task: view.nextTask, kind: (view.nextTask?.message_kind as never) ?? null })}>
-              {t('Prepare follow-up', 'Préparer une relance')}
+          <div className="flex flex-wrap items-center gap-1 lg:pt-7">
+            <Button variant="ghost" size="sm" icon={<Edit3 size={15} />} onClick={() => setDialog('edit')} aria-label={t('Edit the deal', "Modifier l'affaire")} className="max-sm:h-11 max-sm:w-11 max-sm:px-0">
+              <span className="max-sm:sr-only">{t('Edit', 'Modifier')}</span>
             </Button>
-            <ButtonLink href={`/inbox/?deal=${encodeURIComponent(deal.deal_id)}`} icon={<Upload size={15} />}>
-              {t('Upload document', 'Ajouter un document')}
+            <ButtonLink variant="ghost" size="sm" href={`/inbox/?deal=${encodeURIComponent(deal.deal_id)}`} icon={<Upload size={15} />} className="max-sm:h-11 max-sm:w-11 max-sm:px-0">
+              <span className="max-sm:sr-only">{t('Document', 'Document')}</span>
             </ButtonLink>
             {driveOk ? (
-              <ButtonLink href={deal.drive_folder_url!} external icon={<FolderOpen size={15} />}>
-                {t('Drive folder', 'Dossier Drive')} <ExternalLink size={12} />
+              <ButtonLink variant="ghost" size="sm" href={deal.drive_folder_url!} external icon={<FolderOpen size={15} />} className="max-sm:h-11 max-sm:w-11 max-sm:px-0">
+                <span className="max-sm:sr-only">{t('Drive folder', 'Dossier Drive')}</span> <ExternalLink size={12} className="text-muted max-sm:hidden" />
               </ButtonLink>
             ) : (
-              <span title={workspace === 'demo' ? t('Demo: no Drive folder', 'Démo : pas de dossier Drive') : t('No Drive folder linked yet. Add the link in Edit deal.', "Aucun dossier Drive lié. Ajoutez le lien dans Modifier l'affaire.")}>
-                <Button disabled icon={<FolderOpen size={15} />}>
-                  {t('Drive folder', 'Dossier Drive')}
+              <span title={workspace === 'demo' ? t('Demo: no Drive folder', 'Démo : pas de dossier Drive') : t('No Drive folder linked yet. Add the link in Edit.', 'Aucun dossier Drive lié. Ajoutez le lien dans Modifier.')}>
+                <Button variant="ghost" size="sm" disabled icon={<FolderOpen size={15} />} className="max-sm:h-11 max-sm:w-11 max-sm:px-0">
+                  <span className="max-sm:sr-only">{t('Drive folder', 'Dossier Drive')}</span>
                 </Button>
               </span>
             )}
-            <Button icon={<Edit3 size={15} />} onClick={() => setDialog('edit')}>
-              {t('Edit deal', "Modifier l'affaire")}
-            </Button>
-            {!deal.archived && completion.ok ? (
-              <Button variant="subtle" icon={<CheckCircle2 size={15} />} onClick={() => setDialog('complete')}>
-                {t('Complete', 'Terminer')}
-              </Button>
-            ) : null}
             <ActionMenu
-              size="md"
+              variant="ghost"
               items={[
-                { label: t('Set the stage by hand…', "Définir l'étape à la main…"), onClick: () => setDialog('stage') },
-                view.stageIsOverride && { label: t('Clear the manual stage', "Annuler l'étape manuelle"), icon: <RotateCcw size={14} />, onClick: () => quick(() => clearStageOverride(store, deal, { source: 'deal-workspace' }), t('Back to the automatic stage', "Retour à l'étape automatique")) },
-                !deal.archived && !completion.ok && { label: t('Complete with waivers…', 'Terminer avec dispenses…'), icon: <CheckCircle2 size={14} />, onClick: () => setDialog('complete') },
+                !deal.archived && { label: completion.ok ? t('Complete the deal…', "Terminer l'affaire…") : t('Complete with waivers…', 'Terminer avec dispenses…'), icon: <CheckCircle2 size={14} />, onClick: () => setDialog('complete') },
+                { label: t('Set the stage by hand…', "Définir l'étape à la main…"), icon: <Flag size={14} />, onClick: () => setDialog('stage') },
+                view.stageIsOverride && { label: t('Back to the automatic stage', "Revenir à l'étape calculée"), icon: <RotateCcw size={14} />, onClick: () => quick(() => clearStageOverride(store, deal, { source: 'deal-workspace' }), t('Back to the automatic stage', "Retour à l'étape automatique")) },
                 deal.commercial_status !== 'disputed' && { label: t('Mark disputed…', 'Marquer en litige…'), icon: <Gavel size={14} />, onClick: () => setDialog('dispute') },
-                deal.commercial_status !== 'cancelled' && { label: t('Cancel the deal…', "Annuler l'affaire…"), icon: <XCircle size={14} />, tone: 'danger' as const, onClick: () => setDialog('cancel') },
                 closed && { label: t('Back to "agreement reached"', 'Revenir à « accord conclu »'), icon: <RotateCcw size={14} />, onClick: () => quick(() => setCommercialStatus(store, deal, 'agreement_reached', 'Reopened', { source: 'deal-workspace' }), t('Deal reopened', 'Affaire rouverte')) },
                 deal.archived
                   ? { label: t('Restore from archive', "Restaurer depuis l'archive"), icon: <RotateCcw size={14} />, onClick: () => quick(() => restoreDeal(store, deal, { source: 'deal-workspace' }), t('Deal restored', 'Affaire restaurée')) }
                   : { label: t('Archive…', 'Archiver…'), icon: <Archive size={14} />, onClick: () => setDialog('archive') },
+                deal.commercial_status !== 'cancelled' && { label: t('Cancel the deal…', "Annuler l'affaire…"), icon: <XCircle size={14} />, tone: 'danger' as const, onClick: () => setDialog('cancel') },
               ]}
             />
+            <Button variant="primary" className="max-sm:order-first max-sm:mb-1 max-sm:h-11 max-sm:w-full sm:ml-2" icon={<MessageSquare size={15} />} onClick={() => openComposer({ task: view.nextTask, kind: (view.nextTask?.message_kind as never) ?? null })}>
+              {t('Prepare follow-up', 'Préparer une relance')}
+            </Button>
           </div>
         </div>
-        {view.stageIsOverride ? (
-          <Notice
-            tone="wait"
-            title={t(`Stage set by hand: ${label(ExecutionStage, view.stage, 'en')}`, `Étape définie à la main : ${label(ExecutionStage, view.stage, 'fr')}`)}
-            action={
-              <Button size="sm" icon={<RotateCcw size={13} />} onClick={() => quick(() => clearStageOverride(store, deal, { source: 'deal-workspace' }), t('Back to the automatic stage', "Retour à l'étape automatique"))}>
-                {t('Clear', 'Annuler')}
-              </Button>
-            }
-          >
-            {deal.stage_override_reason}
-          </Notice>
-        ) : null}
+
         {closed ? (
           <Notice tone={deal.commercial_status === 'disputed' ? 'alert' : 'na'} title={label(CommercialStatus, deal.commercial_status, lang)}>
             {closedReason ?? t('No reason recorded.', 'Aucun motif enregistré.')}
           </Notice>
         ) : null}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-[var(--radius-card)] border border-line bg-surface px-3.5 py-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          <Fact label={t('Agreement', 'Accord')}>{deal.agreement_date ? fmtDate(deal.agreement_date, lang) : null}</Fact>
-          <Fact label={t('Expected shipment', 'Expédition prévue')}>{deal.expected_shipment_date ? fmtDate(deal.expected_shipment_date, lang) : null}</Fact>
-          <Fact label={t('ETD', 'ETD')}>{etd ? fmtDate(etd, lang) : null}</Fact>
-          <Fact label={t('ETA', 'ETA')}>{view.latestEta ? `${fmtDate(view.latestEta, lang)} · ${fmtRelative(view.latestEta, today, lang)}` : null}</Fact>
-          <Fact label={t('Next deadline', 'Prochaine échéance')}>
-            {nextDue ? (
-              <span className={cx(view.overdueTasks ? 'font-medium text-alert' : '')}>
-                {fmtDate(nextDue, lang)} · {fmtRelative(nextDue, today, lang)}
-              </span>
-            ) : null}
-          </Fact>
-          <Fact label={t('Last activity', 'Dernière activité')}>{view.lastActivity ? fmtRelative(view.lastActivity, today, lang) : null}</Fact>
+
+        <div className="grid grid-cols-1 items-stretch gap-x-12 gap-y-6 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="flex flex-col lg:pt-5">
+            <h2 className="mb-5 text-[13px] font-medium text-muted">{t('Where the deal stands', "Où en est l'affaire")}</h2>
+            <DealRoute view={view} onOpen={(k) => goTo(TRACK_TAB[k])} />
+          </div>
+          <NextActionCard view={view} openComposer={openComposer} onOthers={() => goTo('tasks')} onComplete={() => setDialog('complete')} />
         </div>
-      </div>
+      </header>
 
-      {/* Tracks */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {TRACK_ORDER.map((k) => {
-          const c = view.tracks[k];
-          const extra = [l(c.detail), c.date && !l(c.label).includes(c.date) ? fmtDate(c.date, lang, { withYear: false }) : null].filter(Boolean).join(' · ');
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => goTo(TRACK_TAB[k])}
-              className={cx('flex min-w-0 flex-col items-start gap-1 rounded-lg border bg-surface px-2.5 py-2 text-left transition-colors hover:border-line-strong', c.state === 'attention' ? 'border-alert/40' : 'border-line')}
-            >
-              <span className="text-[11.5px] font-medium text-muted">{l(TRACK_LABELS[k])}</span>
-              <TrackPill cell={c} compact />
-              {extra ? <span className="line-clamp-2 text-[11.5px] text-muted">{extra}</span> : null}
-            </button>
-          );
-        })}
-      </div>
-
-      <Tabs tabs={tabs} value={tab} onChange={goTo} />
-
-      <div className="min-w-0">
-        {tab === 'overview' ? <OverviewTab {...props} /> : null}
-        {tab === 'contracts' ? <ContractsTab {...props} /> : null}
-        {tab === 'booking' ? <BookingTab {...props} /> : null}
-        {tab === 'shipments' ? <ShipmentsTab {...props} /> : null}
-        {tab === 'documents' ? <DocumentsTab {...props} /> : null}
-        {tab === 'payments' ? <PaymentsTab {...props} /> : null}
-        {tab === 'communications' ? <CommunicationsTab {...props} /> : null}
-        {tab === 'tasks' ? <TasksTab {...props} /> : null}
-        {tab === 'activity' ? <ActivityTab {...props} /> : null}
+      <div className="flex min-w-0 flex-col gap-7">
+        <Tabs tabs={tabs} value={tab} onChange={goTo} />
+        <div className="min-w-0">
+          {tab === 'overview' ? <OverviewTab {...props} /> : null}
+          {tab === 'contracts' ? (
+            <div className="flex flex-col gap-12">
+              <ContractsTab {...props} />
+              <BookingTab {...props} />
+            </div>
+          ) : null}
+          {tab === 'shipping' ? (
+            <div className="flex flex-col gap-12">
+              <ShipmentsTab {...props} />
+              <DocumentsTab {...props} />
+            </div>
+          ) : null}
+          {tab === 'money' ? <MoneyTab {...props} /> : null}
+          {tab === 'history' ? <HistoryTab {...props} initialFilter={resolved.history ?? 'all'} /> : null}
+        </div>
       </div>
 
       {composer ? <FollowUpComposer open onClose={() => setComposer(null)} deal={deal} task={composer.task ?? null} kind={composer.kind ?? null} companyId={composer.companyId ?? null} /> : null}

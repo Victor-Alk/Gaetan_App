@@ -53,7 +53,7 @@ export type Ops = {
   extractionCache: Record<string, string>;
   /** Demo-only switches to rehearse outages (Settings → Reliability). */
   simulateOutage: Record<ServiceName, boolean>;
-  /** Demo-only: whether the e-mail sample inbox has been "synchronised". */
+  /** Gmail history id of the last import (own workspace), so the next import only fetches new messages. */
   emailCursor: string | null;
 };
 

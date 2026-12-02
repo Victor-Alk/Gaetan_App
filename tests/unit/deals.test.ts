@@ -19,6 +19,7 @@ import { buildIndex } from '@/lib/engine/dbIndex';
 import { allDealViews } from '@/lib/engine/workflow';
 import { readSettings } from '@/lib/settings';
 import { TradeStore } from '@/lib/store/store';
+import { resolveTab } from '@/components/deals/workspace/types';
 
 const TODAY = '2026-12-01';
 
@@ -274,6 +275,22 @@ describe('cross-document consistency', () => {
     const groups = dealConsistency(index, ref(34).deal_id);
     const net = groups[0].checks.find((c) => c.key === 'net_weight_kg')!;
     expect(net.status).toBe('insufficient');
+  });
+});
+
+describe('deal page tabs', () => {
+  it('opens the five tabs and maps the keys of the earlier page to them', () => {
+    expect(resolveTab(null)).toEqual({ tab: 'overview' });
+    expect(resolveTab('money')).toEqual({ tab: 'money' });
+    expect(resolveTab('contracts').tab).toBe('contracts');
+    expect(resolveTab('booking')).toEqual({ tab: 'contracts', anchor: 'deal-booking' });
+    expect(resolveTab('shipments').tab).toBe('shipping');
+    expect(resolveTab('documents')).toEqual({ tab: 'shipping', anchor: 'deal-documents' });
+    expect(resolveTab('payments').tab).toBe('money');
+    expect(resolveTab('communications')).toEqual({ tab: 'history', history: 'comms' });
+    expect(resolveTab('activity').tab).toBe('history');
+    expect(resolveTab('tasks')).toEqual({ tab: 'overview', anchor: 'deal-tasks' });
+    expect(resolveTab('nonsense')).toEqual({ tab: 'overview' });
   });
 });
 

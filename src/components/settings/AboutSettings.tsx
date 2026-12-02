@@ -1,6 +1,6 @@
 'use client';
 import pkg from '../../../package.json';
-import { Badge } from '@/components/ui/ui';
+import { Badge, Dot } from '@/components/ui/ui';
 import { useT } from '@/lib/i18n';
 import { Section } from './shared';
 
@@ -30,38 +30,44 @@ export function AboutSettings() {
     t('Anthropic key kept encrypted on the server', 'Clé Anthropic conservée chiffrée sur le serveur'),
   ];
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       <Section title="TradeDesk">
-        <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-ink">
           <span>
-            {t('Version', 'Version')} <span className="font-mono">{pkg.version}</span>
+            {t('Version', 'Version')} <span className="font-tabular">{pkg.version}</span>
           </span>
-          <Badge tone="info">{t('Browser-only version', 'Version navigateur')}</Badge>
+          <Badge tone="neutral">{t('Browser-only version', 'Version navigateur')}</Badge>
         </div>
-        <p className="mt-2 text-[13px] text-muted">{t('Commodity trade management for raw cashew nuts, kernels, CNSL and other commodities. Everything runs in your browser; nothing is sent anywhere unless you allow AI extraction.', 'Gestion du négoce de noix de cajou brutes, amandes, CNSL et autres marchandises. Tout fonctionne dans votre navigateur ; rien n’est envoyé ailleurs sauf si vous autorisez l’extraction IA.')}</p>
+        <p className="mt-2 max-w-[68ch] text-[13.5px] leading-snug text-muted">{t('Commodity trade management for raw cashew nuts, kernels, CNSL and other commodities. Everything runs in your browser; nothing is sent anywhere unless you allow AI extraction.', 'Gestion du négoce de noix de cajou brutes, amandes, CNSL et autres marchandises. Tout fonctionne dans votre navigateur ; rien n’est envoyé ailleurs sauf si vous autorisez l’extraction IA.')}</p>
       </Section>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Section title={t('Available now', 'Disponible')}>
-          <ul className="list-disc space-y-1 pl-5 text-[13px]">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8">
+        <Section title={t('Available now', 'Disponible')} bare>
+          <ul className="flex flex-col gap-2 text-[13.5px] text-ink-2">
             {done.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d} className="flex items-start gap-2.5">
+                <Dot tone="ok" className="mt-[7px]" />
+                <span>{d}</span>
+              </li>
             ))}
           </ul>
         </Section>
-        <Section title={t('With the server-hosted version', 'Avec la version hébergée')}>
-          <ul className="list-disc space-y-1 pl-5 text-[13px]">
+        <Section title={t('With the server-hosted version', 'Avec la version hébergée')} bare>
+          <ul className="flex flex-col gap-2 text-[13.5px] text-ink-2">
             {planned.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d} className="flex items-start gap-2.5">
+                <Dot tone="na" className="mt-[7px]" />
+                <span>{d}</span>
+              </li>
             ))}
           </ul>
         </Section>
       </div>
-      <Section title={t('Documentation (in the project repository)', 'Documentation (dans le dépôt du projet)')}>
-        <ul className="space-y-1.5 text-[13px]">
+      <Section title={t('Documentation', 'Documentation')} description={t('In the project repository.', 'Dans le dépôt du projet.')}>
+        <ul className="flex flex-col divide-y divide-line text-[13.5px]">
           {DOCS.map((d) => (
-            <li key={d.file} className="flex flex-col sm:flex-row sm:gap-3">
-              <span className="w-48 shrink-0 font-mono text-[12.5px] text-accent">{d.file}</span>
-              <span className="text-muted">{lang === 'fr' ? d.fr : d.en}</span>
+            <li key={d.file} className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
+              <span className="shrink-0 font-mono text-[12.5px] text-accent sm:w-48">{d.file}</span>
+              <span className="text-ink-2">{lang === 'fr' ? d.fr : d.en}</span>
             </li>
           ))}
         </ul>

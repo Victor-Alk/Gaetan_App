@@ -1,18 +1,17 @@
 'use client';
 /**
- * Read-only feeds of the overview: recent developments grouped per deal, and dated events
- * (deadlines, calendar agenda rows).
+ * Read-only feeds: "Ce qui a changé" (recent developments from the activity log, as a short
+ * timeline) and dated calendar events (agenda rows).
  */
 import Link from 'next/link';
 import { Actor, label } from '@/lib/domain/enums';
 import type { CalendarEvent } from '@/lib/engine/calendar';
 import { EVENT_TYPES } from '@/lib/engine/calendar';
-import { groupByDeal, type Development } from '@/lib/engine/developments';
+import type { Development } from '@/lib/engine/developments';
 import { fmtDate, fmtDateTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { routes } from '@/lib/routes';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { Badge, cx, Dot, EmptyState, type Tone } from '../ui/ui';
+import { cx, Dot, TONE_DOT, type Tone } from '../ui/ui';
 
 const TYPE_LABEL = new Map(EVENT_TYPES.map((e) => [e.type, e.label]));
 
@@ -31,42 +30,37 @@ export function eventTone(e: CalendarEvent): Tone {
   }
 }
 
-export function EventTypeBadge({ e }: { e: CalendarEvent }) {
-  const { l } = useT();
-  const lab = TYPE_LABEL.get(e.type);
-  return <Badge tone={e.type === 'holiday' ? 'na' : 'neutral'}>{lab ? l(lab) : e.type}</Badge>;
-}
-
-/** One dated event: date, what, which deal; red when overdue. */
+/** One dated event: what, which kind and which deal; red when overdue. */
 export function EventRow({ e, showDate = true }: { e: CalendarEvent; showDate?: boolean }) {
   const { t, l, lang } = useT();
   const { today } = useWorkspace();
   const tone = eventTone(e);
+  const kind = TYPE_LABEL.get(e.type);
   const body = (
-    <div className={cx('flex items-start gap-2.5 py-2', e.nonWorking && 'opacity-80')}>
+    <div className={cx('flex items-start gap-3 py-2.5', e.nonWorking && e.type !== 'holiday' && 'opacity-80')}>
       {showDate ? (
         <div className="w-[52px] shrink-0 text-right leading-tight">
-          <div className={cx('font-tabular text-[12.5px] font-semibold', tone === 'alert' ? 'text-alert' : e.date === today ? 'text-wait' : 'text-ink')}>{fmtDate(e.date, lang, { withYear: false })}</div>
-          <div className="text-[11px] capitalize text-muted">{new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${e.date}T00:00:00Z`))}</div>
+          <div className={cx('font-tabular text-[13px] font-semibold', tone === 'alert' ? 'text-alert' : e.date === today ? 'text-accent' : 'text-ink')}>{fmtDate(e.date, lang, { withYear: false })}</div>
+          <div className="text-[11.5px] text-muted">{new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${e.date}T00:00:00Z`))}</div>
         </div>
       ) : null}
-      <Dot tone={tone} className="mt-[6px]" />
+      <Dot tone={tone} className="mt-[7px]" />
       <div className="min-w-0 flex-1">
-        <div className={cx('text-[13px] leading-snug', e.status === 'done' ? 'text-muted' : 'text-ink')}>
+        <div className={cx('text-[14px] leading-snug', e.status === 'done' ? 'text-muted' : 'text-ink')}>
           {l(e.title)}
-          {e.status === 'overdue' ? <span className="ml-1.5 text-[12px] font-medium text-alert">{t('overdue', 'en retard')}</span> : null}
-          {e.actual ? <span className="ml-1.5 text-[12px] text-ok">{t('recorded', 'enregistré')}</span> : null}
+          {e.status === 'overdue' ? <span className="ml-2 text-[13px] font-medium text-alert">{t('overdue', 'en retard')}</span> : null}
+          {e.actual ? <span className="ml-2 text-[13px] text-ok">{t('recorded', 'enregistré')}</span> : null}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted">
-          <EventTypeBadge e={e} />
-          {e.dealRef && !e.title.en.includes(e.dealRef) ? <span className="font-mono">{e.dealRef}</span> : null}
-          {e.detail && l(e.detail) ? <span className="truncate">{l(e.detail)}</span> : null}
+        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] text-muted">
+          {kind ? <span>{l(kind)}</span> : null}
+          {e.dealRef && !e.title.en.includes(e.dealRef) ? <span className="text-ink-2">{e.dealRef}</span> : null}
+          {e.detail && l(e.detail) ? <span className="min-w-0 truncate">{l(e.detail)}</span> : null}
         </div>
       </div>
     </div>
   );
   return e.href ? (
-    <Link href={e.href} className="block rounded-md hover:bg-[#f8faf7]">
+    <Link href={e.href} className="-mx-2 block rounded-[var(--radius-control)] px-2 hover:bg-canvas">
       {body}
     </Link>
   ) : (
@@ -74,63 +68,43 @@ export function EventRow({ e, showDate = true }: { e: CalendarEvent; showDate?: 
   );
 }
 
-export function EventList({ events, empty }: { events: CalendarEvent[]; empty: string }) {
-  if (!events.length) return <EmptyState title={empty} />;
-  return (
-    <div className="-my-1 divide-y divide-line">
-      {events.map((e) => (
-        <EventRow key={e.id} e={e} />
-      ))}
-    </div>
-  );
-}
+const DEV_TONE: Record<Development['tone'], Tone> = { ok: 'ok', wait: 'wait', alert: 'alert', info: 'info', neutral: 'na' };
 
-/** Recent developments grouped per deal, newest first. */
-export function DevelopmentFeed({ devs, sinceLabel }: { devs: Development[]; sinceLabel: string }) {
-  const { index } = useWorkspace();
+/** "Ce qui a changé": newest first, one line each, the time on the left. */
+export function ChangeTimeline({ devs, max = 6 }: { devs: Development[]; max?: number }) {
+  const { index, today } = useWorkspace();
   const { t, l, lang } = useT();
-  if (!devs.length) return <EmptyState title={t('Nothing new since the previous working day', 'Rien de nouveau depuis le dernier jour ouvré')}>{sinceLabel}</EmptyState>;
-  const groups = groupByDeal(devs, index);
+  if (!devs.length) return <p className="text-[13.5px] text-muted">{t('Nothing new since the previous working day.', 'Rien de nouveau depuis le dernier jour ouvré.')}</p>;
+  const when = (iso: string) =>
+    iso.slice(0, 10) === today ? new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(iso)) : fmtDate(iso, lang, { withYear: false });
   return (
-    <div className="flex flex-col gap-3">
-      {groups.map((g) => (
-        <div key={g.dealId ?? 'none'}>
-          <div className="mb-1 flex items-center gap-2">
-            {g.dealId ? (
-              <Link href={routes.deal(g.dealId)} className="font-mono text-[12.5px] font-semibold text-ink hover:text-accent hover:underline">
-                {g.dealReference}
-              </Link>
-            ) : (
-              <span className="text-[12.5px] font-semibold text-ink-2">{t('Not linked to a deal yet', 'Pas encore rattaché à une affaire')}</span>
-            )}
-            <span className="text-[11.5px] text-muted">{g.items.length}</span>
-          </div>
-          <ul className="flex flex-col gap-1 border-l border-line pl-3">
-            {g.items.map((d) => {
-              const inner = (
-                <>
-                  <Dot tone={d.tone === 'neutral' ? 'na' : d.tone} className="mt-[6px]" />
-                  <span className="min-w-0 flex-1 text-[12.5px] text-ink-2">{l(d.text)}</span>
-                  <span className="shrink-0 whitespace-nowrap text-[11px] text-faint" title={`${label(Actor, d.actor, lang)} · ${fmtDateTime(d.at, lang)}`}>
-                    {label(Actor, d.actor, lang)} · {fmtDate(d.at, lang, { withYear: false })}
-                  </span>
-                </>
-              );
-              return (
-                <li key={d.key}>
-                  {d.href ? (
-                    <Link href={d.href} className="flex items-start gap-2 rounded hover:bg-[#f8faf7]">
-                      {inner}
-                    </Link>
-                  ) : (
-                    <div className="flex items-start gap-2">{inner}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </div>
+    <ol className="relative">
+      {devs.slice(0, max).map((d, i, all) => {
+        const ref = d.dealId ? index.deals.get(d.dealId)?.deal_reference : null;
+        const text = l(d.text);
+        return (
+          <li key={d.key} className="relative grid grid-cols-[52px_16px_minmax(0,1fr)] gap-x-2.5">
+            <time dateTime={d.at} title={`${fmtDateTime(d.at, lang)}, ${label(Actor, d.actor, lang).toLowerCase()}`} className="pt-[9px] text-right font-tabular text-[12.5px] text-muted">
+              {when(d.at)}
+            </time>
+            <span className="relative flex justify-center" aria-hidden>
+              {i < all.length - 1 ? <span className="absolute bottom-0 top-[22px] w-px bg-line-strong" /> : null}
+              {i > 0 ? <span className="absolute top-0 h-[12px] w-px bg-line-strong" /> : null}
+              <span className={cx('relative mt-[13px] size-[9px] rounded-full ring-[3px] ring-canvas', TONE_DOT[DEV_TONE[d.tone]])} />
+            </span>
+            <div className="min-w-0 py-2">
+              {d.href ? (
+                <Link href={d.href} className="line-clamp-2 text-[14px] leading-snug text-ink hover:text-accent">
+                  {text}
+                </Link>
+              ) : (
+                <span className="line-clamp-2 text-[14px] leading-snug text-ink">{text}</span>
+              )}
+              {ref && !text.includes(ref) ? <span className="text-[13px] text-muted">{ref}</span> : null}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

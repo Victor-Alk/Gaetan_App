@@ -1,15 +1,26 @@
 'use client';
-import { ArrowLeft, Check, CheckCheck, FilePlus2, Info, RefreshCw, ShieldAlert, Ban, XCircle } from 'lucide-react';
+/**
+ * Review of one read document. The document on the left; on the right a short sequence:
+ *  1. what it is (type, stage), 2. which deal (one sentence, reasons on demand, picker),
+ *  3. what will change (grouped by record, read value against recorded value), and the decision
+ *  bar kept at the bottom of the screen. On phones the document folds behind "Voir le document".
+ *
+ * In his own workspace with Google configured, an approved document is then filed in Google Drive
+ * (GoogleProvider.fileDocument: now when connected, otherwise at the next connection). Drive
+ * errors only show as a toast: they never undo or block the approval.
+ */
+import { ArrowLeft, Ban, Check, CheckCheck, ChevronDown, FilePlus2, FileText, Info, Pencil, RefreshCw, TextQuote, ShieldAlert, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState, type ReactNode } from 'react';
 import { DocumentViewer } from '@/components/documents/DocumentViewer';
 import { EVENT_LABELS, TARGET_LABELS, fieldLabel, isDateField, isEditableField } from '@/components/documents/labels';
 import { AiStatusLine, MatchBadge, WarningList, useFieldDisplay } from '@/components/documents/parts';
+import { useGoogle } from '@/components/google/GoogleProvider';
 import { translateError, translateNote } from '@/components/documents/translate';
 import { SelectField, TextArea } from '@/components/ui/fields';
 import { Modal, useToast } from '@/components/ui/overlay';
-import { Badge, Button, Card, EmptyState, PageHeader, SectionTitle, cx } from '@/components/ui/ui';
+import { Badge, Button, Card, EmptyState, cx } from '@/components/ui/ui';
 import { Actor, DocumentStage, DocumentType, ReviewStatus, label, type DocumentType as DocType } from '@/lib/domain/enums';
 import type { ExtractionReview, ProposedField, TradeDocument } from '@/lib/domain/schemas';
 import { fmtDate, fmtDateTime } from '@/lib/format';
@@ -37,7 +48,7 @@ function ReviewScreen() {
   const doc = review?.document_id ? (index.documents.get(review.document_id) ?? null) : null;
   if (!review) {
     return (
-      <EmptyState title={t('This review was not found', 'Cette vérification est introuvable')} action={<Link href={routes.inbox()} className="text-[13px] font-medium text-accent hover:underline">{t('Back to the inbox', 'Retour à la boîte de réception')}</Link>}>
+      <EmptyState title={<h1>{t('This review was not found', 'Cette vérification est introuvable')}</h1>} action={<Link href={routes.inbox()} className="text-[13px] font-medium text-accent hover:underline">{t('Back to the documents to check', 'Retour aux documents à traiter')}</Link>}>
         {t('It may belong to another workspace.', 'Elle appartient peut-être à un autre espace.')}
       </EmptyState>
     );
@@ -46,27 +57,49 @@ function ReviewScreen() {
   return <Review key={`${review.extraction_id}|${review.extraction_date}|${review.review_status}`} review={review} doc={doc} />;
 }
 
-function recordTitle(f: ProposedField, ctx: ReturnType<typeof useWorkspace>, lang: 'en' | 'fr', reviewDocId: string | null): string | null {
+/** Name of the record a group of fields belongs to ("Réservation DMB-260034", "Paiement à créer"). */
+function recordTitle(f: ProposedField, ctx: ReturnType<typeof useWorkspace>, t: (en: string, fr: string) => string, lang: 'en' | 'fr', reviewDocId: string | null): string | null {
   const { recordId, newKey } = splitField(f.field);
   const { index, db } = ctx;
-  if (newKey) return lang === 'fr' ? `nouveau${newKey !== 'payment' ? ` · ${newKey}` : ''}` : `new${newKey !== 'payment' ? ` · ${newKey}` : ''}`;
-  if (!recordId) return f.target === 'document' ? (lang === 'fr' ? 'ce document' : 'this document') : f.target === 'deal' ? null : lang === 'fr' ? 'nouveau' : 'new';
+  if (newKey) return t('to create', 'à créer');
+  if (!recordId) return f.target === 'document' ? t('this document', 'ce document') : f.target === 'deal' ? null : t('to create', 'à créer');
   if (f.target === 'document' && recordId !== reviewDocId) {
     const d = index.documents.get(recordId);
-    return d ? `${label(DocumentType, d.document_type, lang)}${d.document_reference ? ` ${d.document_reference}` : ''} · v${d.document_version}` : recordId;
+    return d ? `${label(DocumentType, d.document_type, lang).toLowerCase()}${d.document_reference ? ` ${d.document_reference}` : ''}, version ${d.document_version}` : recordId;
   }
-  if (f.target === 'booking') return index.bookings.get(recordId)?.booking_reference ?? (lang === 'fr' ? 'réservation demandée' : 'requested booking');
+  if (f.target === 'booking') return index.bookings.get(recordId)?.booking_reference ?? t('requested', 'demandée');
   if (f.target === 'shipment') return index.shipments.get(recordId)?.shipment_reference ?? recordId;
   if (f.target === 'contract') {
     const c = index.contracts.get(recordId);
-    return c ? `${c.contract_reference ?? ''} v${c.version_number}` : recordId;
+    return c ? `${c.contract_reference ?? ''}, version ${c.version_number}` : recordId;
   }
   if (f.target === 'container') return db.containers.find((c) => c.container_id === recordId)?.container_number ?? recordId;
   if (f.target === 'payment') {
     const p = index.payments.get(recordId);
-    return p ? `${p.payment_direction === 'incoming' ? (lang === 'fr' ? 'à recevoir' : 'incoming') : lang === 'fr' ? 'à payer' : 'outgoing'} · ${p.currency ?? ''} ${p.amount_due ?? ''}` : recordId;
+    return p ? `${p.payment_direction === 'incoming' ? t('to receive', 'à recevoir') : t('to pay', 'à payer')}, ${p.currency ?? ''} ${p.amount_due ?? ''}` : recordId;
   }
   return null;
+}
+
+/** Deal names often start with the reference; keep what follows it. */
+function dealSubtitle(ref: string, name: string | null | undefined): string {
+  if (!name) return '';
+  return name.startsWith(ref) ? name.slice(ref.length).replace(/^\s*[-–—:]\s*/, '') : name;
+}
+
+function Step({ n, title, aside, children }: { n: number; title: ReactNode; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="min-w-0">
+      <header className="mb-3 flex items-center gap-3">
+        <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white font-tabular">
+          {n}
+        </span>
+        <h2 className="min-w-0 flex-1 text-heading font-semibold text-ink">{title}</h2>
+        {aside ? <div className="shrink-0">{aside}</div> : null}
+      </header>
+      <div className="sm:pl-9">{children}</div>
+    </section>
+  );
 }
 
 function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument | null }) {
@@ -75,7 +108,8 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
   const { index, db, settings, store, today, views } = ws;
   const router = useRouter();
   const toast = useToast();
-  const pipeline = usePipeline();
+  const google = useGoogle();
+  const pipeline = usePipeline({ drive: google.drive });
   const show = useFieldDisplay();
   const pending = review.review_status === 'pending';
   const fields = review.proposed_fields;
@@ -87,6 +121,10 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
   const [busy, setBusy] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [showDoc, setShowDoc] = useState(false);
+  const [changeDeal, setChangeDeal] = useState(false);
+  // When the match is not sure, the reasons help the choice: show them from the start.
+  const [reasonsOpen] = useState(review.match_level !== 'strong');
 
   const hasDealFields = fields.some((f) => f.target === 'deal' && f.field === 'deal_reference');
   const proposedRef = fields.find((f) => f.target === 'deal' && f.field === 'deal_reference')?.value as string | undefined;
@@ -130,7 +168,9 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
       );
       const n = res.applied.length + res.created.length;
       toast(t(`Saved: ${n} change(s) recorded.`, `Enregistré : ${n} modification(s).`), 'ok');
-      for (const w of res.warnings) toast(w, 'wait');
+      for (const w of res.warnings) toast(translateNote(w, lang), 'wait');
+      // Filing in Drive runs after the approval is saved; its errors never undo it.
+      if (res.documentId) google.fileDocument(res.documentId);
       if (res.dealId) router.push(routes.deal(res.dealId));
     } catch (e) {
       fail(e);
@@ -164,6 +204,16 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
       return n;
     });
 
+  const unrelated = () => {
+    try {
+      markUnrelated(store, review.extraction_id, null, ctx);
+      toast(t('Marked unrelated.', 'Marqué non pertinent.'), 'ok');
+      router.push(routes.inbox());
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   const decision = useMemo(() => {
     try {
       return review.reviewer_decision ? (JSON.parse(review.reviewer_decision) as { action?: string; applied?: unknown[]; created?: unknown[]; approved_documents?: { document_type: string; reference: string | null; version: number }[]; reason?: string }) : null;
@@ -174,56 +224,96 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
 
   const safeCount = fields.filter((f) => isSafeField(f) && !(f.target === 'deal' && hasDealFields)).length;
   const openDeals = views.map((v) => v.deal).sort((a, b) => b.deal_reference.localeCompare(a.deal_reference));
+  const event = review.commercial_event && EVENT_LABELS[review.commercial_event] ? l(EVENT_LABELS[review.commercial_event]) : null;
+  const statusTone = pending ? 'wait' : review.review_status === 'rejected' || review.review_status === 'unrelated' ? 'na' : 'ok';
+  const reading = review.model_version === 'deterministic' ? t('text reading', 'lecture du texte') : t(`text and AI reading (${review.model_version.replace('deterministic+', '')})`, `lecture du texte et IA (${review.model_version.replace('deterministic+', '')})`);
+
+  // One sentence that explains the match.
+  const choseOther = !!dealId && dealId !== review.proposed_deal_id;
+  const matchSentence = choseOther
+    ? t('You chose this deal. TradeDesk reads the document again for it.', 'Vous avez choisi cette affaire. TradeDesk relit le document pour elle.')
+    : review.match_level === 'strong' && deal
+      ? t('A reference written in the document identifies this deal.', 'Une référence écrite dans le document identifie cette affaire.')
+      : review.match_level === 'probable' && deal
+        ? t('Chosen from company and quantity clues only: confirm it is the right deal.', 'Choisie d’après la société et la quantité seulement : confirmez que c’est la bonne affaire.')
+        : review.match_level === 'multiple'
+          ? t(`Choose the deal: the document could belong to ${candidates.length || 'several'} deals.`, `Choisissez l’affaire : le document peut appartenir à ${candidates.length || 'plusieurs'} affaires.`)
+          : hasDealFields
+            ? t(`No existing deal matches. TradeDesk proposes a new deal ${proposedRef ?? ''}.`, `Aucune affaire existante ne correspond. TradeDesk propose une nouvelle affaire ${proposedRef ?? ''}.`)
+            : t('Choose the deal this document belongs to, or create one.', 'Choisissez l’affaire de ce document, ou créez-en une.');
+  const showCandidates = pending && (candidates.length > 1 || (review.match_level !== 'strong' && candidates.length > 0));
+  const showPicker = pending && (review.match_level !== 'strong' || !deal || changeDeal);
+  const canCreate = pending && (!deal || review.match_level === 'none' || review.match_level === 'multiple');
+
+  const secondary = (
+    <>
+      <Button size="sm" variant="ghost" icon={<XCircle size={14} />} disabled={!!busy} onClick={() => setRejectOpen(true)}>
+        {t('Reject', 'Rejeter')}
+      </Button>
+      <Button size="sm" variant="ghost" icon={<Ban size={14} />} disabled={!!busy} onClick={unrelated} title={t('Not related to my business', 'Sans rapport avec mon activité')}>
+        {t('Unrelated', 'Sans rapport')}
+      </Button>
+    </>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <Link href={routes.inbox()} className="mb-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-muted hover:text-ink">
-          <ArrowLeft size={14} />
-          {t('Inbox', 'Boîte de réception')}
+    <div className="flex flex-col gap-6">
+      <header className="min-w-0">
+        <Link href={routes.inbox()} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink">
+          <ArrowLeft size={15} />
+          {t('Documents to check', 'Documents à traiter')}
         </Link>
-        <PageHeader
-          eyebrow={t('Document review', 'Vérification du document')}
-          title={doc?.original_filename ?? label(DocumentType, review.document_type, lang)}
-          subtitle={
-            <span className="inline-flex flex-wrap items-center gap-1.5">
-              <Badge tone={pending ? 'wait' : review.review_status === 'rejected' || review.review_status === 'unrelated' ? 'na' : 'ok'}>{label(ReviewStatus, review.review_status, lang)}</Badge>
-              {review.commercial_event && EVENT_LABELS[review.commercial_event] ? <Badge tone="info">{l(EVENT_LABELS[review.commercial_event])}</Badge> : null}
-              <span>{t('Read on', 'Lu le')} {fmtDateTime(review.extraction_date, lang)}</span>
-              <span>· {review.model_version === 'deterministic' ? t('text reading', 'lecture du texte') : t(`text + AI (${review.model_version.replace('deterministic+', '')})`, `texte + IA (${review.model_version.replace('deterministic+', '')})`)}</span>
-            </span>
-          }
-        />
-      </div>
+        <h1 className="break-words text-title font-semibold tracking-[-0.01em] text-ink">{doc?.original_filename ?? label(DocumentType, review.document_type, lang)}</h1>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted">
+          <Badge tone={statusTone}>{label(ReviewStatus, review.review_status, lang)}</Badge>
+          <span>{t(`Read on ${fmtDateTime(review.extraction_date, lang)}, ${reading}`, `Lu le ${fmtDateTime(review.extraction_date, lang)}, ${reading}`)}</span>
+        </p>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* ---------------------------------------------------------- viewer */}
-        <div className="lg:sticky lg:top-[72px] lg:self-start">
-          {doc ? (
-            <DocumentViewer document={doc} height="min(78vh, 900px)" />
-          ) : (
-            <Card>
-              <p className="text-[13px] text-muted">{t('Demonstration record: no file attached', 'Enregistrement de démonstration : aucun fichier joint')}</p>
-            </Card>
-          )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
+        {/* ---------------------------------------------------------- the document */}
+        <div className="min-w-0 lg:sticky lg:top-[80px] lg:self-start">
+          <button
+            type="button"
+            onClick={() => setShowDoc((v) => !v)}
+            aria-expanded={showDoc}
+            className="flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] lg:hidden"
+          >
+            <FileText size={18} className="shrink-0 text-accent" />
+            <span className="flex-1 text-[14px] font-medium text-ink">{showDoc ? t('Hide the document', 'Masquer le document') : t('See the document', 'Voir le document')}</span>
+            <ChevronDown size={18} className={cx('shrink-0 text-muted transition-transform', showDoc && 'rotate-180')} />
+          </button>
+          <div className={cx(showDoc ? 'mt-3 block' : 'hidden', 'lg:mt-0 lg:block')}>
+            {doc ? (
+              <DocumentViewer document={doc} height="min(calc(100vh - 112px), 960px)" />
+            ) : (
+              <div className="rounded-[var(--radius-card)] bg-sunken/70 px-4 py-6 text-center text-[13px] text-muted">{t('Demonstration record: no file attached', 'Enregistrement de démonstration : aucun fichier joint')}</div>
+            )}
+          </div>
         </div>
 
-        {/* ---------------------------------------------------------- proposals */}
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* ---------------------------------------------------------- the sequence */}
+        <div className="flex min-w-0 flex-col gap-9">
           {review.injection_warnings.length ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-alert">
-                <ShieldAlert size={16} />
+            <div className="flex flex-col gap-2.5 rounded-[var(--radius-card)] bg-alert-soft px-4 py-3.5">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-alert">
+                <ShieldAlert size={17} />
                 {t('Suspicious instructions found in this document', 'Instructions suspectes trouvées dans ce document')}
               </div>
-              <WarningList tone="alert" items={review.injection_warnings.map((w) => translateNote(w, lang))} />
-              <p className="text-[12px] text-muted">{t('They were ignored: TradeDesk never follows instructions written inside documents. Nothing will be applied automatically.', 'Elles ont été ignorées : TradeDesk ne suit jamais les instructions écrites dans les documents. Rien ne sera appliqué automatiquement.')}</p>
+              <ul className="flex flex-col gap-1 pl-[25px] text-[13px] text-ink-2">
+                {review.injection_warnings.map((w, i) => (
+                  <li key={i} className="list-disc">
+                    {translateNote(w, lang)}
+                  </li>
+                ))}
+              </ul>
+              <p className="pl-[25px] text-[12.5px] text-ink-2">{t('They were ignored: TradeDesk never follows instructions written inside documents. Nothing will be applied automatically.', 'Elles ont été ignorées : TradeDesk ne suit jamais les instructions écrites dans les documents. Rien ne sera appliqué automatiquement.')}</p>
             </div>
           ) : null}
 
-          {/* ------------------------------------------------ document */}
-          <Card title={t('Document', 'Document')}>
-            <div className="grid gap-3 sm:grid-cols-2">
+          {/* ------------------------------------------------ 1. what it is */}
+          <Step n={1} title={t('What it is', 'Ce que c’est')}>
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <SelectField
                 label={t('Document type', 'Type de document')}
                 value={docType}
@@ -233,14 +323,15 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
               />
               <div className="flex flex-col gap-1">
                 <span className="text-[12.5px] font-medium text-ink-2">{t('Stage', 'Étape')}</span>
-                <div className="flex h-9 items-center gap-2 text-[13.5px]">
-                  {doc ? <Badge tone={doc.document_stage === 'draft' ? 'wait' : doc.document_stage === 'unknown' ? 'na' : 'ok'}>{label(DocumentStage, doc.document_stage, lang)}</Badge> : '—'}
-                  {doc?.received_date ? <span className="text-[12.5px] text-muted">{t('received', 'reçu le')} {fmtDate(doc.received_date, lang, { withYear: true })}</span> : null}
+                <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
+                  {doc ? <Badge tone={doc.document_stage === 'draft' ? 'wait' : doc.document_stage === 'unknown' ? 'na' : 'ok'}>{label(DocumentStage, doc.document_stage, lang)}</Badge> : <span className="text-faint">—</span>}
+                  {doc?.received_date ? <span className="text-[13px] text-muted">{t(`received ${fmtDate(doc.received_date, lang, { withYear: true })}`, `reçu le ${fmtDate(doc.received_date, lang, { withYear: true })}`)}</span> : null}
                 </div>
               </div>
             </div>
+            {event ? <p className="mt-3 text-[13.5px] text-ink-2">{t(`TradeDesk reads in it: ${event.toLowerCase()}.`, `TradeDesk y lit : ${event.toLowerCase()}.`)}</p> : null}
             {pending && docType !== review.document_type ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted">
                 <Info size={14} />
                 {t('The proposals were made for another type.', 'Les propositions ont été faites pour un autre type.')}
                 <Button size="sm" variant="subtle" icon={<RefreshCw size={13} />} disabled={!!busy} onClick={() => void readAgain({ documentType: docType })}>
@@ -248,189 +339,203 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
                 </Button>
               </div>
             ) : null}
-          </Card>
+          </Step>
 
-          {/* ------------------------------------------------ deal */}
-          <Card title={t('Deal', 'Affaire')} action={<MatchBadge level={review.match_level} />}>
+          {/* ------------------------------------------------ 2. which deal */}
+          <Step n={2} title={t('Which deal', 'Quelle affaire')} aside={<MatchBadge level={review.match_level} />}>
             <div className="flex flex-col gap-3">
+              <p className="max-w-[62ch] text-[14px] text-ink-2">{matchSentence}</p>
               {deal ? (
-                <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
-                  <span className="text-muted">{t('Proposed deal:', 'Affaire proposée :')}</span>
-                  <Link href={routes.deal(deal.deal_id)} className="font-semibold text-accent hover:underline">
-                    {deal.deal_reference}
-                  </Link>
-                  <span className="truncate text-muted">{deal.deal_name}</span>
+                <div className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 shadow-[0_0_0_1px_rgba(19,38,42,0.07)]">
+                  <div className="min-w-0 flex-1">
+                    <Link href={routes.deal(deal.deal_id)} className="text-[14.5px] font-semibold text-accent hover:underline">
+                      {deal.deal_reference}
+                    </Link>
+                    {dealSubtitle(deal.deal_reference, deal.deal_name) ? <div className="truncate text-[13px] text-muted">{dealSubtitle(deal.deal_reference, deal.deal_name)}</div> : null}
+                  </div>
+                  {pending && review.match_level === 'strong' && !changeDeal ? (
+                    <Button size="sm" variant="ghost" onClick={() => setChangeDeal(true)}>
+                      {t('Change', 'Changer')}
+                    </Button>
+                  ) : null}
                 </div>
-              ) : (
-                <p className="text-[13px] text-ink-2">{hasDealFields ? t(`No existing deal matches. TradeDesk proposes a new deal ${proposedRef ?? ''}.`, `Aucune affaire existante ne correspond. TradeDesk propose une nouvelle affaire ${proposedRef ?? ''}.`) : t('Choose the deal this document belongs to.', 'Choisissez l’affaire de ce document.')}</p>
-              )}
+              ) : null}
               {review.match_reasons.length ? (
-                <ul className="flex flex-col gap-1 text-[12.5px] text-ink-2">
-                  {review.match_reasons.map((r, i) => (
-                    <li key={i} className="flex gap-1.5">
-                      <Check size={13} className="mt-0.5 shrink-0 text-faint" />
-                      {translateNote(r, lang)}
-                    </li>
-                  ))}
-                </ul>
+                <details className="group" open={reasonsOpen}>
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+                    {review.match_level === 'strong' ? t('Why this match?', 'Pourquoi ce rattachement ?') : t('What TradeDesk found', 'Ce que TradeDesk a trouvé')}
+                    <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
+                  </summary>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-ink-2">
+                    {review.match_reasons.map((r, i) => (
+                      <li key={i} className="flex gap-2">
+                        <Check size={14} className="mt-[2px] shrink-0 text-faint" />
+                        {translateNote(r, lang)}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               ) : null}
-              {pending ? (
-                <div className="flex flex-col gap-2 border-t border-line pt-3">
-                  {candidates.length > 1 || (review.match_level !== 'strong' && candidates.length) ? (
-                    <fieldset className="flex flex-col gap-1.5">
-                      <legend className="mb-1 text-[12.5px] font-medium text-ink-2">{t('Possible deals', 'Affaires possibles')}</legend>
-                      {candidates.map((c) => (
-                        <label key={c.deal_id} className={cx('flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] ring-1 ring-inset', dealId === c.deal_id ? 'bg-accent-soft ring-accent/30' : 'ring-line hover:bg-sunken')}>
-                          <input type="radio" name="deal" checked={dealId === c.deal_id} onChange={() => chooseDeal(c.deal_id)} className="accent-[var(--color-accent)]" />
-                          <span className="font-semibold">{c.deal_reference}</span>
-                          <span className="min-w-0 truncate text-muted">{c.deal_name}</span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  ) : null}
-                  <SelectField
-                    label={t('Another deal', 'Une autre affaire')}
-                    value={dealId && !candidates.some((c) => c.deal_id === dealId) ? dealId : null}
-                    onChange={(v) => chooseDeal(v)}
-                    placeholder={t('Choose…', 'Choisir…')}
-                    options={openDeals.map((d) => ({ value: d.deal_id, label: `${d.deal_reference} — ${d.deal_name ?? ''}` }))}
-                  />
-                  {!deal || review.match_level === 'none' || review.match_level === 'multiple' ? (
-                    <div>
-                      <Button size="sm" icon={<FilePlus2 size={14} />} disabled={!!busy} onClick={() => setCreateOpen(true)}>
-                        {hasDealFields ? t(`Create the new deal ${proposedRef ?? ''}`, `Créer la nouvelle affaire ${proposedRef ?? ''}`) : t('Create a new deal', 'Créer une nouvelle affaire')}
-                      </Button>
-                    </div>
-                  ) : null}
-                  {busy === 'reprocess' ? <p className="text-[12px] text-muted">{t('Reading the document again for this deal…', 'Nouvelle lecture du document pour cette affaire…')}</p> : null}
+              {showCandidates ? (
+                <fieldset className="mt-1 flex flex-col gap-2">
+                  <legend className="mb-2 text-[12.5px] font-medium text-ink-2">{t('Possible deals', 'Affaires possibles')}</legend>
+                  {candidates.map((c) => (
+                    <label
+                      key={c.deal_id}
+                      className={cx(
+                        'flex cursor-pointer items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] transition-colors',
+                        dealId === c.deal_id ? 'bg-accent-soft shadow-[0_0_0_1.5px_var(--color-accent)]' : 'bg-surface shadow-[0_0_0_1px_rgba(19,38,42,0.08)] hover:shadow-[0_0_0_1px_rgba(19,38,42,0.2)]',
+                      )}
+                    >
+                      <input type="radio" name="deal" checked={dealId === c.deal_id} onChange={() => chooseDeal(c.deal_id)} className="size-4 accent-[var(--color-accent)]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-ink">{c.deal_reference}</span>
+                        <span className="block truncate text-[12.5px] text-muted">{dealSubtitle(c.deal_reference, c.deal_name)}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
+              {showPicker ? (
+                <SelectField
+                  label={showCandidates ? t('Another deal', 'Une autre affaire') : t('Deal', 'Affaire')}
+                  value={dealId && !candidates.some((c) => c.deal_id === dealId) ? dealId : null}
+                  onChange={(v) => chooseDeal(v)}
+                  placeholder={t('Choose…', 'Choisir…')}
+                  options={openDeals.map((d) => ({ value: d.deal_id, label: `${d.deal_reference} — ${dealSubtitle(d.deal_reference, d.deal_name)}` }))}
+                />
+              ) : null}
+              {canCreate ? (
+                <div>
+                  <Button size="sm" icon={<FilePlus2 size={14} />} disabled={!!busy} onClick={() => setCreateOpen(true)}>
+                    {hasDealFields ? t(`Create the new deal ${proposedRef ?? ''}`, `Créer la nouvelle affaire ${proposedRef ?? ''}`) : t('Create a new deal', 'Créer une nouvelle affaire')}
+                  </Button>
                 </div>
               ) : null}
+              {busy === 'reprocess' ? <p className="text-[12.5px] text-info">{t('Reading the document again for this deal…', 'Nouvelle lecture du document pour cette affaire…')}</p> : null}
             </div>
-          </Card>
+          </Step>
 
           {review.ambiguities.length ? (
-            <div className="flex flex-col gap-2">
-              <SectionTitle>{t('Points to check', 'Points à vérifier')}</SectionTitle>
+            <div className="flex flex-col gap-2 sm:pl-9">
+              <h3 className="text-[13.5px] font-semibold text-ink-2">{t('Points to check', 'Points à vérifier')}</h3>
               <WarningList tone="wait" items={review.ambiguities.map((a) => translateNote(a, lang))} />
             </div>
           ) : null}
 
-          {/* ------------------------------------------------ fields */}
-          <Card
-            title={t('What TradeDesk read', 'Ce que TradeDesk a lu')}
-            padded={false}
-            action={
+          {/* ------------------------------------------------ 3. what will change */}
+          <Step
+            n={3}
+            title={t('What will change', 'Ce qui va changer')}
+            aside={
               pending && fields.length ? (
-                <span className="text-[12px] text-muted">
-                  {selected.size} / {fields.length} {t('ticked', 'cochés')}
+                <span className="text-[12.5px] text-muted font-tabular">
+                  {t(`${selected.size} of ${fields.length} ticked`, `${selected.size} sur ${fields.length} cochées`)}
                 </span>
               ) : null
             }
           >
-            {fields.length ? (
-              <div className="divide-y divide-line">
-                {groups.map(([key, idxs]) => {
-                  const first = fields[idxs[0]];
-                  const rec = recordTitle(first, ws, lang, doc?.document_id ?? null);
-                  return (
-                    <div key={key}>
-                      <div className="flex items-center gap-2 bg-canvas/70 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-muted">
-                        {l(TARGET_LABELS[first.target])}
-                        {rec ? <span className="truncate font-normal normal-case tracking-normal">· {rec}</span> : null}
+            <Card padded={false} className="overflow-hidden">
+              {fields.length ? (
+                <>
+                  <div className="hidden grid-cols-[18px_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_52px] gap-x-3 border-b border-line bg-canvas/50 px-4 py-2 text-[12px] text-muted sm:grid">
+                    <span />
+                    <span>{t('Field', 'Champ')}</span>
+                    <span>{t('Read in the document', 'Lu dans le document')}</span>
+                    <span>{t('In TradeDesk now', 'Dans TradeDesk')}</span>
+                    <span />
+                  </div>
+                  {groups.map(([key, idxs], gi) => {
+                    const first = fields[idxs[0]];
+                    const rec = recordTitle(first, ws, t, lang, doc?.document_id ?? null);
+                    return (
+                      <div key={key} className={cx(gi > 0 && 'border-t border-line')}>
+                        <div className="px-4 pb-1 pt-3 text-[13px] font-semibold text-ink-2">
+                          {l(TARGET_LABELS[first.target])}
+                          {rec ? <span className="font-normal text-muted"> {rec}</span> : null}
+                        </div>
+                        {idxs.map((i) => (
+                          <FieldRow key={i} i={i} f={fields[i]} checked={selected.has(i)} onToggle={() => toggle(i)} override={overrides[i]} onEdit={(v) => setOverrides((o) => ({ ...o, [i]: v }))} pending={pending} show={show} />
+                        ))}
                       </div>
-                      {idxs.map((i) => (
-                        <FieldRow key={i} i={i} f={fields[i]} checked={selected.has(i)} onToggle={() => toggle(i)} override={overrides[i]} onEdit={(v) => setOverrides((o) => ({ ...o, [i]: v }))} pending={pending} show={show} />
-                      ))}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </>
+              ) : (
+                <p className="px-4 py-4 text-[13.5px] text-muted">{t('Nothing could be read automatically. Choose the deal and the type, or mark the document unrelated.', 'Rien n’a pu être lu automatiquement. Choisissez l’affaire et le type, ou marquez le document non pertinent.')}</p>
+              )}
+            </Card>
+            {pending ? (
+              <div className="mt-3 flex flex-col gap-1.5 text-[12.5px] text-muted">
+                <p>{t('Nothing is saved until you approve. Unticked lines are not applied. Red lines contradict what is already recorded.', 'Rien n’est enregistré avant votre approbation. Les lignes non cochées ne sont pas appliquées. Les lignes rouges contredisent ce qui est déjà enregistré.')}</p>
+                <AiStatusLine compact />
               </div>
-            ) : (
-              <p className="px-4 py-4 text-[13px] text-muted">{t('Nothing could be read automatically. Choose the deal and the type, or mark the document unrelated.', 'Rien n’a pu être lu automatiquement. Choisissez l’affaire et le type, ou marquez le document non pertinent.')}</p>
-            )}
-          </Card>
+            ) : null}
+          </Step>
 
-          {/* ------------------------------------------------ actions */}
+          {/* ------------------------------------------------ decision: kept at the bottom of the screen */}
           {pending ? (
-            <Card>
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="primary" icon={<Check size={15} />} disabled={!!busy || (!dealId && hasDealFields)} onClick={() => approve('selected')}>
-                    {t('Approve ticked', 'Approuver la sélection')}
-                  </Button>
-                  <Button icon={<CheckCheck size={15} />} disabled={!!busy || !safeCount || !dealId} onClick={() => approve('all_safe')} title={t('Explicit values without conflict', 'Valeurs explicites sans conflit')}>
+            <div className="sticky bottom-[calc(62px+env(safe-area-inset-bottom))] z-20 -mt-4 lg:bottom-4">
+              <div className="flex flex-col gap-2 rounded-[14px] bg-surface/95 p-2.5 shadow-[0_10px_30px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)] backdrop-blur sm:flex-row sm:flex-wrap sm:items-center">
+                <Button variant="primary" className="h-11 sm:h-10" icon={<Check size={16} />} disabled={!!busy || (!dealId && hasDealFields)} onClick={() => approve('selected')}>
+                  {t('Approve ticked', 'Approuver la sélection')}
+                </Button>
+                <div className="flex gap-2">
+                  <Button className="flex-1 sm:flex-none" icon={<CheckCheck size={15} />} disabled={!!busy || !safeCount || !dealId} onClick={() => approve('all_safe')} title={t('Explicit values without conflict', 'Valeurs explicites sans conflit')}>
                     {t(`Approve all safe (${safeCount})`, `Approuver tout le sûr (${safeCount})`)}
                   </Button>
                   <Button variant="ghost" icon={<RefreshCw size={15} />} disabled={!!busy} onClick={() => void readAgain()}>
                     {t('Read again', 'Relire')}
                   </Button>
                 </div>
-                <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                  <Button size="sm" variant="ghost" icon={<XCircle size={14} />} disabled={!!busy} onClick={() => setRejectOpen(true)}>
-                    {t('Reject', 'Rejeter')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    icon={<Ban size={14} />}
-                    disabled={!!busy}
-                    onClick={() => {
-                      try {
-                        markUnrelated(store, review.extraction_id, null, ctx);
-                        toast(t('Marked unrelated.', 'Marqué non pertinent.'), 'ok');
-                        router.push(routes.inbox());
-                      } catch (e) {
-                        fail(e);
-                      }
-                    }}
-                  >
-                    {t('Not related to my business', 'Sans rapport avec mon activité')}
-                  </Button>
-                </div>
-                <p className="text-[12px] text-muted">{t('Nothing is saved until you approve. Unticked lines are not applied. Red lines contradict what is already recorded.', 'Rien n’est enregistré avant votre approbation. Les lignes non cochées ne sont pas appliquées. Les lignes rouges contredisent ce qui est déjà enregistré.')}</p>
-                <AiStatusLine compact />
               </div>
-            </Card>
-          ) : decision ? (
-            <Card title={t('Decision', 'Décision')}>
-              <p className="text-[13px] text-ink-2">
+            </div>
+          ) : null}
+          {pending ? <div className="-mt-7 flex flex-wrap justify-end gap-1">{secondary}</div> : null}
+          {pending ? null : decision ? (
+            <section className="rounded-[var(--radius-card)] bg-surface px-4 py-3.5 shadow-[0_0_0_1px_rgba(19,38,42,0.07)]">
+              <h2 className="text-heading font-semibold text-ink">{t('Decision', 'Décision')}</h2>
+              <p className="mt-1 text-[13.5px] text-ink-2">
                 {decision.action === 'reject' ? t('Rejected', 'Rejeté') : decision.action === 'mark_unrelated' ? t('Marked unrelated', 'Marqué non pertinent') : t(`Approved: ${decision.applied?.length ?? 0} change(s), ${decision.created?.length ?? 0} record(s) created.`, `Approuvé : ${decision.applied?.length ?? 0} modification(s), ${decision.created?.length ?? 0} enregistrement(s) créé(s).`)}
-                {review.reviewed_at ? ` · ${fmtDateTime(review.reviewed_at, lang)}` : ''}
+                {review.reviewed_at ? ` ${t('On', 'Le')} ${fmtDateTime(review.reviewed_at, lang)}.` : ''}
               </p>
               {decision.approved_documents?.length ? (
-                <p className="mt-1 text-[12.5px] text-muted">
+                <p className="mt-1 text-[13px] text-muted">
                   {t('Approved versions:', 'Versions approuvées :')} {decision.approved_documents.map((d) => `${label(DocumentType, d.document_type as DocType, lang)} ${d.reference ?? ''} v${d.version}`).join(', ')}
                 </p>
               ) : null}
               {review.proposed_deal_id ? (
-                <Link href={routes.deal(review.proposed_deal_id)} className="mt-2 inline-block text-[13px] font-medium text-accent hover:underline">
+                <Link href={routes.deal(review.proposed_deal_id)} className="mt-2 inline-block text-[13.5px] font-medium text-accent hover:underline">
                   {t('Open the deal', 'Ouvrir l’affaire')}
                 </Link>
               ) : null}
-            </Card>
+            </section>
           ) : null}
 
           {/* ------------------------------------------------ history */}
-          <Card title={t('History', 'Historique')} padded={false}>
+          <details className="group sm:pl-9">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13.5px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+              {t(`History (${history.length})`, `Historique (${history.length})`)}
+              <ChevronDown size={15} className="transition-transform group-open:rotate-180" />
+            </summary>
             {history.length ? (
-              <ul className="scroll-thin max-h-72 divide-y divide-line overflow-y-auto">
+              <ol className="scroll-thin mt-3 flex max-h-80 flex-col gap-3 overflow-y-auto border-l border-line pl-4">
                 {history.map((h) => (
-                  <li key={h.log_id} className="px-4 py-2 text-[12.5px]">
-                    <div className="flex flex-wrap items-center gap-x-2 text-muted">
-                      <span className="font-tabular">{fmtDateTime(h.timestamp, lang)}</span>
-                      <span>· {label(Actor, h.actor, lang)}</span>
+                  <li key={h.log_id} className="text-[13px]">
+                    <div className="text-[12px] text-muted">
+                      {fmtDateTime(h.timestamp, lang)}, {label(Actor, h.actor, lang).toLowerCase()}
                     </div>
                     <div className="text-ink-2">
-                      {h.action === 'created' ? t(`Created ${h.entity_type}`, `Création ${h.entity_type}`) : h.field ? `${l(fieldLabel(h.field))}: ${show(h.field, h.previous_value)} → ${show(h.field, h.new_value)}` : h.action}
-                      {h.notes ? <span className="text-muted"> · {h.notes}</span> : null}
+                      {h.action === 'created' ? t(`Created ${h.entity_type}`, `Création ${h.entity_type}`) : h.field ? `${l(fieldLabel(h.field))} : ${show(h.field, h.previous_value)} → ${show(h.field, h.new_value)}` : h.action}
+                      {h.notes ? <span className="text-muted"> ({h.notes})</span> : null}
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ol>
             ) : (
-              <p className="px-4 py-3 text-[12.5px] text-muted">{t('No change recorded yet.', 'Aucune modification enregistrée pour l’instant.')}</p>
+              <p className="mt-2 text-[13px] text-muted">{t('No change recorded yet.', 'Aucune modification enregistrée pour l’instant.')}</p>
             )}
-          </Card>
+          </details>
         </div>
       </div>
 
@@ -456,14 +561,14 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
           </>
         }
       >
-        <div className="flex flex-col gap-3 text-[13px]">
+        <div className="flex flex-col gap-4 text-[13.5px]">
           <p className="text-ink-2">{t('The deal is created from the values below, with the contract and the usual required documents of the commodity. You can edit everything afterwards on the deal page.', 'L’affaire est créée à partir des valeurs ci-dessous, avec le contrat et les documents habituellement requis pour la marchandise. Tout reste modifiable ensuite sur la page de l’affaire.')}</p>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             {fields
               .filter((f) => f.target === 'deal')
               .map((f) => (
                 <div key={f.field}>
-                  <dt className="text-[12px] text-muted">{l(fieldLabel(f.field))}</dt>
+                  <dt className="text-[12.5px] text-muted">{l(fieldLabel(f.field))}</dt>
                   <dd className="text-ink">{show(f.field, f.value)}</dd>
                 </div>
               ))}
@@ -513,51 +618,81 @@ function FieldRow({
   const edited = override !== undefined;
   const value = edited ? override : f.value;
   const editable = pending && isEditableField(name);
+  const [editing, setEditing] = useState(false);
+  const [evidence, setEvidence] = useState(false);
   const unchanged = f.existing_value !== null && !f.conflict && show(name, f.existing_value) === show(name, f.value);
+  const fieldName = l(fieldLabel(name));
+  const inputCls = 'w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-2.5 text-[13.5px] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
+  const notRecorded = f.existing_value === null || f.existing_value === undefined;
+  const recorded = notRecorded ? (
+    <span className="text-faint" title={t('Not recorded yet', 'Pas encore enregistré')}>
+      —
+    </span>
+  ) : unchanged ? (
+    <span className="text-ok">{t('Same', 'Identique')}</span>
+  ) : (
+    <span className={f.conflict ? 'font-medium text-alert' : 'text-ink-2'}>{show(name, f.existing_value)}</span>
+  );
+  const iconBtn = 'inline-flex size-6 shrink-0 sm:size-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-sunken hover:text-ink-2';
+  const tools = (
+    <>
+      {editable ? (
+        <button type="button" onClick={() => setEditing(true)} aria-label={t(`Correct ${fieldName}`, `Corriger ${fieldName}`)} title={t('Correct the value', 'Corriger la valeur')} className={cx(iconBtn, '-my-1')}>
+          <Pencil size={13} />
+        </button>
+      ) : null}
+      {f.evidence ? (
+        <button type="button" onClick={() => setEvidence((v) => !v)} aria-expanded={evidence} aria-label={t(`Show where ${fieldName} was read`, `Voir où « ${fieldName} » a été lu`)} title={t('Show the excerpt', 'Voir l’extrait')} className={cx(iconBtn, '-my-1', evidence && 'bg-sunken text-ink-2')}>
+          <TextQuote size={13} />
+        </button>
+      ) : null}
+    </>
+  );
   return (
-    <div className={cx('grid grid-cols-[22px_minmax(0,1fr)] gap-x-2 gap-y-1 px-3 py-2.5 sm:grid-cols-[22px_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]', f.conflict && 'bg-alert-soft/70')}>
-      <input type="checkbox" aria-label={l(fieldLabel(name))} checked={checked} disabled={!pending} onChange={onToggle} className="mt-1 size-4 accent-[var(--color-accent)]" id={`f-${i}`} />
+    <div className={cx('grid grid-cols-[18px_minmax(0,0.85fr)_minmax(0,1.15fr)] gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[18px_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_52px]', f.conflict && 'bg-alert-soft/70 shadow-[inset_3px_0_0_var(--color-alert)]')}>
+      <input type="checkbox" aria-label={fieldName} checked={checked} disabled={!pending} onChange={onToggle} className="mt-[3px] size-4 accent-[var(--color-accent)]" id={`f-${i}`} />
       <label htmlFor={`f-${i}`} className="min-w-0 cursor-pointer">
-        <div className="text-[13px] font-medium text-ink">{l(fieldLabel(name))}</div>
-        <div className="mt-0.5 flex flex-wrap gap-1">
-          <Badge tone={f.certainty === 'explicit' ? 'ok' : 'neutral'} title={f.certainty === 'explicit' ? t('Written in the document', 'Écrit dans le document') : t('Deduced, not written as such', 'Déduit, pas écrit tel quel')}>
-            {f.certainty === 'explicit' ? t('Written', 'Écrit') : t('Deduced', 'Déduit')}
-          </Badge>
-          {f.confidence !== 'high' ? <Badge tone={f.confidence === 'low' ? 'alert' : 'wait'}>{f.confidence === 'low' ? t('Low confidence', 'Confiance faible') : t('Medium confidence', 'Confiance moyenne')}</Badge> : null}
-          {f.conflict ? <Badge tone="alert">{t('Conflict', 'Conflit')}</Badge> : null}
-        </div>
+        <div className={cx('text-[13.5px]', checked || !pending ? 'text-ink' : 'text-muted')}>{fieldName}</div>
+        {f.certainty !== 'explicit' || f.confidence !== 'high' || f.conflict ? (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {f.conflict ? <Badge tone="alert">{t('Conflict', 'Conflit')}</Badge> : null}
+            {f.certainty !== 'explicit' ? (
+              <Badge tone="neutral" title={t('Deduced, not written as such', 'Déduit, pas écrit tel quel')}>
+                {t('Deduced', 'Déduit')}
+              </Badge>
+            ) : null}
+            {f.confidence !== 'high' ? <Badge tone={f.confidence === 'low' ? 'alert' : 'wait'}>{f.confidence === 'low' ? t('Low confidence', 'Confiance faible') : t('Medium confidence', 'Confiance moyenne')}</Badge> : null}
+          </div>
+        ) : null}
       </label>
-      <div className="col-start-2 min-w-0 sm:col-start-3">
-        {editable ? (
+      <div className="min-w-0">
+        {editable && editing ? (
           isDateField(name) ? (
-            <input type="date" value={(value as string | null) ?? ''} onChange={(e) => onEdit(e.target.value || null)} className="h-8 w-full rounded-md border border-line-strong bg-surface px-2 text-[13px] font-tabular focus:border-accent focus:outline-none" />
+            <input type="date" autoFocus aria-label={fieldName} value={(value as string | null) ?? ''} onChange={(e) => onEdit(e.target.value || null)} onBlur={() => setEditing(false)} className={cx(inputCls, 'h-8 font-tabular')} />
           ) : name === 'correction_details' || name === 'quality_specifications' || String(value ?? '').length > 60 ? (
-            <textarea value={String(value ?? '')} rows={3} onChange={(e) => onEdit(e.target.value === '' ? null : e.target.value)} className="w-full rounded-md border border-line-strong bg-surface px-2 py-1 text-[13px] focus:border-accent focus:outline-none" />
+            <textarea autoFocus aria-label={fieldName} value={String(value ?? '')} rows={3} onChange={(e) => onEdit(e.target.value === '' ? null : e.target.value)} onBlur={() => setEditing(false)} className={cx(inputCls, 'py-1.5')} />
           ) : (
-            <input value={String(value ?? '')} onChange={(e) => onEdit(e.target.value === '' ? null : e.target.value)} className={cx('h-8 w-full rounded-md border border-line-strong bg-surface px-2 text-[13px] focus:border-accent focus:outline-none', typeof f.value === 'number' && 'font-tabular')} />
+            <input autoFocus aria-label={fieldName} value={String(value ?? '')} onChange={(e) => onEdit(e.target.value === '' ? null : e.target.value)} onBlur={() => setEditing(false)} onKeyDown={(e) => e.key === 'Enter' && setEditing(false)} className={cx(inputCls, 'h-8', typeof f.value === 'number' && 'font-tabular')} />
           )
         ) : (
-          <div className="text-[13px] font-medium text-ink">{show(name, value)}</div>
+          <div className="flex items-start gap-0.5">
+            <span className={cx('min-w-0 break-words pr-1 text-[13.5px] font-medium', checked || !pending ? 'text-ink' : 'text-muted')}>{show(name, value)}</span>
+            <span className="flex sm:hidden">{tools}</span>
+          </div>
         )}
-        {edited ? <div className="mt-0.5 text-[11px] text-info">{t(`Corrected (read: ${show(name, f.value)})`, `Corrigé (lu : ${show(name, f.value)})`)}</div> : null}
-        {f.alternatives.length ? <div className="mt-0.5 text-[11px] text-wait">{t('Other reading', 'Autre lecture')}: {f.alternatives.join(' · ')}</div> : null}
+        {edited ? <div className="mt-0.5 text-[12px] text-info">{t(`Corrected (read: ${show(name, f.value)})`, `Corrigé (lu : ${show(name, f.value)})`)}</div> : null}
+        {f.alternatives.length ? <div className="mt-0.5 text-[12px] text-wait">{t('Other reading', 'Autre lecture')} : {f.alternatives.join(', ')}</div> : null}
       </div>
-      <div className="col-start-2 text-[12px] text-muted sm:col-start-4">
-        {f.existing_value === null || f.existing_value === undefined ? (
-          <span className="text-faint">{t('Not recorded yet', 'Pas encore enregistré')}</span>
-        ) : unchanged ? (
-          <span className="text-ok">{t('Same as recorded', 'Identique à l’enregistré')}</span>
-        ) : (
-          <span className={f.conflict ? 'font-medium text-alert' : ''}>
-            {t('Now', 'Actuellement')}: {show(name, f.existing_value)}
-          </span>
-        )}
+      <div className={cx('col-span-2 col-start-2 text-[13px] sm:col-span-1 sm:col-start-4', notRecorded && 'hidden sm:block')}>
+        <span className="text-muted sm:hidden">{t('In TradeDesk:', 'Dans TradeDesk :')} </span>
+        {recorded}
       </div>
-      {f.evidence ? (
-        <div className="col-span-full text-[11.5px] text-muted sm:col-start-2">
-          <span className="italic">“{f.evidence}”</span>
-          {f.page ? <span className="ml-1 not-italic text-faint">· {t('page', 'page')} {f.page}</span> : null}
-        </div>
+      <div className="hidden items-start justify-end gap-0.5 sm:col-start-5 sm:row-start-1 sm:flex">{editable && editing ? null : tools}</div>
+      {f.evidence && evidence ? (
+        <blockquote className="col-span-2 col-start-2 mt-1 rounded-md bg-canvas px-3 py-2 text-[12.5px] text-ink-2 sm:col-span-4">
+          <span className="italic">« {f.evidence} »</span>
+          {f.page ? <span className="ml-1.5 text-muted">{t(`page ${f.page}`, `page ${f.page}`)}</span> : null}
+        </blockquote>
       ) : null}
     </div>
   );

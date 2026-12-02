@@ -1,25 +1,26 @@
 'use client';
 /**
- * Kanban by overall stage. Moving a card sets the stage by hand, only after a written reason;
- * the manual stage can be cleared at any time to go back to the stage derived from the tracks.
+ * Deals by overall stage. Moving a card (drag, or "Move to" in its menu) sets the stage by hand,
+ * only after a written reason; the manual stage can be cleared at any time to go back to the
+ * stage worked out from the tracks.
  */
-import { GripVertical, RotateCcw } from 'lucide-react';
+import { ArrowRightLeft, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { clearStageOverride, setStageOverride } from '@/lib/actions/deals';
 import { ExecutionStage, label, type ExecutionStage as Stage } from '@/lib/domain/enums';
-import { TRACK_LABELS, type DealView } from '@/lib/engine/workflow';
-import { fmtQty } from '@/lib/format';
+import type { DealView } from '@/lib/engine/workflow';
 import { routes } from '@/lib/routes';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { Badge, TrackPill, cx } from '../../ui/ui';
-import { PriorityBadge, ReasonDialog, stageTone, useQuickAction } from '../common';
-import { NextAction, productOf, quantityOf, worstTrack, type CellCtx } from './columns';
+import { Dot, JourneyRail, cx } from '../../ui/ui';
+import { ActionMenu, DealParties, PriorityBadge, ReasonDialog, stageTone, useQuickAction } from '../common';
+import { NowCell, whatMattersNow } from '../status';
+import { productLine, type CellCtx } from './columns';
 
 const MAIN_STAGES: Stage[] = ['negotiation', 'contracts', 'booking', 'shipment', 'draft_documents', 'final_documents', 'payments', 'completion', 'completed'];
 
-export function DealsKanban({ rows, ctx }: { rows: DealView[]; ctx: CellCtx }) {
-  const { store, index } = useWorkspace();
+export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; ctx: CellCtx; animate?: boolean }) {
+  const { store } = useWorkspace();
   const quick = useQuickAction();
   const [pending, setPending] = useState<{ view: DealView; stage: Stage } | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
@@ -33,8 +34,8 @@ export function DealsKanban({ rows, ctx }: { rows: DealView[]; ctx: CellCtx }) {
 
   return (
     <>
-      <div className="scroll-thin -mx-1 overflow-x-auto px-1 pb-2">
-        <div className="flex gap-3" style={{ minWidth: stages.length * 268 }}>
+      <div className="scroll-thin relative -mx-1 overflow-x-auto px-1 pb-3">
+        <div className="flex gap-4" style={{ minWidth: stages.length * 276 }}>
           {stages.map((stage) => {
             const cards = rows.filter((v) => v.stage === stage);
             return (
@@ -52,82 +53,64 @@ export function DealsKanban({ rows, ctx }: { rows: DealView[]; ctx: CellCtx }) {
                   const id = e.dataTransfer.getData('text/plain');
                   if (id) requestMove(id, stage);
                 }}
-                className={cx('flex w-[256px] shrink-0 flex-col rounded-[var(--radius-card)] border bg-sunken/60', over === stage ? 'border-accent bg-accent-soft/50' : 'border-line')}
+                className={cx('flex w-[260px] shrink-0 flex-col rounded-[var(--radius-card)] transition-colors', over === stage ? 'bg-accent-soft/70' : cards.length ? 'bg-sunken/55' : 'bg-sunken/30')}
               >
-                <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-                  <Badge tone={stageTone(stage)}>{label(ExecutionStage, stage, ctx.lang)}</Badge>
-                  <span className="font-tabular text-[12px] text-muted">{cards.length}</span>
+                <header className="flex items-center gap-2 px-3 pb-1 pt-3">
+                  <Dot tone={stageTone(stage)} />
+                  <h3 className={cx('text-[13.5px] font-semibold', cards.length ? 'text-ink' : 'text-muted')}>{label(ExecutionStage, stage, ctx.lang)}</h3>
+                  <span className="ml-auto font-tabular text-[12.5px] text-muted">{cards.length}</span>
                 </header>
-                <div className="flex min-h-[80px] flex-col gap-2 p-2">
-                  {cards.map((v) => {
-                    const worst = worstTrack(v);
-                    return (
-                      <article
-                        key={v.deal.deal_id}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('text/plain', v.deal.deal_id);
-                          e.dataTransfer.effectAllowed = 'move';
-                        }}
-                        className="rounded-lg border border-line bg-surface p-2.5 shadow-[0_1px_0_rgba(16,37,31,0.04)]"
-                      >
-                        <div className="flex items-start justify-between gap-1">
-                          <Link href={routes.deal(v.deal.deal_id)} className="font-mono text-[12.5px] font-semibold text-ink hover:text-accent hover:underline">
+                <div className="flex min-h-[72px] flex-col gap-2 p-2">
+                  {cards.map((v) => (
+                    <article
+                      key={v.deal.deal_id}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', v.deal.deal_id);
+                        e.dataTransfer.effectAllowed = 'move';
+                      }}
+                      className="relative cursor-grab rounded-[10px] bg-surface p-3 shadow-[0_1px_2px_rgba(19,38,42,0.06),0_0_0_1px_rgba(19,38,42,0.06)] active:cursor-grabbing"
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <div className="min-w-0">
+                          <Link href={routes.deal(v.deal.deal_id)} className="text-[13.5px] font-semibold text-ink hover:text-accent hover:underline">
                             {v.deal.deal_reference}
                           </Link>
-                          <span className="flex items-center gap-1">
-                            <PriorityBadge priority={v.deal.priority} />
-                            <GripVertical size={14} className="cursor-grab text-faint" aria-hidden />
-                          </span>
-                        </div>
-                        <div className="mt-0.5 truncate text-[12px] text-ink-2">
-                          {index.companies.get(v.deal.supplier_id ?? '')?.company_name ?? '—'} → {index.companies.get(v.deal.customer_id ?? '')?.company_name ?? '—'}
-                        </div>
-                        <div className="text-[12px] text-muted">{[productOf(v, ctx.index, ctx.lang), quantityOf(v) !== null ? fmtQty(quantityOf(v), v.deal.quantity_unit, ctx.lang) : null].filter(Boolean).join(' · ')}</div>
-                        {worst ? (
-                          <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-muted">
-                            <span>{ctx.l(TRACK_LABELS[worst.key])}</span>
-                            <TrackPill cell={worst.cell} compact />
+                          <div className="line-clamp-2 text-[12.5px]">
+                            <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} links={false} />
                           </div>
-                        ) : null}
-                        <div className="mt-1.5 border-t border-line pt-1.5">
-                          <NextAction v={v} ctx={ctx} />
                         </div>
-                        {v.stageIsOverride ? (
-                          <div className="mt-1.5 rounded-md bg-wait-soft px-2 py-1 text-[11.5px] text-wait">
-                            <div className="line-clamp-2" title={v.deal.stage_override_reason ?? undefined}>
-                              {ctx.t('Set by hand', 'Défini à la main')}: {v.deal.stage_override_reason ?? '—'}
-                            </div>
-                            <button
-                              type="button"
-                              className="mt-0.5 inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline"
-                              onClick={() => quick(() => clearStageOverride(store, v.deal, { source: 'deals-kanban' }), ctx.t('Back to the automatic stage', "Retour à l'étape automatique"))}
-                            >
-                              <RotateCcw size={11} /> {ctx.t('Clear override', 'Annuler le forçage')}
-                            </button>
+                        <ActionMenu
+                          variant="ghost"
+                          items={(Object.keys(ExecutionStage.labels) as Stage[])
+                            .filter((s) => s !== v.stage)
+                            .map((s) => ({ label: ctx.t(`Move to "${label(ExecutionStage, s, 'en')}"…`, `Déplacer vers « ${label(ExecutionStage, s, 'fr')} »…`), icon: <ArrowRightLeft size={14} />, onClick: () => requestMove(v.deal.deal_id, s) }))}
+                        />
+                      </div>
+                      <div className="mt-1 flex items-center gap-2 text-[12.5px] text-muted">
+                        <span className="truncate">{productLine(v, ctx)}</span>
+                        <PriorityBadge priority={v.deal.priority} />
+                      </div>
+                      <JourneyRail tracks={v.tracks} size="md" animate={animate} className="mt-2.5" />
+                      <NowCell info={whatMattersNow(v, ctx.index, ctx.settings, ctx.today, ctx.lang)} wrap className="mt-2.5" />
+                      {v.stageIsOverride ? (
+                        <div className="mt-2.5 rounded-lg bg-wait-soft px-2.5 py-1.5 text-[12px] text-ink-2">
+                          <div className="line-clamp-2" title={v.deal.stage_override_reason ?? undefined}>
+                            <span className="font-medium text-wait">{ctx.t('Set by hand', 'Défini à la main')}</span>
+                            {v.deal.stage_override_reason ? ` : ${v.deal.stage_override_reason}` : ''}
                           </div>
-                        ) : null}
-                        <label className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-muted">
-                          <span className="shrink-0">{ctx.t('Move to', 'Déplacer vers')}</span>
-                          <select
-                            value=""
-                            onChange={(e) => e.target.value && requestMove(v.deal.deal_id, e.target.value as Stage)}
-                            className="h-6 min-w-0 flex-1 rounded border border-line bg-surface px-1 text-[11.5px] text-ink"
+                          <button
+                            type="button"
+                            className="mt-0.5 inline-flex items-center gap-1 font-medium text-wait underline-offset-2 hover:underline"
+                            onClick={() => quick(() => clearStageOverride(store, v.deal, { source: 'deals-kanban' }), ctx.t('Back to the automatic stage', "Retour à l'étape automatique"))}
                           >
-                            <option value="">…</option>
-                            {(Object.keys(ExecutionStage.labels) as Stage[])
-                              .filter((s) => s !== v.stage)
-                              .map((s) => (
-                                <option key={s} value={s}>
-                                  {label(ExecutionStage, s, ctx.lang)}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
-                      </article>
-                    );
-                  })}
-                  {!cards.length ? <div className="px-1 py-4 text-center text-[12px] text-faint">{ctx.t('No deal', 'Aucune affaire')}</div> : null}
+                            <RotateCcw size={11} /> {ctx.t('Back to the automatic stage', "Revenir à l'étape calculée")}
+                          </button>
+                        </div>
+                      ) : null}
+                    </article>
+                  ))}
+                  {!cards.length ? <div className="px-1 py-5 text-center text-[12.5px] text-faint">{ctx.t('No deal', 'Aucune affaire')}</div> : null}
                 </div>
               </section>
             );

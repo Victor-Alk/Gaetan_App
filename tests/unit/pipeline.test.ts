@@ -12,7 +12,7 @@ import { applyReview, markUnrelated, rejectReview } from '@/lib/pipeline/apply';
 import { emlText } from '@/lib/pipeline/extractText';
 import { ingest } from '@/lib/pipeline/ingest';
 import { itemsToLines } from '@/lib/pipeline/pdfText';
-import { processFile, retryJob, type RunnerDeps } from '@/lib/pipeline/runner';
+import { jobLink, processFile, retryJob, type RunnerDeps } from '@/lib/pipeline/runner';
 import { splitField } from '@/lib/pipeline/records';
 import type { ExtractedText, SourceMeta } from '@/lib/pipeline/types';
 import { readSettings, type AppSettings } from '@/lib/settings';
@@ -541,6 +541,110 @@ describe('text extraction formats', () => {
     expect(att.document_type).toBe('bill_of_lading');
     expect(att.source_email_id).toBe('<att-test@lagune-cnsl.example>');
     expect(att.original_filename).toBe('draft-bl.pdf');
+  });
+});
+
+describe('e-mails from a mailbox (Gmail ids, direction)', () => {
+  const sentMail = [
+    'From: Gaetan <desk@example.com>',
+    'To: Mariam Traoré (Demo) <mariam@lagune-cnsl.example>, ops@ebrie-logistics.example',
+    'Subject: DEMO-2026-0043 booking list',
+    'Date: Tue, 01 Dec 2026 08:00:00 +0000',
+    'Message-ID: <sent-1@example.com>',
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/mixed; boundary="b1"',
+    '',
+    '--b1',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    'Please find the booking list for DEMO-2026-0043.',
+    '--b1',
+    'Content-Type: text/csv; name="list.csv"',
+    'Content-Disposition: attachment; filename="list.csv"',
+    '',
+    'Booking No,Net weight',
+    'DMB-260043,250000',
+    '--b1--',
+    '',
+  ].join('\r\n');
+  const gmail = { sourceEmailId: '18c2f0a1b2c3', sourceThreadId: '18c2f0a1b000', direction: 'outgoing' as const };
+
+  function mailDeps(store: TradeStore, settings: AppSettings, opsRef: { ops: Ops }): RunnerDeps {
+    return {
+      store,
+      settings,
+      today: TODAY,
+      workspace: 'demo',
+      ops: () => opsRef.ops,
+      updateOps: (fn) => {
+        opsRef.ops = fn(opsRef.ops);
+      },
+      hash: async (b) => createHash('sha256').update(b).digest('hex'),
+      saveFile: async () => ({ saved: true, driveFileId: 'drive-1', driveFileUrl: 'https://drive.google.com/file/d/drive-1' }),
+      readPdf: null,
+      ai: null,
+    };
+  }
+
+  it('stores the Gmail ids on the e-mail and its attachments, keeps the RFC Message-ID in the notes, and marks sent mail', async () => {
+    const { store, settings } = setup();
+    const opsRef = { ops: emptyOps() };
+    const out = await processFile({ name: 'gmail-18c2f0a1b2c3.eml', type: 'message/rfc822', bytes: new TextEncoder().encode(sentMail), ...gmail }, mailDeps(store, settings, opsRef));
+    expect(out.children).toHaveLength(1);
+    const mail = store.getDb().documents.find((d) => d.document_id === out.documentId)!;
+    const att = store.getDb().documents.find((d) => d.document_id === out.children[0].documentId)!;
+    expect(mail).toMatchObject({ source_email_id: gmail.sourceEmailId, source_thread_id: gmail.sourceThreadId, drive_file_id: 'drive-1', drive_file_url: 'https://drive.google.com/file/d/drive-1' });
+    expect(mail.notes).toContain('Message-ID: <sent-1@example.com>');
+    expect(mail.notes).toContain('E-mail sent to mariam@lagune-cnsl.example, ops@ebrie-logistics.example');
+    expect(att).toMatchObject({ source_email_id: gmail.sourceEmailId, source_thread_id: gmail.sourceThreadId, original_filename: 'list.csv' });
+    expect(att.notes).toContain('Attachment of an e-mail');
+    expect(att.notes).toContain('Message-ID: <sent-1@example.com>');
+    // The e-mail's review says it was sent, to whom; the attachment's does not.
+    const review = store.getDb().extractionReviews.find((r) => r.document_id === mail.document_id)!;
+    const info = Object.fromEntries(review.proposed_fields.filter((f) => f.field.startsWith('email_')).map((f) => [f.field, f.value]));
+    expect(info).toMatchObject({ email_from: 'Gaetan <desk@example.com>', email_to: 'Mariam Traoré <mariam@lagune-cnsl.example>, ops@ebrie-logistics.example', email_direction: 'outgoing' });
+    const attReview = store.getDb().extractionReviews.find((r) => r.document_id === att.document_id)!;
+    expect(attReview.proposed_fields.some((f) => f.field === 'email_direction')).toBe(false);
+    // The attachment's job remembers where it came from.
+    const childJob = opsRef.ops.jobs.find((j) => j.job_id === out.children[0].jobId)!;
+    expect(jobLink(childJob)).toMatchObject({ ...gmail, parentEmailId: '<sent-1@example.com>' });
+
+    // On approval, the Communications row is outgoing, to the recipients' company.
+    applyReview(store, { extractionId: review.extraction_id, mode: 'all_safe', dealId: store.getDb().deals.find((d) => d.deal_reference === 'DEMO-2026-0043')!.deal_id }, ctx(settings));
+    const comm = store.getDb().communications.find((c) => c.gmail_message_id === gmail.sourceEmailId)!;
+    const lagune = store.getDb().companies.find((c) => c.email_domains.includes('lagune-cnsl.example'))!;
+    expect(comm).toMatchObject({ communication_direction: 'outgoing', thread_id: gmail.sourceThreadId, sender: 'Gaetan <desk@example.com>', company_id: lagune.company_id });
+    expect(comm.recipients).toContain('ops@ebrie-logistics.example');
+  });
+
+  it('an e-mail without a mailbox direction stays incoming', async () => {
+    const { store, settings } = setup();
+    const opsRef = { ops: emptyOps() };
+    const out = await processFile({ name: 'mail.eml', type: 'message/rfc822', bytes: new TextEncoder().encode(sentMail) }, mailDeps(store, settings, opsRef));
+    const mail = store.getDb().documents.find((d) => d.document_id === out.documentId)!;
+    expect(mail.source_email_id).toBe('<sent-1@example.com>');
+    expect(mail.notes).not.toContain('Message-ID:');
+    const review = store.getDb().extractionReviews.find((r) => r.document_id === mail.document_id)!;
+    expect(review.proposed_fields.some((f) => f.field === 'email_direction' || f.field === 'email_to')).toBe(false);
+    applyReview(store, { extractionId: review.extraction_id, mode: 'all_safe', dealId: store.getDb().deals.find((d) => d.deal_reference === 'DEMO-2026-0043')!.deal_id }, ctx(settings));
+    expect(store.getDb().communications.find((c) => c.gmail_message_id === '<sent-1@example.com>')!.communication_direction).toBe('incoming');
+  });
+
+  it('a retried job keeps the Gmail ids and the direction of its first attempt', async () => {
+    const { store, settings } = setup();
+    const opsRef = { ops: { ...emptyOps(), simulateOutage: { anthropic: false, gmail: false, sheets: true, drive: false } } };
+    const d = mailDeps(store, settings, opsRef);
+    const bytes = new TextEncoder().encode(sentMail);
+    const first = await processFile({ name: 'gmail-18c2f0a1b2c3.eml', type: 'message/rfc822', bytes, ...gmail }, d);
+    expect(first.status).toBe('retry_scheduled');
+    opsRef.ops = { ...opsRef.ops, simulateOutage: { ...opsRef.ops.simulateOutage, sheets: false } };
+    const job = opsRef.ops.jobs.find((j) => j.job_id === first.jobId)!;
+    const retried = await retryJob(job, d, async () => null, { name: 'gmail-18c2f0a1b2c3.eml', type: 'message/rfc822', bytes });
+    expect(retried.status).toBe('awaiting_review');
+    const mail = store.getDb().documents.find((x) => x.document_id === retried.documentId)!;
+    expect(mail).toMatchObject({ source_email_id: gmail.sourceEmailId, source_thread_id: gmail.sourceThreadId });
+    const review = store.getDb().extractionReviews.find((r) => r.document_id === mail.document_id)!;
+    expect(review.proposed_fields.find((f) => f.field === 'email_direction')?.value).toBe('outgoing');
   });
 });
 

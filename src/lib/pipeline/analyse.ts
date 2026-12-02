@@ -75,7 +75,9 @@ export function analyse(input: AnalyseInput): Analysis {
     for (const c of input.ai.extraction.conflicts) ambiguities.push(`AI: ${c.field} has conflicting values in the document (${c.values.join(' / ')})`);
   }
   const companies = findCompanies(clean, db, settings, meta.email?.from.address);
-  const match = matchDeal({ facts, companies, email: meta.email, db, dealPrefixes: dealPrefixes(settings), preassignedDealId: input.preassignedDealId });
+  // An e-mail imported from Gmail is stored under its Gmail thread id: match on it as well.
+  const mailboxThreadIds = meta.email && meta.sourceThreadId ? [meta.sourceThreadId] : [];
+  const match = matchDeal({ facts, companies, email: meta.email, db, dealPrefixes: dealPrefixes(settings), preassignedDealId: input.preassignedDealId, threadIds: mailboxThreadIds });
   const deal = match.level === 'strong' || match.level === 'probable' ? dealById(db, match.dealId) : null;
 
   const isContract = type === 'purchase_contract' || type === 'sales_contract' || type === 'contract_amendment';

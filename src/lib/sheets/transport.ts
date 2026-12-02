@@ -174,13 +174,18 @@ const API = 'https://sheets.googleapis.com/v4/spreadsheets';
  * values.append, always with valueInputOption RAW (text is never interpreted as a formula or a
  * date by Google).
  *
+ * Used from the browser by google/sheetsSync.ts with GoogleAuth.getAccessToken. The scope
+ * https://www.googleapis.com/auth/drive.file is enough: it gives per-file access to the workbook
+ * TradeDesk created (google/spreadsheet.ts) or one the user picked, and the values endpoints list
+ * drive.file among their accepted scopes. The broad `spreadsheets` scope is NOT needed.
+ *
  * NOT LIVE-TESTED: there are no Google credentials in this build. The request shapes follow the
- * public API reference; the server-hosted version must run it against a test spreadsheet first.
+ * public API reference; run it against a test spreadsheet before relying on it.
  */
 export class FetchSheetsTransport implements SheetsTransport {
   constructor(
     private readonly spreadsheetId: string,
-    /** Returns a fresh OAuth access token (scope https://www.googleapis.com/auth/spreadsheets). */
+    /** Returns a valid OAuth access token (scope drive.file suffices, see above). */
     private readonly getAccessToken: () => Promise<string>,
     private readonly fetchImpl: typeof fetch = (...a) => fetch(...a),
   ) {}

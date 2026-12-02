@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildDemoDb } from '@/lib/demo/seed';
-import { TABLES, type Db, type TableName } from '@/lib/domain/schemas';
+import { emptyDb, TABLES, type Db, type TableName } from '@/lib/domain/schemas';
 import { derivedDealColumns } from '@/lib/export/derived';
-import { readSettings } from '@/lib/settings';
+import { defaultSettings, readSettings, settingsToRows } from '@/lib/settings';
 import { cellsToRow, decodeCell, encodeCell, guardText, rowToCells, serialToIso, unguardText } from '@/lib/sheets/codec';
 import { columnLetter, headerRow, rowRange, worksheetDef } from '@/lib/sheets/schema';
-import { backoffDelay, InMemoryTransport, runSync, storeSink, type SyncReport } from '@/lib/sheets/sync';
+import { backoffDelay, FACT_COLUMNS, InMemoryTransport, runSync, storeSink, type SyncReport } from '@/lib/sheets/sync';
 import { TradeStore } from '@/lib/store/store';
 
 const TODAY = '2026-12-01';
@@ -179,6 +179,77 @@ describe('sync', () => {
     expect(transport.getCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit')).toBe(41100);
     expect(transport.getCell('Deals', 'deal_id', deal.deal_id, 'record_version')).toBe(deal.record_version);
     expect(report.notes.some((n) => n.kind === 'system_column_ignored' && n.detail.includes('created_at'))).toBe(true);
+  });
+
+  it('still ignores and restores hand edits to the file hash and Drive ids of a record that exists locally', async () => {
+    const { store, transport, sync } = setup();
+    const doc = store.getDb().documents[0];
+    store.update('documents', doc.document_id, { file_hash: 'a'.repeat(64), drive_file_id: 'drive-file-1' }, { actor: 'system', source: 'test' });
+    const deal = store.getDb().deals[0];
+    store.update('deals', deal.deal_id, { drive_folder_id: 'drive-folder-1' }, { actor: 'system', source: 'test' });
+    const { base } = await sync(null);
+    transport.setCell('Documents', 'document_id', doc.document_id, 'file_hash', 'b'.repeat(64));
+    transport.setCell('Documents', 'document_id', doc.document_id, 'drive_file_id', 'someone-elses-file');
+    transport.setCell('Documents', 'document_id', doc.document_id, 'stored_filename', 'renamed.pdf');
+    transport.setCell('Deals', 'deal_id', deal.deal_id, 'drive_folder_id', 'another-folder');
+    const report = await sync(base);
+    expect(report.applied.patched).toBe(0);
+    const d = store.getDb().documents.find((x) => x.document_id === doc.document_id)!;
+    expect(d).toMatchObject({ file_hash: 'a'.repeat(64), drive_file_id: 'drive-file-1', stored_filename: doc.stored_filename });
+    expect(store.getDb().deals.find((x) => x.deal_id === deal.deal_id)!.drive_folder_id).toBe('drive-folder-1');
+    expect(transport.getCell('Documents', 'document_id', doc.document_id, 'file_hash')).toBe('a'.repeat(64));
+    expect(transport.getCell('Documents', 'document_id', doc.document_id, 'drive_file_id')).toBe('drive-file-1');
+    expect(transport.getCell('Deals', 'deal_id', deal.deal_id, 'drive_folder_id')).toBe('drive-folder-1');
+    const ignored = report.notes.filter((n) => n.kind === 'system_column_ignored').map((n) => n.detail);
+    for (const col of ['file_hash', 'drive_file_id', 'stored_filename', 'drive_folder_id']) expect(ignored.some((t) => t.includes(`"${col}"`)), col).toBe(true);
+  });
+
+  it('a second device importing the workbook keeps the facts (file hash, Drive ids, dates, version) and recomputes derived columns', async () => {
+    // The laptop: documents with their original's hash and Drive copy, a deal with its Drive folder.
+    const laptop = setup();
+    const doc = laptop.store.getDb().documents[0];
+    laptop.store.update('documents', doc.document_id, { file_hash: 'c'.repeat(64), drive_file_id: 'drive-file-9', drive_file_url: 'https://drive.google.com/file/d/drive-file-9' }, { actor: 'system', source: 'test' });
+    const deal = laptop.store.getDb().deals.find((d) => d.deal_reference === 'DEMO-2026-0031')!;
+    laptop.store.update('deals', deal.deal_id, { drive_folder_id: 'drive-folder-31' }, { actor: 'system', source: 'test' });
+    await laptop.sync(null);
+    // Someone typed over a computed figure in the sheet.
+    laptop.transport.setCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit', 999999);
+
+    // The phone: an empty workspace (Settings only) synchronised with the same workbook.
+    const phone = new TradeStore({ ...emptyDb(), settings: settingsToRows(defaultSettings(TODAY)) }, { now: () => new Date('2026-12-02T08:00:00.000Z') });
+    const settings = readSettings(phone.getDb().settings, TODAY);
+    const report = await runSync({ transport: laptop.transport, sink: storeSink(phone), base: phone.getDb(), now: '2026-12-02T08:00:00.000Z', derived: (db) => ({ deals: derivedDealColumns(db, TODAY, settings) }), retry: quiet });
+    expect(report.invalid).toEqual([]);
+    expect(report.conflicts).toEqual([]);
+
+    const src = laptop.store.getDb();
+    const got = phone.getDb();
+    const srcDoc = src.documents.find((d) => d.document_id === doc.document_id)!;
+    const gotDoc = got.documents.find((d) => d.document_id === doc.document_id)!;
+    for (const col of FACT_COLUMNS) {
+      if (col in srcDoc) expect((gotDoc as Record<string, unknown>)[col], `documents.${col}`).toEqual((srcDoc as Record<string, unknown>)[col]);
+    }
+    expect(gotDoc).toMatchObject({ file_hash: 'c'.repeat(64), drive_file_id: 'drive-file-9', drive_file_url: 'https://drive.google.com/file/d/drive-file-9', record_version: srcDoc.record_version, created_at: srcDoc.created_at });
+    const srcDeal = src.deals.find((d) => d.deal_id === deal.deal_id)!;
+    const gotDeal = got.deals.find((d) => d.deal_id === deal.deal_id)!;
+    expect(gotDeal).toMatchObject({ drive_folder_id: 'drive-folder-31', record_version: srcDeal.record_version, created_at: srcDeal.created_at, updated_at: srcDeal.updated_at });
+    // Every record keeps its version and dates, not "version 1, created now".
+    for (const c of got.contacts) expect(c.created_at).toBe(src.contacts.find((x) => x.contact_id === c.contact_id)!.created_at);
+    // The computed figure is computed locally and the sheet corrected.
+    expect(laptop.transport.getCell('Deals', 'deal_id', deal.deal_id, 'estimated_gross_profit')).toBe(41100);
+    // Nothing else needs writing afterwards.
+    const again = await runSync({ transport: laptop.transport, sink: storeSink(phone), base: report.base, now: '2026-12-02T08:05:00.000Z', derived: (db) => ({ deals: derivedDealColumns(db, TODAY, settings) }), retry: quiet });
+    expect(again.rowsUpdated + again.rowsAppended).toBe(0);
+    expect(again.applied).toMatchObject({ patched: 0, inserted: 0 });
+  });
+
+  it('a row typed by hand with unusable system values gets version 1 and the sync time', async () => {
+    const { store, transport, sync, base } = await initialised();
+    const company = store.getDb().companies[0];
+    transport.insertRow('Contacts', { contact_id: 'PC-SHEET-2', company_id: company.company_id, full_name: 'Hand Typed (Demo)', archived: false, record_version: 0, created_at: 'yesterday', updated_at: '' });
+    const report = await sync(base);
+    expect(report.invalid).toEqual([]);
+    expect(store.getDb().contacts.find((c) => c.contact_id === 'PC-SHEET-2')).toMatchObject({ record_version: 1, created_at: NOW, updated_at: NOW });
   });
 
   it('reports invalid rows with their row number and leaves them untouched', async () => {

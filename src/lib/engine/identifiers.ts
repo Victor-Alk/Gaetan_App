@@ -218,7 +218,12 @@ export function findDates(text: string): FoundDate[] {
 
 export type FoundQuantity = { value: number; unit: 'MT' | 'kg' | 'bags' | 'cartons' | 'containers' | 'lb'; raw: string; excerpt: string };
 
-/** Parses "1,234.56", "1 234,56", "1.234,56" and "1234". Returns null if the format is unclear. */
+/**
+ * Parses "1,234.56", "1 234,56", "1.234,56" and "1234". A single comma group such as "1,500" is
+ * read as thousands (1500), the convention of English trade documents; "1.500" is likewise 1500.
+ * Spreadsheet imports apply a stricter rule that also looks at the file's decimal separator
+ * (see src/lib/importer/values.ts). Returns null if the format is unclear.
+ */
 export function parseNumber(raw: string): number | null {
   const s = raw.replace(/[\s  ]/g, '');
   if (/^\d+$/.test(s)) return Number(s);

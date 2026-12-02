@@ -34,18 +34,22 @@ export function TemplatesSettings() {
   };
 
   return (
-    <Section title={t('Contract clause templates', 'Modèles de clauses de contrat')} description={t('Standard wording you can insert when preparing a contract. Deleting a template does not change contracts already prepared.', 'Formulations types à insérer lors de la préparation d’un contrat. Supprimer un modèle ne change pas les contrats déjà préparés.')}>
-      <div className="mb-3 flex justify-end">
-        <Button variant="primary" icon={<Plus size={15} />} onClick={() => setEditing({ id: `TPL-${Date.now().toString(36).toUpperCase()}`, name: '', text: '' })}>
+    <Section
+      bare
+      title={t('Clause templates', 'Modèles de clauses')}
+      description={t('Deleting a template does not change contracts already prepared.', 'Supprimer un modèle ne change pas les contrats déjà préparés.')}
+      action={
+        <Button variant="primary" size="sm" icon={<Plus size={15} />} onClick={() => setEditing({ id: `TPL-${Date.now().toString(36).toUpperCase()}`, name: '', text: '' })}>
           {t('New template', 'Nouveau modèle')}
         </Button>
-      </div>
+      }
+    >
       {list.length ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
           {list.map((tpl) => (
-            <li key={tpl.id} className="rounded-lg border border-line p-3">
+            <li key={tpl.id} className="px-4 py-3.5">
               <div className="flex items-start justify-between gap-2">
-                <div className="text-[13.5px] font-medium text-ink">{tpl.name}</div>
+                <div className="pt-1 text-[14px] font-medium text-ink">{tpl.name}</div>
                 <div className="flex shrink-0 gap-1">
                   <Button size="sm" variant="ghost" icon={<Pencil size={13} />} onClick={() => setEditing({ ...tpl })}>
                     {t('Edit', 'Modifier')}
@@ -66,12 +70,23 @@ export function TemplatesSettings() {
                   )}
                 </div>
               </div>
-              <pre className="mt-1 max-h-32 overflow-hidden whitespace-pre-wrap font-sans text-[12.5px] text-muted">{tpl.text}</pre>
+              <p className="mt-1 line-clamp-3 whitespace-pre-line text-[13px] leading-snug text-muted">{tpl.text}</p>
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState title={t('No template yet', 'Aucun modèle pour l’instant')}>{t('Create one for the clauses you repeat in every contract.', 'Créez-en un pour les clauses que vous répétez dans chaque contrat.')}</EmptyState>
+        <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+          <EmptyState
+            title={t('No template yet', 'Aucun modèle pour l’instant')}
+            action={
+              <Button variant="primary" icon={<Plus size={15} />} onClick={() => setEditing({ id: `TPL-${Date.now().toString(36).toUpperCase()}`, name: '', text: '' })}>
+                {t('New template', 'Nouveau modèle')}
+              </Button>
+            }
+          >
+            {t('Create one for the clauses you repeat in every contract.', 'Créez-en un pour les clauses que vous répétez dans chaque contrat.')}
+          </EmptyState>
+        </div>
       )}
       <Modal
         open={!!editing}

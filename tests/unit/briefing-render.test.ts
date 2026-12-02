@@ -86,13 +86,27 @@ describe('screens render', () => {
   it('shows the key facts on the overview and the briefing', async () => {
     state.ctx = demoEn;
     const overview = render((await import('@/app/page')).default);
-    expect(overview).toContain('Today&#x27;s priorities');
-    expect(overview).toContain('Who to contact today');
+    expect(overview).toContain('Hello Gaetan');
+    expect(overview).toContain('8 follow-ups overdue, a customer payment 6 days late and one vessel arriving within a week.');
+    expect(overview).toContain('To do now');
+    expect(overview).toContain('Chase the payment of USD 30,283.20'); // the overdue CNSL customer payment
     expect(overview).toContain('DEMO-2026-0039');
-    expect(overview).toContain('Jean-Marc Aké (Demo)');
+    expect(overview).toContain('Jean-Marc Aké (Demo)'); // contact on the counterparty heading
+    expect(overview).toContain('At sea');
+    expect(overview).toContain('What changed');
     const briefing = render((await import('@/app/briefing/page')).default);
-    expect(briefing).toContain('TRADEDESK — DAILY BRIEFING');
+    expect(briefing).toContain('Daily briefing');
+    expect(briefing).toContain('Urgent actions');
+    expect(briefing).not.toContain('URGENT ACTIONS');
     expect(briefing).toContain('USD 30,283.20');
+    state.ctx = demoFr;
+    const aujourdhui = render((await import('@/app/page')).default);
+    expect(aujourdhui).toContain('Bonjour Gaetan');
+    expect(aujourdhui).toContain('8 relances en retard, un paiement client attendu depuis 6 jours et un navire arrive dans la semaine.');
+    expect(aujourdhui).toContain('À faire maintenant');
+    expect(aujourdhui).toMatch(/Relancer le paiement de USD 30\s?283,20/);
+    expect(aujourdhui).toContain('en retard de 6 j');
+    expect(render((await import('@/app/tasks/page')).default)).toContain('Nouvelle relance');
     state.ctx = emptyFr;
     const empty = render((await import('@/app/briefing/page')).default);
     expect(empty.split('Rien à signaler').length - 1).toBe(8);

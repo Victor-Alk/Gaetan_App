@@ -7,8 +7,11 @@ import { actionableTasks } from '@/lib/engine/briefing';
 import { isOverdue } from '@/lib/engine/reminders';
 import { useT } from '@/lib/i18n';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
+import { SyncPill } from '../google/SyncPill';
+import { FirstUseWizard } from '../onboarding/FirstUseWizard';
 import { cx } from '../ui/ui';
 import { GlobalSearch } from './GlobalSearch';
+import { useInstallPrompt } from './Pwa';
 import { activePage, activeSection, MOBILE_BAR, SECTIONS, type NavSection } from './nav';
 
 type Badges = { inbox: number; tasks: number; overdue: number };
@@ -67,12 +70,13 @@ function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2.5 px-3">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#17695e" />
-        <path d="M6 20.5c3.2 2.6 16.8 2.6 20 0l-2.2 4.2H8.2z" fill="#dcece8" />
-        <circle cx="9" cy="14" r="2" fill="#8fd3c2" />
-        <circle cx="16" cy="14" r="2" fill="#fff" />
-        <circle cx="23" cy="14" r="2" fill="#fff" fillOpacity=".45" />
-        <path d="M11 14h3M18 14h3" stroke="#fff" strokeOpacity=".7" strokeWidth="1.2" strokeDasharray="1.5 1.5" />
+        <rect width="32" height="32" rx="8" fill="#17695e" />
+        <path d="M4.5 19.2h23l-3.1 5.3H7.6z" fill="#eaf4f1" />
+        <rect x="8" y="14.6" width="4.2" height="4" rx=".5" fill="#8fd3c2" />
+        <rect x="12.8" y="14.6" width="4.2" height="4" rx=".5" fill="#fff" />
+        <rect x="17.6" y="14.6" width="4.2" height="4" rx=".5" fill="#d9b25c" />
+        <rect x="12.8" y="10.4" width="4.2" height="3.6" rx=".5" fill="#8fd3c2" fillOpacity=".85" />
+        <rect x="22.6" y="11" width="2.6" height="7.6" rx=".5" fill="#fff" fillOpacity=".9" />
       </svg>
       <div className="text-[16px] font-semibold tracking-[-0.01em] text-white">TradeDesk</div>
     </Link>
@@ -113,6 +117,24 @@ function Sidebar() {
   );
 }
 
+function InstallEntry() {
+  const { t } = useT();
+  const { installed, canPrompt, iosHint, install } = useInstallPrompt();
+  if (installed || (!canPrompt && !iosHint)) return null;
+  return (
+    <div className="mx-3 rounded-[10px] bg-white/[0.06] px-3 py-3 text-[13px] text-sidebar-ink">
+      <div className="font-medium text-white">{t('Install TradeDesk on this phone', 'Installer TradeDesk sur ce téléphone')}</div>
+      {canPrompt ? (
+        <button type="button" onClick={() => void install()} className="mt-2 inline-flex h-9 items-center rounded-full bg-[#8fd3c2] px-4 text-[13px] font-semibold text-sidebar">
+          {t('Install', 'Installer')}
+        </button>
+      ) : (
+        <div className="mt-1 text-sidebar-muted">{t('Tap Share, then “Add to Home Screen”.', 'Touchez Partager, puis « Sur l’écran d’accueil ».')}</div>
+      )}
+    </div>
+  );
+}
+
 function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
   return (
@@ -129,6 +151,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             <SidebarLinks onNavigate={onClose} />
           </Suspense>
         </nav>
+        <InstallEntry />
         <WorkspaceTag />
       </div>
       <div className="flex-1 bg-ink/40" onClick={onClose} />
@@ -222,7 +245,8 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         <span className="truncate">{t('Search a deal, a B/L, a container, a company…', 'Chercher une affaire, un B/L, un conteneur, une société…')}</span>
         <kbd className="ml-auto hidden rounded-md bg-sunken px-1.5 text-[11px] text-muted sm:inline">⌘K</kbd>
       </button>
-      <div className="ml-auto flex items-center">
+      <div className="ml-auto flex items-center gap-2">
+        <SyncPill />
         <div className="inline-flex rounded-full bg-sunken p-0.5 text-[12px]" role="group" aria-label="Langue / Language">
           {(['fr', 'en'] as const).map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLanguage(l)} className={cx('rounded-full px-2.5 py-1 font-semibold uppercase', lang === l ? 'bg-surface text-ink shadow-sm' : 'text-muted')}>
@@ -290,6 +314,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <Suspense>
         <MobileBar onMenu={() => setMenu(true)} />
+      </Suspense>
+      <Suspense>
+        <FirstUseWizard />
       </Suspense>
     </div>
   );

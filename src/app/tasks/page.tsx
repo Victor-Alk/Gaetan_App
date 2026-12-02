@@ -1,18 +1,19 @@
 'use client';
 /**
- * Tasks & follow-ups: overdue, today, upcoming, snoozed and recently completed tasks, with the
- * reason behind each automatic task, and Done / Snooze / Reopen / Cancel / Prepare message.
+ * Relances: every follow-up, grouped as overdue, today, upcoming, snoozed and done recently, with
+ * the same task row as "Aujourd'hui" (Message, Fait, Reporter, Annuler, Pourquoi ?). Tasks closed
+ * automatically say why, in green.
  * ?filter=overdue|today|upcoming|snoozed|done selects one group; ?task=<id> highlights one task.
  */
-import { Plus } from 'lucide-react';
+import { Plus, SlidersHorizontal } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { TaskItem } from '@/components/dashboard/TaskItem';
+import { TaskRow } from '@/components/dashboard/TaskRow';
 import { dealIsOpen } from '@/components/lists/data';
 import { FilterChips, ListSearch, matchesText, useQueryParam } from '@/components/lists/ListBits';
 import { DateField, SelectField, TextArea } from '@/components/ui/fields';
 import { Modal, useToast } from '@/components/ui/overlay';
-import { Button, Card, EmptyState, PageHeader } from '@/components/ui/ui';
+import { Button, cx, EmptyState, PageHeader, Section } from '@/components/ui/ui';
 import { createTask } from '@/lib/actions/tasks';
 import { addDays } from '@/lib/dates';
 import { Priority, TaskSource, TaskType, label, type Priority as PriorityKey, type TaskSource as TaskSourceKey, type TaskType as TaskTypeKey } from '@/lib/domain/enums';
@@ -59,7 +60,7 @@ function NewTaskModal({ open, onClose }: { open: boolean; onClose: () => void })
     <Modal
       open={open}
       onClose={onClose}
-      title={t('New task', 'Nouvelle tâche')}
+      title={t('New follow-up', 'Nouvelle relance')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -70,12 +71,12 @@ function NewTaskModal({ open, onClose }: { open: boolean; onClose: () => void })
             disabled={!description?.trim()}
             onClick={() => {
               createTask(store, { description: description!.trim(), due_date: due, priority: priority ?? 'normal', task_type: type ?? 'other', deal_id: dealId, related_company_id: companyId, contact_id: primaryContact(index, companyId)?.contact_id ?? null }, today);
-              toast(t('Task created', 'Tâche créée'));
+              toast(t('Follow-up created', 'Relance créée'));
               reset();
               onClose();
             }}
           >
-            {t('Create the task', 'Créer la tâche')}
+            {t('Create the follow-up', 'Créer la relance')}
           </Button>
         </>
       }
@@ -106,6 +107,10 @@ function NewTaskModal({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
+function plural(n: number, one: string, many: string) {
+  return n === 1 ? one : many;
+}
+
 function TasksContent() {
   const { db, index, settings, today } = useWorkspace();
   const { t, lang } = useT();
@@ -113,6 +118,7 @@ function TasksContent() {
   const highlight = params?.get('task') ?? null;
   const [group, setGroup] = useQueryParam<GroupKey>('filter', GROUPS, 'all');
   const [q, setQ] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
   const [dealFilter, setDealFilter] = useState<string | null>(null);
   const [companyFilter, setCompanyFilter] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<TaskTypeKey | null>(null);
@@ -158,101 +164,133 @@ function TasksContent() {
     return true;
   };
 
-  const effective: GroupKey = group;
   const sections: { key: Exclude<GroupKey, 'all'>; title: string; tasks: Task[]; empty: string }[] = [
     { key: 'overdue', title: t('Overdue', 'En retard'), tasks: buckets.overdue.filter(keep), empty: t('Nothing overdue.', 'Rien en retard.') },
     { key: 'today', title: t('Today', "Aujourd'hui"), tasks: buckets.today.filter(keep), empty: t('Nothing else for today.', "Rien d'autre pour aujourd'hui.") },
-    { key: 'upcoming', title: t('Upcoming', 'À venir'), tasks: buckets.upcoming.filter(keep), empty: t('No upcoming task.', 'Aucune tâche à venir.') },
-    { key: 'snoozed', title: t('Snoozed', 'Reportées'), tasks: buckets.snoozed.filter(keep), empty: t('No snoozed task.', 'Aucune tâche reportée.') },
-    { key: 'done', title: t(`Completed in the last ${RECENT_DAYS} days`, `Terminées ces ${RECENT_DAYS} derniers jours`), tasks: buckets.done.filter(keep), empty: t('Nothing completed recently.', 'Rien de terminé récemment.') },
+    { key: 'upcoming', title: t('Upcoming', 'À venir'), tasks: buckets.upcoming.filter(keep), empty: t('No upcoming follow-up.', 'Aucune relance à venir.') },
+    { key: 'snoozed', title: t('Snoozed', 'Reportées'), tasks: buckets.snoozed.filter(keep), empty: t('No snoozed follow-up.', 'Aucune relance reportée.') },
+    { key: 'done', title: t(`Done in the last ${RECENT_DAYS} days`, `Terminées ces ${RECENT_DAYS} derniers jours`), tasks: buckets.done.filter(keep), empty: t('Nothing done recently.', 'Rien de terminé récemment.') },
   ];
-  const visible = sections.filter((s) => effective === 'all' || s.key === effective);
-  const filtersOn = !!(dealFilter || companyFilter || typeFilter || sourceFilter || q.trim());
+  const visible = sections.filter((s) => (group === 'all' ? s.tasks.length > 0 : s.key === group));
+  const moreFilters = [dealFilter, companyFilter, typeFilter, sourceFilter].filter(Boolean).length;
+  const filtersOn = !!(moreFilters || q.trim());
   const openCount = buckets.overdue.length + buckets.today.length + buckets.upcoming.length + buckets.snoozed.length;
+  const nOver = buckets.overdue.length;
+  const nToday = buckets.today.length;
+
+  const subtitle = !openCount
+    ? t('No open follow-up.', 'Aucune relance ouverte.')
+    : t(
+        `${openCount} open${nOver || nToday ? `: ${[nOver ? `${nOver} overdue` : '', nToday ? `${nToday} for today` : ''].filter(Boolean).join(' and ')}` : ''}. Automatic follow-ups open and close by themselves as your records change.`,
+        `${openCount} ${plural(openCount, 'ouverte', 'ouvertes')}${nOver || nToday ? ` : ${[nOver ? `${nOver} en retard` : '', nToday ? `${nToday} pour aujourd'hui` : ''].filter(Boolean).join(' et ')}` : ''}. Les relances automatiques s'ouvrent et se ferment d'elles-mêmes selon vos données.`,
+      );
 
   return (
-    <div>
+    <div className="max-w-[1040px]">
       <PageHeader
-        title={t('Tasks & follow-ups', 'Tâches et relances')}
-        subtitle={t(`${openCount} open · ${buckets.overdue.length} overdue · ${buckets.today.length} for today. Automatic tasks open and close themselves as records change.`, `${openCount} ouvertes · ${buckets.overdue.length} en retard · ${buckets.today.length} pour aujourd'hui. Les tâches automatiques s'ouvrent et se ferment selon l'évolution des données.`)}
+        title={t('Follow-ups', 'Relances')}
+        subtitle={subtitle}
         actions={
           <Button variant="primary" icon={<Plus size={15} />} onClick={() => setNewOpen(true)}>
-            {t('New task', 'Nouvelle tâche')}
+            {t('New follow-up', 'Nouvelle relance')}
           </Button>
         }
       />
 
-      <div className="mb-3 flex flex-col gap-2.5">
-        <FilterChips
-          label={t('Show', 'Afficher')}
-          value={effective}
-          onChange={(k) => setGroup(k)}
-          options={[
-            { key: 'all', label: t('All', 'Toutes') },
-            { key: 'overdue', label: t('Overdue', 'En retard'), count: buckets.overdue.length, tone: 'alert' },
-            { key: 'today', label: t('Today', "Aujourd'hui"), count: buckets.today.length, tone: 'wait' },
-            { key: 'upcoming', label: t('Upcoming', 'À venir'), count: buckets.upcoming.length },
-            { key: 'snoozed', label: t('Snoozed', 'Reportées'), count: buckets.snoozed.length },
-            { key: 'done', label: t('Completed', 'Terminées'), count: buckets.done.length, tone: 'ok' },
-          ]}
-        />
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
-          <div className="col-span-2 flex items-end md:col-span-1">
-            <ListSearch value={q} onChange={setQ} placeholder={t('Search tasks, deals, companies…', 'Rechercher tâches, affaires, sociétés…')} />
-          </div>
-          <SelectField label={t('Deal', 'Affaire')} value={dealFilter} onChange={setDealFilter} options={dealOptions} placeholder={t('All deals', 'Toutes')} />
-          <SelectField label={t('Counterparty', 'Contrepartie')} value={companyFilter} onChange={setCompanyFilter} options={companyOptions} placeholder={t('All', 'Toutes')} />
-          <SelectField label={t('Type', 'Type')} value={typeFilter} onChange={setTypeFilter} options={TaskType.values.map((v) => ({ value: v, label: label(TaskType, v, lang) }))} placeholder={t('All types', 'Tous')} />
-          <SelectField label={t('Source', 'Origine')} value={sourceFilter} onChange={setSourceFilter} options={TaskSource.values.map((v) => ({ value: v, label: label(TaskSource, v, lang) }))} placeholder={t('All sources', 'Toutes')} />
-        </div>
-        {filtersOn ? (
-          <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setQ('');
-                setDealFilter(null);
-                setCompanyFilter(null);
-                setTypeFilter(null);
-                setSourceFilter(null);
-              }}
+      <div className="mb-8 flex flex-col gap-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <FilterChips
+            label={t('Show', 'Afficher')}
+            value={group}
+            onChange={(k) => setGroup(k)}
+            options={[
+              { key: 'all', label: t('All', 'Toutes') },
+              { key: 'overdue', label: t('Overdue', 'En retard'), count: buckets.overdue.length, tone: 'alert' },
+              { key: 'today', label: t('Today', "Aujourd'hui"), count: buckets.today.length, tone: 'wait' },
+              { key: 'upcoming', label: t('Upcoming', 'À venir'), count: buckets.upcoming.length },
+              { key: 'snoozed', label: t('Snoozed', 'Reportées'), count: buckets.snoozed.length },
+              { key: 'done', label: t('Done', 'Terminées'), count: buckets.done.length, tone: 'ok' },
+            ]}
+          />
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1 md:w-64 md:flex-none">
+              <ListSearch value={q} onChange={setQ} placeholder={t('Search…', 'Rechercher…')} />
+            </div>
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((o) => !o)}
+              className={cx('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors', moreFilters ? 'bg-accent-soft text-accent ring-accent/30' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
             >
-              {t('Clear filters', 'Effacer les filtres')}
-            </Button>
+              <SlidersHorizontal size={14} />
+              {t('Filter', 'Filtrer')}
+              {moreFilters ? <span className="font-tabular">{moreFilters}</span> : null}
+            </button>
+          </div>
+        </div>
+        {moreOpen ? (
+          <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_0_0_1px_rgba(19,38,42,0.06)] sm:grid-cols-2 lg:grid-cols-4">
+            <SelectField label={t('Deal', 'Affaire')} value={dealFilter} onChange={setDealFilter} options={dealOptions} placeholder={t('All deals', 'Toutes')} />
+            <SelectField label={t('Counterparty', 'Contrepartie')} value={companyFilter} onChange={setCompanyFilter} options={companyOptions} placeholder={t('All', 'Toutes')} />
+            <SelectField label={t('Type', 'Type')} value={typeFilter} onChange={setTypeFilter} options={TaskType.values.map((v) => ({ value: v, label: label(TaskType, v, lang) }))} placeholder={t('All types', 'Tous')} />
+            <SelectField label={t('Source', 'Origine')} value={sourceFilter} onChange={setSourceFilter} options={TaskSource.values.map((v) => ({ value: v, label: label(TaskSource, v, lang) }))} placeholder={t('All sources', 'Toutes')} />
+            {filtersOn ? (
+              <div className="sm:col-span-2 lg:col-span-4">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setQ('');
+                    setDealFilter(null);
+                    setCompanyFilter(null);
+                    setTypeFilter(null);
+                    setSourceFilter(null);
+                  }}
+                >
+                  {t('Clear filters', 'Effacer les filtres')}
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
 
       {!db.tasks.length ? (
-        <Card>
-          <EmptyState title={t('No task yet', 'Aucune tâche pour le moment')}>{t('Follow-up tasks are created automatically from your deals, and you can add your own.', 'Les relances sont créées automatiquement à partir de vos affaires, et vous pouvez ajouter les vôtres.')}</EmptyState>
-        </Card>
+        <EmptyState
+          title={t('No follow-up yet', 'Aucune relance pour le moment')}
+          action={
+            <Button variant="primary" icon={<Plus size={15} />} onClick={() => setNewOpen(true)}>
+              {t('New follow-up', 'Nouvelle relance')}
+            </Button>
+          }
+        >
+          {t('Follow-ups are created automatically from your deals, and you can add your own.', 'Les relances sont créées automatiquement à partir de vos affaires, et vous pouvez ajouter les vôtres.')}
+        </EmptyState>
+      ) : !visible.length ? (
+        <EmptyState title={filtersOn ? t('No follow-up matches these filters', 'Aucune relance ne correspond à ces filtres') : t('Nothing here', 'Rien ici')} />
       ) : (
-        <div className="flex flex-col gap-4">
-          {visible.map((s) =>
-            effective === 'all' && !s.tasks.length && (s.key === 'snoozed' || s.key === 'upcoming') ? null : (
-              <Card
-                key={s.key}
-                title={
-                  <span className="flex items-center gap-2">
-                    {s.title}
-                    <span className={s.key === 'overdue' && s.tasks.length ? 'font-tabular text-[12px] text-alert' : 'font-tabular text-[12px] font-normal text-muted'}>{s.tasks.length}</span>
-                  </span>
-                }
-              >
-                {s.tasks.length ? (
-                  <ul className="-my-2.5 divide-y divide-line">
-                    {s.tasks.map((task) => (
-                      <TaskItem key={task.task_id} task={task} mode="full" highlight={task.task_id === highlight} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-[13px] text-muted">{filtersOn ? t('No task matches these filters.', 'Aucune tâche ne correspond à ces filtres.') : s.empty}</p>
-                )}
-              </Card>
-            ),
-          )}
+        <div className="flex flex-col gap-10">
+          {visible.map((s) => (
+            <Section
+              key={s.key}
+              title={
+                <span className="flex items-baseline gap-2">
+                  {s.title}
+                  <span className={cx('font-tabular text-[13px] font-normal', s.key === 'overdue' && s.tasks.length ? 'text-alert' : 'text-muted')}>{s.tasks.length}</span>
+                </span>
+              }
+            >
+              {s.tasks.length ? (
+                <ul className="flex flex-col gap-2 sm:gap-0 sm:divide-y sm:divide-line sm:rounded-[var(--radius-card)] sm:bg-surface sm:py-1 sm:shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+                  {s.tasks.map((task) => (
+                    <TaskRow key={task.task_id} task={task} variant="full" highlight={task.task_id === highlight} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[13.5px] text-muted">{filtersOn ? t('No follow-up matches these filters.', 'Aucune relance ne correspond à ces filtres.') : s.empty}</p>
+              )}
+            </Section>
+          ))}
         </div>
       )}
       <NewTaskModal open={newOpen} onClose={() => setNewOpen(false)} />

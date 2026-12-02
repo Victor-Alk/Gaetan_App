@@ -8,7 +8,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { BOOKING_FILTERS, bookingMatches, CONFIRMED_BOOKING, PENDING_BOOKING, shipmentsWithoutBooking, type BookingFilter } from '@/components/lists/data';
 import { CompanyLink, CountLine, DateCell, DealRef, FilterChips, ListSearch, matchesText, useQueryParam } from '@/components/lists/ListBits';
 import { DataTable, type Column } from '@/components/ui/DataTable';
-import { Badge, Notice, PageHeader, type Tone } from '@/components/ui/ui';
+import { Badge, Dot, PageHeader, type Tone } from '@/components/ui/ui';
 import { BookingStatus, label } from '@/lib/domain/enums';
 import type { Booking } from '@/lib/domain/schemas';
 import { isLoaded } from '@/lib/engine/checklist';
@@ -18,6 +18,7 @@ import { fmtDate, fmtMoney } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
+import { portLabel } from '@/lib/tracking/ports';
 
 const KEYS = BOOKING_FILTERS.map((f) => f.key);
 
@@ -44,53 +45,86 @@ function BookingsContent() {
   };
 
   const columns: Column<Booking>[] = [
-    { key: 'ref', header: t('Booking', 'Réservation'), fixed: true, sort: (b) => b.booking_reference ?? '', cell: (b) => (b.booking_reference ? <span className="font-mono text-[12.5px]">{b.booking_reference}</span> : <span className="text-muted">{t('no number yet', 'pas encore de numéro')}</span>) },
+    {
+      key: 'ref',
+      header: t('Booking', 'Réservation'),
+      fixed: true,
+      sort: (b) => b.booking_reference ?? '',
+      cell: (b) => (
+        <span className="flex flex-col">
+          {b.booking_reference ? <span className="whitespace-nowrap font-medium">{b.booking_reference}</span> : <span className="font-normal text-muted">{t('no number yet', 'pas encore de numéro')}</span>}
+          {b.freight_forwarder_id ? <span className="text-[12.5px] font-normal text-muted">{companyName(index, b.freight_forwarder_id)}</span> : null}
+        </span>
+      ),
+    },
     { key: 'deal', header: t('Deal', 'Affaire'), sort: (b) => index.deals.get(b.deal_id ?? '')?.deal_reference ?? '', cell: (b) => <DealRef id={b.deal_id} tab="booking" /> },
     { key: 'shipment', header: t('Shipment', 'Expédition'), defaultHidden: true, cell: (b) => (b.shipment_id ? (index.shipments.get(b.shipment_id)?.shipment_reference ?? '—') : '—') },
-    { key: 'fwd', header: t('Forwarder', 'Transitaire'), sort: (b) => companyName(index, b.freight_forwarder_id), cell: (b) => <CompanyLink id={b.freight_forwarder_id} /> },
+    { key: 'fwd', header: t('Forwarder', 'Transitaire'), defaultHidden: true, sort: (b) => companyName(index, b.freight_forwarder_id), cell: (b) => <CompanyLink id={b.freight_forwarder_id} /> },
     {
       key: 'status',
       header: t('Status', 'Statut'),
       sort: (b) => b.booking_status,
       cell: (b) => (
-        <span className="inline-flex flex-col gap-0.5">
-          <Badge tone={statusTone(b)}>{label(BookingStatus, b.booking_status, lang)}</Badge>
-          {overdueFollowUp.has(b.booking_id) ? <span className="text-[11.5px] text-alert">{t('follow-up overdue', 'relance en retard')}</span> : null}
+        <span className="inline-flex flex-col items-start gap-0.5">
+          {statusTone(b) === 'ok' || statusTone(b) === 'na' ? (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-2">
+              <Dot tone={statusTone(b)} />
+              {label(BookingStatus, b.booking_status, lang)}
+            </span>
+          ) : (
+            <Badge tone={statusTone(b)}>{label(BookingStatus, b.booking_status, lang)}</Badge>
+          )}
+          {overdueFollowUp.has(b.booking_id) ? <span className="text-[12.5px] font-medium text-alert">{t('follow-up overdue', 'relance en retard')}</span> : null}
         </span>
       ),
     },
-    { key: 'vessel', header: t('Vessel / voyage', 'Navire / voyage'), sort: (b) => b.vessel_name ?? '', cell: (b) => (b.vessel_name ? `${b.vessel_name}${b.voyage_number ? ` / ${b.voyage_number}` : ''}` : <span className="text-faint">—</span>) },
+    {
+      key: 'vessel',
+      header: t('Vessel and route', 'Navire et trajet'),
+      sort: (b) => b.vessel_name ?? '',
+      cell: (b) => (
+        <span className="flex flex-col">
+          {b.vessel_name ? <span>{`${b.vessel_name}${b.voyage_number ? `, ${b.voyage_number}` : ''}`}</span> : <span className="text-faint">{t('vessel not known', 'navire inconnu')}</span>}
+          <span className="whitespace-nowrap text-[12.5px] text-muted">
+            {portLabel(b.port_of_loading) || '?'} → {portLabel(b.port_of_discharge) || '?'}
+          </span>
+        </span>
+      ),
+    },
     { key: 'line', header: t('Shipping line', 'Compagnie'), defaultHidden: true, cell: (b) => b.shipping_line ?? '—' },
-    { key: 'route', header: t('Route', 'Trajet'), cell: (b) => <span className="whitespace-nowrap font-mono text-[12px]">{b.port_of_loading ?? '?'} → {b.port_of_discharge ?? '?'}</span> },
-    { key: 'ctr', header: t('Containers', 'Conteneurs'), align: 'right', sort: (b) => b.number_of_containers, cell: (b) => (b.number_of_containers ? `${b.number_of_containers} × ${b.container_type ?? ''}` : '—') },
-    { key: 'req', header: t('Requested', 'Demandée'), sort: (b) => b.request_date, cell: (b) => <DateCell iso={b.request_date} muted /> },
+    { key: 'route', header: t('Route', 'Trajet'), defaultHidden: true, cell: (b) => <span className="whitespace-nowrap">{portLabel(b.port_of_loading) || '?'} → {portLabel(b.port_of_discharge) || '?'}</span> },
+    { key: 'ctr', header: t('Containers', 'Conteneurs'), align: 'right', defaultHidden: true, sort: (b) => b.number_of_containers, cell: (b) => (b.number_of_containers ? `${b.number_of_containers} × ${b.container_type ?? ''}` : '—') },
+    { key: 'req', header: t('Requested', 'Demandée'), defaultHidden: true, sort: (b) => b.request_date, cell: (b) => <DateCell iso={b.request_date} muted /> },
     { key: 'conf', header: t('Confirmed', 'Confirmée'), sort: (b) => b.confirmation_date, cell: (b) => <DateCell iso={b.confirmation_date} muted /> },
     { key: 'cargo', header: t('Cargo cut-off', 'Clôture marchandise'), sort: (b) => b.cargo_cutoff_date, cell: (b) => <DateCell iso={b.cargo_cutoff_date} late={!loaded(b)} soonDays={loaded(b) ? 0 : 7} muted={loaded(b)} /> },
-    { key: 'doccut', header: t('Doc cut-off', 'Clôture doc.'), sort: (b) => b.documentation_cutoff_date, cell: (b) => <DateCell iso={b.documentation_cutoff_date} late={!loaded(b)} soonDays={loaded(b) ? 0 : 7} muted={loaded(b)} /> },
-    { key: 'etd', header: 'ETD', sort: (b) => b.estimated_departure, cell: (b) => <DateCell iso={b.estimated_departure} /> },
-    { key: 'eta', header: 'ETA', sort: (b) => b.estimated_arrival, cell: (b) => <DateCell iso={b.estimated_arrival} /> },
+    { key: 'doccut', header: t('Documents cut-off', 'Clôture documentaire'), defaultHidden: true, sort: (b) => b.documentation_cutoff_date, cell: (b) => <DateCell iso={b.documentation_cutoff_date} late={!loaded(b)} soonDays={loaded(b) ? 0 : 7} muted={loaded(b)} /> },
+    { key: 'etd', header: t('Departure (ETD)', 'Départ (ETD)'), sort: (b) => b.estimated_departure, cell: (b) => <DateCell iso={b.estimated_departure} /> },
+    { key: 'eta', header: t('Arrival (ETA)', 'Arrivée (ETA)'), sort: (b) => b.estimated_arrival, cell: (b) => <DateCell iso={b.estimated_arrival} /> },
     { key: 'follow', header: t('Last follow-up', 'Dernière relance'), defaultHidden: true, sort: (b) => b.last_follow_up_date, cell: (b) => <DateCell iso={b.last_follow_up_date} muted /> },
     { key: 'freight', header: t('Freight', 'Fret'), align: 'right', defaultHidden: true, sort: (b) => b.freight_cost, cell: (b) => fmtMoney(b.freight_cost, b.currency, lang) },
   ];
 
   return (
     <div>
-      <PageHeader title={t('Bookings', 'Réservations')} subtitle={t('Booking requests to forwarders, confirmations, vessels and cut-off dates.', 'Demandes de réservation aux transitaires, confirmations, navires et dates de clôture.')} />
+      <PageHeader title={t('Bookings', 'Réservations')} subtitle={t('Booking requests to forwarders, their confirmation, the vessel and the cut-off dates.', 'Demandes de réservation aux transitaires, leur confirmation, le navire et les dates de clôture.')} />
       {missing.length ? (
-        <div className="mb-3">
-          <Notice tone="wait" title={t(`${missing.length} shipment(s) still need a booking request`, `${missing.length} expédition(s) sans demande de réservation`)}>
-            <span className="flex flex-wrap gap-x-3 gap-y-1">
-              {missing.map((s) => (
-                <Link key={s.shipment_id} href={routes.deal(s.deal_id ?? '', 'booking')} className="font-mono text-[12.5px] hover:text-accent hover:underline">
-                  {s.shipment_reference ?? s.shipment_id}
-                  {s.estimated_departure || s.expected_loading_date ? <span className="ml-1 font-sans text-muted">({t('ship', 'départ')} {fmtDate(s.estimated_departure ?? s.expected_loading_date, lang, { withYear: false })})</span> : null}
-                </Link>
-              ))}
+        <p className="-mt-2 mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13.5px] text-ink-2">
+          <span className="inline-flex items-center gap-2 font-medium text-wait">
+            <Dot tone="wait" className="self-center" />
+            {t(`${missing.length} shipment(s) still need a booking request:`, `${missing.length} expédition(s) sans demande de réservation :`)}
+          </span>
+          {missing.map((s, i) => (
+            <span key={s.shipment_id}>
+              <Link href={routes.deal(s.deal_id ?? '', 'booking')} className="font-medium text-ink hover:text-accent hover:underline">
+                {s.shipment_reference ?? s.shipment_id}
+              </Link>
+              {s.estimated_departure || s.expected_loading_date ? <span className="text-muted"> ({t('ships', 'départ le')} {fmtDate(s.estimated_departure ?? s.expected_loading_date, lang, { withYear: false })})</span> : null}
+              {i < missing.length - 1 ? ',' : ''}
             </span>
-          </Notice>
-        </div>
+          ))}
+        </p>
       ) : null}
-      <div className="mb-3">
+      <div className="mb-4">
         <FilterChips value={filter} onChange={setFilter} options={BOOKING_FILTERS.map((f) => ({ key: f.key, label: l(f.label), count: counts[f.key], tone: f.key === 'pending' ? 'wait' : f.key === 'cutoff7' ? 'alert' : undefined }))} />
       </div>
       <DataTable
@@ -99,7 +133,7 @@ function BookingsContent() {
         rowKey={(b) => b.booking_id}
         rowHref={(b) => (b.deal_id ? routes.deal(b.deal_id, 'booking') : null)}
         initialSort={{ key: 'deal', dir: 'desc' }}
-        storageKey="bookings"
+        storageKey="bookings.v2"
         toolbar={
           <>
             <ListSearch value={q} onChange={setQ} placeholder={t('Booking, deal, vessel, forwarder…', 'Réservation, affaire, navire, transitaire…')} />

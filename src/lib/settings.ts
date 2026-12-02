@@ -1,6 +1,7 @@
 /**
  * Non-secret configuration, stored as key/value rows in the Settings worksheet.
- * API keys and OAuth tokens are never stored here (see docs/SECURITY.md).
+ * API keys and OAuth tokens are never stored here (see docs/SECURITY.md). The Google OAuth client
+ * ID in `google.client_id` is public by design (see GoogleSettings below), so it may live here.
  */
 import type { Db, Setting } from './domain/schemas';
 import { DEFAULT_WEEKEND, ivorianHolidays, type WorkCalendar } from './dates';
@@ -44,6 +45,29 @@ export type AiPricing = {
 
 export type ClauseTemplate = { id: string; name: string; text: string };
 
+/**
+ * Google connection (Settings → Connexions): the trader's own Gmail, Drive and Sheets workbook.
+ *
+ * `client_id` is the PUBLIC identifier of the trader's "Web application" OAuth client
+ * (1234…-abc.apps.googleusercontent.com). It is not a secret: Google Identity Services sends it in
+ * clear in every sign-in request from the page, and Google only accepts it from the origins listed
+ * in Google Cloud. There is no client secret in the token model, and access tokens are never stored
+ * (they live in memory only, see google/auth.ts). It is therefore safe in the Settings worksheet,
+ * which also lets a second device (e.g. a phone) reconnect with the same client.
+ */
+export type GoogleSettings = {
+  client_id: string;
+  /** The workbook "TradeDesk — Commercial Operations"; null until created or found in Drive. */
+  spreadsheet_id: string | null;
+  spreadsheet_url: string | null;
+  /** The "TradeDesk" folder in Drive (google/drive.ts ensureFolderTree); null until created. */
+  root_folder_id: string | null;
+  /** Import matching e-mails automatically (every email.sync_interval_minutes) while connected. */
+  auto_import_email: boolean;
+};
+
+export const DEFAULT_GOOGLE_SETTINGS: GoogleSettings = { client_id: '', spreadsheet_id: null, spreadsheet_url: null, root_folder_id: null, auto_import_email: false };
+
 export type AppSettings = {
   language: 'en' | 'fr';
   user_name: string;
@@ -76,6 +100,7 @@ export type AppSettings = {
     keywords: string[];
     excluded_senders: string[];
   };
+  google: GoogleSettings;
   tracking: {
     default_speed_knots: number;
     eta_slip_alert_days: number;
@@ -134,6 +159,7 @@ export function defaultSettings(today: string): AppSettings {
       keywords: ['contract', 'contrat', 'booking', 'B/L', 'bill of lading', 'connaissement', 'invoice', 'facture', 'draft', 'payment', 'paiement', 'swift'],
       excluded_senders: [],
     },
+    google: { ...DEFAULT_GOOGLE_SETTINGS },
     tracking: { default_speed_knots: 14, eta_slip_alert_days: 2 },
     clause_templates: [],
   };
@@ -151,6 +177,7 @@ const KEYS: (keyof AppSettings)[] = [
   'holidays',
   'ai',
   'email',
+  'google',
   'tracking',
   'clause_templates',
 ];

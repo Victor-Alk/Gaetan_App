@@ -1,0 +1,22 @@
+{
+  "name": "TradeDesk",
+  "short_name": "TradeDesk",
+  "description": "Affaires, navires, documents et relances de négoce de matières premières.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef1f0",
+  "theme_color": "#0f2629",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Aujourd'hui", "url": "./" },
+    { "name": "Ajouter un document", "url": "./inbox/" },
+    { "name": "Navires", "url": "./tracking/" }
+  ]
+}

@@ -36,8 +36,11 @@ function Header({ title }: { title: string }) {
     <div style={{ marginBottom: '8pt' }}>
       <div style={{ fontSize: '15pt', fontWeight: 600 }}>{title}</div>
       <div style={{ fontSize: '9.5pt', color: '#555' }}>
-        {[settings.company.name || 'TradeDesk', `${t('Printed on', 'Imprimé le')} ${fmtDate(today, lang)}`, settings.user_name, workspace === 'demo' ? t('DEMONSTRATION DATA — FICTIONAL', 'DONNÉES DE DÉMONSTRATION — FICTIVES') : null].filter(Boolean).join(' · ')}
+        {[settings.company.name || 'TradeDesk', settings.user_name].filter(Boolean).join(', ')}
+        <br />
+        {t(`Printed on ${fmtDate(today, lang)}`, `Imprimé le ${fmtDate(today, lang)}`)}
       </div>
+      {workspace === 'demo' ? <div style={{ fontSize: '9.5pt', fontWeight: 600, color: '#8a5a0f', marginTop: '2pt' }}>{t('Demonstration data: every company and amount is fictional.', 'Données de démonstration : sociétés et montants fictifs.')}</div> : null}
     </div>
   );
 }
@@ -125,7 +128,7 @@ function ActiveDealsPrint() {
         <thead>
           <tr>
             <th>{t('Deal', 'Affaire')}</th>
-            <th>{t('Supplier → customer', 'Fournisseur → client')}</th>
+            <th>{t('Supplier and customer', 'Fournisseur et client')}</th>
             <th className="num">{t('Quantity', 'Quantité')}</th>
             <th className="num">{t('Buy / sell price', 'Prix achat / vente')}</th>
             <th>{t('Status', 'Statut')}</th>
@@ -145,7 +148,8 @@ function ActiveDealsPrint() {
                   <div style={{ color: '#666' }}>{c ? (lang === 'fr' ? c.name_fr : c.name_en) : d.product_description}</div>
                 </td>
                 <td>
-                  {companyName(index, d.supplier_id) || '—'} → {companyName(index, d.customer_id) || '—'}
+                  {companyName(index, d.supplier_id) || '—'}
+                  <div style={{ color: '#666' }}>{companyName(index, d.customer_id) || '—'}</div>
                 </td>
                 <td className="num">{fmtQty(d.contracted_sales_quantity ?? d.contracted_purchase_quantity, d.quantity_unit, lang)}</td>
                 <td className="num">

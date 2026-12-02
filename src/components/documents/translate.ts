@@ -18,6 +18,11 @@ const DATE_NAMES: Record<string, string> = {
 
 const RULES: Rule[] = [
   // ---- whole notes
+  // warnings returned by an approval (pipeline/apply.ts)
+  [/^No commodity recognised: add the required documents on the deal page\.$/, 'Aucune marchandise reconnue : ajoutez les documents requis sur la page de l’affaire.'],
+  [/^Contract (.*) version (\d+) already holds these values: no new version created\.$/, (_, c, v) => `Le contrat ${c.trim()} version ${v} contient déjà ces valeurs : aucune nouvelle version créée.`],
+  [/^The deal has several shipments: link the booking to its shipment on the deal page\.$/, 'L’affaire a plusieurs expéditions : rattachez la réservation à son expédition sur la page de l’affaire.'],
+  [/^Several shipments on this deal: shipment details were not applied\. Update the right shipment on the deal page\.$/, 'Plusieurs expéditions sur cette affaire : les informations d’expédition n’ont pas été appliquées. Mettez à jour la bonne expédition sur la page de l’affaire.'],
   [/^Scanned document: everything was read by AI\. Check each value against the image\.$/, 'Document scanné : tout a été lu par l’IA. Vérifiez chaque valeur sur l’image.'],
   [/^No machine-readable text\. Run AI extraction \(scanned documents need it\) or classify by hand\.$/, 'Aucun texte lisible. Lancez la lecture IA (nécessaire pour les documents scannés) ou classez-le vous-même.'],
   [/^The document could belong to more than one deal\. Choose the deal before anything is updated\.$/, 'Le document peut appartenir à plusieurs affaires. Choisissez l’affaire avant toute mise à jour.'],
@@ -65,6 +70,14 @@ const RULES: Rule[] = [
   [/^No reference, company or quantity links this document to a deal$/, 'Aucune référence, société ou quantité ne relie ce document à une affaire'],
   [/^References from more than one deal appear in the document$/, 'Le document contient des références de plusieurs affaires'],
   [/^No contract, booking, B\/L or container reference identifies a single deal$/, 'Aucune référence de contrat, de réservation, de connaissement ou de conteneur n’identifie une seule affaire'],
+  [/^Freight total computed from the per-container rate \((.+)\); the document does not state a total\.$/, (_, r) => `Fret total calculé à partir du taux par conteneur (${r}) : le document n’indique pas de total.`],
+  [/^The document could belong to DEMO deals (\S+) or (\S+)\. Choose the deal before anything is updated\.$/, (_, a, b) => `Le document peut appartenir aux affaires DEMO ${a} ou ${b}. Choisissez l’affaire avant toute mise à jour.`],
+  [/^The document could belong to (.+)\. Choose the deal before anything is updated\.$/, (_, a) => `Le document peut appartenir à ${a}. Choisissez l’affaire avant toute mise à jour.`],
+  [/^Customer (.+) appears on (\d+) open deals$/, (_, c, n) => `Le client ${c} figure sur ${n} affaires ouvertes`],
+  [/^Supplier (.+) appears on (\d+) open deals$/, (_, c, n) => `Le fournisseur ${c} figure sur ${n} affaires ouvertes`],
+  [/^Quantity ([\d.]+) MT matches both deals$/, (_, q) => `Quantité ${q} t identique pour les deux affaires`],
+  [/^No contract, booking, B\/L or container reference in the document$/, 'Aucune référence de contrat, de réservation, de connaissement ou de conteneur dans le document'],
+  [/^Forwarder (.+?) has an open booking request on this deal$/, (_, f) => `Le transitaire ${f} a une demande de réservation ouverte sur cette affaire`],
   // ---- phrases inside composite reasons
   [/Only weak clues \((.+)\): not enough to choose a deal/g, (_, c) => `Indices faibles seulement (${c}) : insuffisant pour choisir une affaire`],
   [/Closest open deal: (\S+) \(/g, (_, d) => `Affaire ouverte la plus proche : ${d} (`],

@@ -103,7 +103,7 @@ export function TrackingUpdateForm({ info, open, onClose }: { info: VoyageInfo; 
     >
       <form id="tracking-update-form" onSubmit={save} className="flex flex-col gap-3.5">
         <div className="text-[13px] text-muted">
-          {info.effective.vessel_name ?? t('Vessel not named', 'Navire non nommé')} · {s.shipment_reference ?? s.shipment_id}
+          {info.effective.vessel_name ?? t('Vessel not named', 'Navire non nommé')}, {s.shipment_reference ?? s.shipment_id}
         </div>
         <SelectField<UpdateType>
           label={t('What happened?', "Qu'est-ce qui s'est passé ?")}

@@ -59,3 +59,19 @@ Sans clé, TradeDesk lit déjà le texte des PDF et des e-mails ; la clé sert s
 Le site s'ouvre en **mode démonstration** (sociétés et montants fictifs). Pour vos vraies affaires :
 *Paramètres → Espace et données → Démarrer mon propre espace*. La démo reste à part.
 Vos données restent dans ce navigateur : **téléchargez une sauvegarde régulièrement** (même écran).
+
+## Nouveautés (version 0.2)
+
+- **Sept rubriques** dans la barre de gauche : Aujourd'hui, Affaires, Documents, Navires, Partenaires,
+  Rapports, Paramètres. Les anciens écrans (contrats, réservations, relances, calendrier…) sont des
+  onglets en haut de chaque rubrique.
+- **Le rail du voyage** : chaque affaire est une route de sept escales (contrat → paiement). Une escale
+  rouge demande votre attention ; cliquez-la sur la page de l'affaire pour ouvrir le bon onglet.
+- **Gmail et Google Drive de Gaetan** : *Paramètres → Connexions → Google* (guide :
+  `docs/GOOGLE_SETUP.fr.md`). Ensuite *Documents → Importer mes e-mails* ; les documents approuvés sont
+  rangés dans le dossier de l'affaire sur Drive, et les affaires sont enregistrées dans un classeur
+  Google Sheets que vous pouvez ouvrir.
+- **Affaire depuis un message** : *Affaires → Depuis un message*, collez le récapitulatif WhatsApp.
+- **Importer un tableur** : *Affaires → Importer un tableur* (votre fichier n'est jamais modifié).
+- **Sur le téléphone** : menu *Plus → Installer TradeDesk* ; glissez une relance vers la gauche pour la
+  marquer faite ; *Documents → Photographier un document*.

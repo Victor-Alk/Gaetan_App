@@ -20,7 +20,15 @@ import { analyse } from './analyse';
 import { replaceAnalysis } from './apply';
 import { detectFileKind, extractText, mimeOf, PipelineError, type EmailAttachment, type FileKind, type PdfReader } from './extractText';
 import { ingest, type IngestResult } from './ingest';
-import type { ExtractedText, SourceKind, SourceMeta } from './types';
+import type { EmailDirection, ExtractedText, SourceKind, SourceMeta } from './types';
+
+/**
+ * What RunnerDeps.saveFile reports. `true`/`false` = the original was (not) kept in this browser
+ * (IndexedDB). The object form adds the copy in Google Drive (google/integration.ts
+ * makeDriveSaveFile): its id and link are written on the document row. `note` explains a partial
+ * result (e.g. the Drive upload failed but the browser copy is kept) in the job's steps.
+ */
+export type SaveFileResult = boolean | { saved: boolean; driveFileId?: string | null; driveFileUrl?: string | null; note?: string | null };
 
 export type RunnerDeps = {
   store: TradeStore;
@@ -30,7 +38,8 @@ export type RunnerDeps = {
   ops: () => Ops;
   updateOps: (fn: (o: Ops) => Ops) => void;
   hash: (bytes: Uint8Array) => Promise<string>;
-  saveFile: (file: StoredFile) => Promise<boolean>;
+  /** Keeps the original. Implementations returning Promise<boolean> remain valid. */
+  saveFile: (file: StoredFile) => Promise<SaveFileResult>;
   readPdf: PdfReader | null;
   /** Null when AI is not set up; the outcome says why it was skipped. */
   ai: ((req: AiRequest) => Promise<AiOutcome>) | null;
@@ -39,7 +48,31 @@ export type RunnerDeps = {
   now?: () => Date;
 };
 
-export type FileInput = { name: string; type: string; bytes: Uint8Array; preassignedDealId?: string | null; parentEmailId?: string | null; parentThreadId?: string | null; sourceKind?: SourceKind };
+export type FileInput = {
+  name: string;
+  type: string;
+  bytes: Uint8Array;
+  preassignedDealId?: string | null;
+  /** RFC Message-ID / thread of the e-mail this file was attached to (set for attachments). */
+  parentEmailId?: string | null;
+  parentThreadId?: string | null;
+  sourceKind?: SourceKind;
+  /**
+   * Mailbox ids of the e-mail (Gmail message and thread ids, GmailEml.headers): stored as the
+   * document's source_email_id / source_thread_id instead of the RFC ids. Attachments inherit them.
+   */
+  sourceEmailId?: string | null;
+  sourceThreadId?: string | null;
+  /** 'outgoing' for mail the trader sent (Gmail label SENT); null or absent = unknown/received. */
+  direction?: EmailDirection | null;
+};
+
+/** The object form of a SaveFileResult. */
+export function normaliseSaveResult(r: SaveFileResult): { saved: boolean; driveFileId: string | null; driveFileUrl: string | null; note: string | null } {
+  if (typeof r === 'boolean') return { saved: r, driveFileId: null, driveFileUrl: null, note: null };
+  if (!r || typeof r !== 'object') return { saved: false, driveFileId: null, driveFileUrl: null, note: null };
+  return { saved: r.saved === true, driveFileId: r.driveFileId || null, driveFileUrl: r.driveFileUrl || null, note: r.note || null };
+}
 
 export type JobOutcome = {
   jobId: string;
@@ -85,12 +118,34 @@ export function findDuplicate(db: Db, hash: string): { documentId: string; dealI
   return d ? { documentId: d.document_id, dealId: d.deal_id } : null;
 }
 
-function startJob(deps: RunnerDeps, kind: ProcessingJob['kind'], filename: string, existing?: ProcessingJob): string {
+/**
+ * Where a file came from (e-mail ids, direction, chosen deal). Kept on its job, in the browser's
+ * ops, so that a retry from the inbox records the document exactly as the first attempt would.
+ */
+export type JobLink = Pick<FileInput, 'preassignedDealId' | 'parentEmailId' | 'parentThreadId' | 'sourceEmailId' | 'sourceThreadId' | 'direction'>;
+type LinkedJob = ProcessingJob & { link?: JobLink | null };
+
+function linkOf(input: FileInput): JobLink | null {
+  const link: JobLink = {};
+  for (const k of ['preassignedDealId', 'parentEmailId', 'parentThreadId', 'sourceEmailId', 'sourceThreadId', 'direction'] as const) {
+    const v = input[k];
+    if (v) (link as Record<string, unknown>)[k] = v;
+  }
+  return Object.keys(link).length ? link : null;
+}
+
+/** The e-mail ids, direction and deal a job was started with (null when none). */
+export function jobLink(job: ProcessingJob): JobLink | null {
+  return (job as LinkedJob).link ?? null;
+}
+
+function startJob(deps: RunnerDeps, kind: ProcessingJob['kind'], filename: string, existing?: ProcessingJob, link: JobLink | null = null): string {
   if (existing) {
     setStatus(deps, existing.job_id, 'processing', { attempts: existing.attempts + 1, last_error: null, next_retry_at: null });
     return existing.job_id;
   }
-  const job: ProcessingJob = {
+  const job: LinkedJob = {
+    ...(link ? { link } : {}),
     job_id: newJobId(),
     kind,
     status: 'processing',
@@ -125,7 +180,7 @@ function fail(deps: RunnerDeps, jobId: string, stepName: string, e: unknown, att
 
 export async function processFile(input: FileInput, deps: RunnerDeps, resume?: ProcessingJob): Promise<JobOutcome> {
   const kindGuess: ProcessingJob['kind'] = /\.eml$/i.test(input.name) || input.type === 'message/rfc822' ? 'email' : input.sourceKind === 'text' ? 'text' : 'document';
-  const jobId = startJob(deps, kindGuess, input.name, resume);
+  const jobId = startJob(deps, kindGuess, input.name, resume, linkOf(input));
   const attempts = (resume?.attempts ?? 0) + 1;
   const outcome: JobOutcome = { jobId, status: 'processing', filename: input.name, documentId: null, extractionId: null, duplicateOf: null, message: null, autoApplied: false, children: [] };
   let current = 'validate';
@@ -162,8 +217,10 @@ export async function processFile(input: FileInput, deps: RunnerDeps, resume?: P
     current = 'save_original';
     if (deps.ops().simulateOutage.drive) throw new PipelineError('Simulated Google Drive outage (Settings → Reliability). Retry once the switch is off.', 'outage', true);
     const mime = fileKind === 'text' ? 'text/plain' : input.type || mimeOf(fileKind);
-    const saved = await deps.saveFile({ hash, name: input.name, type: mime, size: input.bytes.length, data: new Blob([input.bytes.slice()], { type: mime }), workspace: deps.workspace, addedAt: nowIso(deps) });
-    step(deps, jobId, 'save_original', saved ? 'ok' : 'skipped', saved ? undefined : 'This browser could not store the file; the record is kept without the original.');
+    const saved = normaliseSaveResult(await deps.saveFile({ hash, name: input.name, type: mime, size: input.bytes.length, data: new Blob([input.bytes.slice()], { type: mime }), workspace: deps.workspace, addedAt: nowIso(deps) }));
+    const kept = saved.saved || !!saved.driveFileId;
+    const saveNote = saved.note ?? (saved.driveFileId ? (saved.saved ? 'Kept in this browser and in Google Drive' : 'Kept in Google Drive only (this browser could not store a copy)') : null);
+    step(deps, jobId, 'save_original', kept ? 'ok' : 'skipped', kept ? (saveNote ?? undefined) : (saveNote ?? 'This browser could not store the file; the record is kept without the original.'));
 
     // 5. read the text
     current = 'extract_text';
@@ -180,12 +237,28 @@ export async function processFile(input: FileInput, deps: RunnerDeps, resume?: P
       email: text.email,
       parentEmailId: input.parentEmailId ?? null,
       parentThreadId: input.parentThreadId ?? null,
+      sourceEmailId: input.sourceEmailId ?? null,
+      sourceThreadId: input.sourceThreadId ?? null,
+      direction: input.direction ?? null,
     };
-    const result = await analyseAndRecord({ deps, jobId, hash, fileKind, bytes: input.bytes, text, meta, preassignedDealId: input.preassignedDealId ?? null, outcome, attempts, setCurrent: (s) => (current = s) });
+    const result = await analyseAndRecord({
+      deps,
+      jobId,
+      hash,
+      fileKind,
+      bytes: input.bytes,
+      text,
+      meta,
+      preassignedDealId: input.preassignedDealId ?? null,
+      drive: { fileId: saved.driveFileId, url: saved.driveFileUrl },
+      outcome,
+      attempts,
+      setCurrent: (s) => (current = s),
+    });
     if (result.stop) return result.outcome;
 
     // E-mail attachments: each becomes its own document, linked to the e-mail.
-    for (const a of attachments) outcome.children.push(await processAttachment(a, text, deps, input.preassignedDealId ?? null));
+    for (const a of attachments) outcome.children.push(await processAttachment(a, text, input, deps));
     return outcome;
   } catch (e) {
     const status = fail(deps, jobId, current, e, attempts);
@@ -193,8 +266,22 @@ export async function processFile(input: FileInput, deps: RunnerDeps, resume?: P
   }
 }
 
-async function processAttachment(a: EmailAttachment, parent: ExtractedText, deps: RunnerDeps, dealId: string | null): Promise<JobOutcome> {
-  return processFile({ name: a.filename, type: a.mimeType, bytes: a.bytes, preassignedDealId: dealId, parentEmailId: parent.email?.messageId ?? null, parentThreadId: parent.email?.threadId ?? null }, deps);
+/** An attachment is its own document, linked to its e-mail (RFC ids, and the mailbox ids when known). */
+async function processAttachment(a: EmailAttachment, parent: ExtractedText, input: FileInput, deps: RunnerDeps): Promise<JobOutcome> {
+  return processFile(
+    {
+      name: a.filename,
+      type: a.mimeType,
+      bytes: a.bytes,
+      preassignedDealId: input.preassignedDealId ?? null,
+      parentEmailId: parent.email?.messageId ?? input.sourceEmailId ?? null,
+      parentThreadId: parent.email?.threadId ?? input.sourceThreadId ?? null,
+      sourceEmailId: input.sourceEmailId ?? null,
+      sourceThreadId: input.sourceThreadId ?? null,
+      direction: input.direction ?? null,
+    },
+    deps,
+  );
 }
 
 async function analyseAndRecord(args: {
@@ -206,6 +293,7 @@ async function analyseAndRecord(args: {
   text: ExtractedText;
   meta: SourceMeta;
   preassignedDealId: string | null;
+  drive: { fileId: string | null; url: string | null };
   outcome: JobOutcome;
   attempts: number;
   setCurrent: (s: string) => void;
@@ -246,7 +334,16 @@ async function analyseAndRecord(args: {
   args.setCurrent('write_review');
   if (deps.ops().simulateOutage.sheets) throw new PipelineError('Simulated Google Sheets outage (Settings → Reliability). Nothing was written; retry once the switch is off.', 'outage', true);
   setStatus(deps, jobId, 'synchronising');
-  const res: IngestResult = ingest(deps.store, { analysis, meta: args.meta, fileHash: args.hash, pageCount: args.text.pageCount, today: deps.today, settings: deps.settings });
+  const res: IngestResult = ingest(deps.store, {
+    analysis,
+    meta: args.meta,
+    fileHash: args.hash,
+    pageCount: args.text.pageCount,
+    driveFileId: args.drive.fileId,
+    driveFileUrl: args.drive.url,
+    today: deps.today,
+    settings: deps.settings,
+  });
   step(deps, jobId, 'write_review', 'ok', res.autoApplied ? 'Safe updates applied automatically' : 'Waiting for your review');
   const status: JobStatus = res.autoApplied ? 'completed' : 'awaiting_review';
   setStatus(deps, jobId, status, { document_id: res.documentId, extraction_id: res.extractionId });
@@ -267,7 +364,8 @@ export async function retryJob(job: ProcessingJob, deps: RunnerDeps, load: (hash
     setStatus(deps, job.job_id, 'failed', { last_error: 'The original file is no longer available in this browser. Upload it again.' });
     return { jobId: job.job_id, status: 'failed', filename: job.filename ?? '', documentId: null, extractionId: null, duplicateOf: null, message: 'The original file is no longer available in this browser. Upload it again.', autoApplied: false, children: [] };
   }
-  return processFile({ name: file.name, type: file.type, bytes: file.bytes, sourceKind: job.kind === 'text' ? 'text' : undefined }, deps, job);
+  // The e-mail ids, direction and deal of the first attempt (see JobLink).
+  return processFile({ ...(jobLink(job) ?? {}), name: file.name, type: file.type, bytes: file.bytes, sourceKind: job.kind === 'text' ? 'text' : undefined }, deps, job);
 }
 
 /**
@@ -297,6 +395,8 @@ export async function reprocessReview(
     email: text.email,
     parentEmailId: doc?.source_email_id ?? null,
     parentThreadId: doc?.source_thread_id ?? null,
+    sourceEmailId: doc?.source_email_id ?? null,
+    sourceThreadId: doc?.source_thread_id ?? null,
   };
   const base = { text, meta, db, settings: deps.settings, today: deps.today, preassignedDealId: opts.dealId ?? null, forcedType: opts.documentType ?? null };
   let ai: { extraction: import('../ai/schema').AiExtraction; model: string } | null = null;
