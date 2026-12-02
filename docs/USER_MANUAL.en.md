@@ -71,3 +71,29 @@ browser: **download a backup regularly** (same screen).
 - **Import a spreadsheet**: *Deals → Import a spreadsheet* (your file is never modified).
 - **On the phone**: *More → Install TradeDesk*; swipe a follow-up left to mark it done; *Documents →
   Take a photo of a document*.
+
+## New in version 0.3
+
+- **New look**: dark theme by default, light theme with the sun/moon button at the top right.
+- **Partner photos**: on a customer's or supplier's page, tap the camera on its logo (or on a contact)
+  and choose an image. It shows everywhere in the app.
+- **WhatsApp**: tapping a number opens WhatsApp. In "Prepare a follow-up", **Send on WhatsApp** opens
+  the chat with the message ready: you send it yourself.
+- **Market → Quotes**: record every price you receive (supplier offer, customer bid, freight rate).
+  **From a message**: paste the WhatsApp message and TradeDesk fills in the quote (it understands
+  "15e le kilo"). The chart shows how each partner's prices move; "Accepted: create the deal" creates
+  the deal in one step.
+- **Market → Reference prices**: the day's exchange rates (updated daily), the reference prices you
+  follow, and the official 2026 floor prices to add in one click.
+- **Market → Positions**: what you bought and sold by shipment month, valued at the latest reference
+  price (indicative).
+- **Stock**: your warehouse lots (bags, weights, KOR, nut count, moisture), the keeper's report
+  compared with your weights, split, merge, allocate a lot to a shipment.
+- **Finance**: the cash forecast for the next 12 weeks and your bank lines, with an alert at 80 % use.
+- **Expenses**: add a bill (photo or PDF); TradeDesk reads the total, VAT and date, and Claude can
+  complete it if you ask. **Prepare the request** writes the e-mail to your manager with the Excel
+  file and the receipts. TradeDesk then asks **"Have you been reimbursed?"** until it is done.
+- **Vessels**: with your carrier API access (Hapag-Lloyd, CMA CGM, Maersk), the container number is
+  enough to get the vessel, IMO and ETA; you approve the updates.
+- **Morning summary by e-mail**: *Settings → Connections*, copy the script into your Google workbook
+  (3 steps). Every morning at 7:00 you receive the day's follow-ups, even with TradeDesk closed.

@@ -74,7 +74,7 @@ export function FxRatesSettings() {
         {rows.length === 0 ? (
           <p className="text-[13.5px] text-muted">{t('No exchange rate recorded yet. Totals then stay in each currency.', 'Aucun taux enregistré pour l’instant. Les totaux restent alors dans chaque devise.')}</p>
         ) : (
-          <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+          <div className="rounded-[var(--radius-card)] panel">
             <ul className="divide-y divide-line">
               {rows.map((r) => (
                 <li key={r.fx_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

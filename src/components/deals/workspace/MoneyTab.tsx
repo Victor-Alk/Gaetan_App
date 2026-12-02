@@ -14,7 +14,7 @@ import { Figure, Notice, Section } from '../../ui/ui';
 import { PaymentsTab } from './PaymentsTab';
 import type { TabProps } from './types';
 
-const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]';
+const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] panel';
 
 export function MoneyTab(props: TabProps) {
   const { view } = props;

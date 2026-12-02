@@ -47,7 +47,7 @@ export function VoyageMap({ shipments, selectedId = null, onSelect, height, vari
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div ref={wrapRef} className={cx('relative overflow-hidden', variant === 'full' ? 'rounded-[16px] shadow-[0_1px_2px_rgba(19,38,42,0.06),0_0_0_1px_rgba(19,38,42,0.07)]' : 'rounded-[var(--radius-card)] shadow-[0_0_0_1px_rgba(19,38,42,0.07)]')} style={{ background: MAP_COLORS.ocean }}>
+      <div ref={wrapRef} className={cx('relative overflow-hidden', variant === 'full' ? 'rounded-[16px] panel' : 'rounded-[var(--radius-card)] ring-1 ring-line')} style={{ background: MAP_COLORS.ocean }}>
         <WorldMap height={mapHeight} fitPoints={fitPoints} minSpan={variant === 'compact' ? [30, 18] : [40, 24]} padding={variant === 'compact' ? 24 : w < 640 ? 24 : 48} ariaLabel={t('Map of vessel voyages (estimated routes and positions)', 'Carte des voyages des navires (routes et positions estimées)')}>
           {(frame) => <Layers frame={frame} voyages={drawable} selectedId={hasSelected ? selectedId : null} onSelect={onSelect} onHover={setHover} hoverId={hover?.id ?? null} showName={variant === 'full'} />}
         </WorldMap>
@@ -237,7 +237,7 @@ function Tooltip({ info, x, y, frameWidth, height }: { info: VoyageInfo; x: numb
   const e = info.estimate;
   const s = info.effective;
   return (
-    <div className="pointer-events-none absolute z-10 rounded-[10px] bg-surface px-3.5 py-2.5 text-[12.5px] shadow-[0_10px_30px_rgba(19,38,42,0.16),0_0_0_1px_rgba(19,38,42,0.06)]" style={{ left, top, width: w }}>
+    <div className="pointer-events-none absolute z-10 rounded-[10px] bg-surface px-3.5 py-2.5 text-[12.5px] shadow-2xl shadow-black/40 ring-1 ring-line-strong" style={{ left, top, width: w }}>
       <div className="flex items-center gap-1.5 font-semibold text-ink">
         <span className="inline-block size-2 rounded-full" style={{ background: STATUS_COLOR[info.status] }} />
         <span className="truncate">{s.vessel_name ?? t('Vessel not named', 'Navire non nommé')}</span>
@@ -264,7 +264,7 @@ function Legend({ compact, missing }: { compact: boolean; missing: number }) {
     <span className="inline-flex items-center gap-1.5">
       <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden>
         {pulse ? <circle r={6.5} fill={color} fillOpacity={0.18} /> : null}
-        <circle r={4.2} fill={color} stroke="#fff" strokeWidth={1.4} />
+        <circle r={4.2} fill={color} stroke="var(--color-surface)" strokeWidth={1.4} />
       </svg>
       {text}
     </span>

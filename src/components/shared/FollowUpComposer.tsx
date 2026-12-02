@@ -3,9 +3,10 @@
  * Prepares a follow-up message from known facts. Copy it or open it in your mail program;
  * TradeDesk never sends anything itself.
  */
-import { Copy, Mail } from 'lucide-react';
+import { Copy, Mail, MessageCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { buildDraft, MESSAGE_KINDS, mailtoHref } from '@/lib/engine/correspondence';
+import { primaryContact } from '@/lib/engine/dbIndex';
 import type { MessageKind } from '@/lib/engine/reminders';
 import type { Deal, Task } from '@/lib/domain/schemas';
 import { useT } from '@/lib/i18n';
@@ -13,6 +14,7 @@ import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { TextArea, TextField, SelectField } from '../ui/fields';
 import { Modal, useToast } from '../ui/overlay';
 import { Badge, Button } from '../ui/ui';
+import { useReach, WHATSAPP_GREEN } from './ContactActions';
 
 export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind, companyId }: { open: boolean; onClose: () => void; deal: Deal | null; task?: Task | null; kind?: MessageKind | null; companyId?: string | null }) {
   const { index, settings, today, store } = useWorkspace();
@@ -32,7 +34,12 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
     if (open) setKind(initialKind ?? (task?.message_kind as MessageKind) ?? 'general_follow_up');
   }, [open, initialKind, task]);
 
-  const logIt = (how: string) => {
+  const cid = companyId ?? task?.related_company_id ?? null;
+  const company = cid ? (index.companies.get(cid) ?? null) : null;
+  const contact = (task?.contact_id ? index.db.contacts.find((c) => c.contact_id === task.contact_id) : null) ?? primaryContact(index, cid) ?? null;
+  const reach = useReach(contact, company);
+
+  const logIt = (how: string, channel: 'email' | 'whatsapp' = 'email') => {
     store.insert(
       'communications',
       {
@@ -50,8 +57,8 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
         identified_action: null,
         source_link: null,
         associated_document_ids: [],
-        channel: 'email',
-        contact_id: task?.contact_id ?? null,
+        channel,
+        contact_id: task?.contact_id ?? contact?.contact_id ?? null,
         follow_up_date: null,
       } as never,
       { actor: 'user', source: 'follow-up-composer' },
@@ -59,6 +66,8 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
   };
 
   const final = { ...draft, to, subject: subject ?? '', body: body ?? '' };
+  // WhatsApp gets the message only (a subject line reads oddly in a chat).
+  const waHref = reach.wa(final.body);
   return (
     <Modal
       open={open}
@@ -82,10 +91,21 @@ export function FollowUpComposer({ open, onClose, deal, task, kind: initialKind,
           >
             {t('Copy', 'Copier')}
           </Button>
+          {waHref ? (
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => logIt('WhatsApp', 'whatsapp')}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium text-ink ring-1 ring-inset ring-line-strong hover:bg-raised"
+            >
+              <MessageCircle size={15} style={{ color: WHATSAPP_GREEN }} /> {t('Send on WhatsApp', 'Envoyer par WhatsApp')}
+            </a>
+          ) : null}
           <a
             href={mailtoHref(final)}
             onClick={() => logIt('mail program')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[13.5px] font-medium text-white hover:bg-accent-strong"
+            className="bg-lagoon inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-on-solid hover:brightness-110"
           >
             <Mail size={15} /> {t('Open in my mail program', 'Ouvrir dans ma messagerie')}
           </a>

@@ -33,9 +33,9 @@ export type CurrencyTotal = {
 };
 
 /** Chart colours: lagoon for what is expected, kelp (a pale lagoon) for what is invoiced. */
-const LAGOON = '#17695e';
-const KELP = '#9cc8b9';
-const ALERT = '#bf3b2b';
+const LAGOON = 'var(--color-accent)';
+const KELP = 'var(--color-accent-2)';
+const ALERT = 'var(--color-alert)';
 
 export const TH = 'px-4 py-2.5 text-[12.5px] font-medium text-muted whitespace-nowrap';
 export const TD = 'px-4 py-3 align-top';
@@ -141,21 +141,20 @@ function GpChart({ currency, rows }: { currency: string; rows: ProfitRow[] }) {
       <div className="h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 6, right: 2, bottom: 0, left: 0 }} barGap={2} barCategoryGap="24%">
-            <XAxis dataKey="code" tick={{ fontSize: 11.5, fill: '#5f716d' }} tickLine={false} axisLine={false} tickMargin={8} />
-            <YAxis tick={{ fontSize: 11, fill: '#93a29e' }} tickLine={false} axisLine={false} width={44} tickCount={3} tickFormatter={compact} />
-            <ReferenceLine y={0} stroke="#c5cec9" />
+            <XAxis dataKey="code" tick={{ fontSize: 11.5, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis tick={{ fontSize: 11, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} tickFormatter={compact} />
+            <ReferenceLine y={0} stroke="var(--color-line-strong)" />
             <Tooltip
-              cursor={{ fill: 'rgba(23,105,94,0.06)' }}
+              cursor={{ fill: 'var(--color-accent-soft)' }}
               contentStyle={{
                 borderRadius: 10,
-                border: 'none',
-                boxShadow: '0 8px 24px rgba(19,38,42,0.14), 0 0 0 1px rgba(19,38,42,0.08)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.35)', background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)',
                 fontSize: 12.5,
                 padding: '8px 12px',
               }}
               labelStyle={{
                 fontWeight: 600,
-                color: '#13262a',
+                color: 'var(--color-ink)',
                 marginBottom: 2,
               }}
               formatter={(v, name) => [fmtMoney(Number(v), currency, lang), name === 'gp' ? t('Expected gross profit', 'Marge brute prévue') : t('Actual gross profit', 'Marge brute réelle')]}

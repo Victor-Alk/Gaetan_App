@@ -1,7 +1,8 @@
 'use client';
 /**
- * Shared UI primitives. See docs/DESIGN.md: hierarchy before density, colour only for state,
- * spacing instead of boxes, one signature element (the voyage rail).
+ * Shared UI primitives. See docs/DESIGN.md ("Nuit au port"): dark night-blue ground, translucent
+ * panels, light large type, one lagoon gradient for the primary action, colour otherwise only for
+ * state, and one signature element (the voyage rail).
  */
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
@@ -65,7 +66,7 @@ export function trackTone(state: TrackState): Tone {
 
 export function Badge({ tone = 'neutral', children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[1px] text-[12px] font-medium', TONE_CLASSES[tone], className)}>
+    <span title={title} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[1px] text-[12px] font-medium ring-1 ring-inset ring-current/10', TONE_CLASSES[tone], className)}>
       {children}
     </span>
   );
@@ -183,11 +184,11 @@ export function worstTrack(tracks: Record<TrackKey, TrackCell>): TrackCell {
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subtle';
 const BTN: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong',
-  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line-strong hover:bg-canvas',
-  ghost: 'text-ink-2 hover:bg-sunken',
-  danger: 'bg-alert text-white hover:brightness-95',
-  subtle: 'bg-accent-soft text-accent hover:bg-accent/15',
+  primary: 'bg-lagoon text-on-solid font-semibold shadow-[0_10px_28px_-14px_var(--color-accent)] hover:brightness-110',
+  secondary: 'bg-raised/70 text-ink ring-1 ring-inset ring-line-strong hover:bg-raised hover:ring-accent/40',
+  ghost: 'text-ink-2 hover:bg-raised hover:text-ink',
+  danger: 'bg-alert text-on-solid hover:brightness-110',
+  subtle: 'bg-accent-soft text-accent hover:bg-accent/20',
 };
 
 export function Button({ variant = 'secondary', size = 'md', className, icon, children, ...rest }: ComponentProps<'button'> & { variant?: ButtonVariant; size?: 'sm' | 'md'; icon?: ReactNode }) {
@@ -196,8 +197,8 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45',
-        size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-4 text-[14px]',
+        'inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[color,background-color,box-shadow,filter] disabled:cursor-not-allowed disabled:opacity-45',
+        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4.5 text-[14px]',
         BTN[variant],
         className,
       )}
@@ -209,7 +210,7 @@ export function Button({ variant = 'secondary', size = 'md', className, icon, ch
 }
 
 export function ButtonLink({ href, variant = 'secondary', size = 'md', className, icon, children, external }: { href: string; variant?: ButtonVariant; size?: 'sm' | 'md'; className?: string; icon?: ReactNode; children: ReactNode; external?: boolean }) {
-  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] font-medium transition-colors', size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-4 text-[14px]', BTN[variant], className);
+  const cls = cx('inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[color,background-color,box-shadow,filter]', size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4.5 text-[14px]', BTN[variant], className);
   if (external)
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
@@ -230,11 +231,11 @@ export function ButtonLink({ href, variant = 'secondary', size = 'md', className
 /** Page title. `eyebrow` is kept for compatibility and shown as a quiet line above, never in capitals. */
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <div className="mb-1 text-[13px] text-muted">{eyebrow}</div> : null}
-        <h1 className="text-title font-semibold tracking-[-0.01em] text-ink">{title}</h1>
-        {subtitle ? <p className="mt-1 max-w-[70ch] text-[14px] text-muted">{subtitle}</p> : null}
+        {eyebrow ? <div className="mb-1.5 text-[13px] text-muted">{eyebrow}</div> : null}
+        <h1 className="text-title font-light tracking-[-0.025em] text-ink">{title}</h1>
+        {subtitle ? <p className="mt-1.5 max-w-[70ch] text-[14px] text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -248,7 +249,7 @@ export function Section({ title, action, children, className, id, description }:
       {title || action ? (
         <header className="mb-3 flex items-baseline justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-heading font-semibold text-ink">{title}</h2>
+            <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{title}</h2>
             {description ? <p className="mt-0.5 text-[13px] text-muted">{description}</p> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
@@ -262,14 +263,14 @@ export function Section({ title, action, children, className, id, description }:
 /** A surface for interactive groups (lists you act on, forms). Use Section for plain content. */
 export function Card({ title, action, children, className, padded = true, id }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; padded?: boolean; id?: string }) {
   return (
-    <section id={id} className={cx('rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]', className)}>
+    <section id={id} className={cx('panel rounded-[var(--radius-card)]', className)}>
       {title || action ? (
-        <header className="flex items-center justify-between gap-3 px-4 pb-1 pt-3.5">
-          <h2 className="text-heading font-semibold text-ink">{title}</h2>
+        <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
+          <h2 className="text-heading font-medium tracking-[-0.01em] text-ink">{title}</h2>
           {action}
         </header>
       ) : null}
-      <div className={padded ? 'p-4' : ''}>{children}</div>
+      <div className={padded ? 'p-5' : ''}>{children}</div>
     </section>
   );
 }
@@ -285,13 +286,19 @@ export function EmptyState({ title, children, icon, action }: { title: ReactNode
   );
 }
 
-/** A headline figure: a number with its meaning, set on the page rather than in a box. */
-export function Figure({ value, label, tone = 'neutral', href, hint }: { value: ReactNode; label: ReactNode; tone?: Tone; href?: string; hint?: ReactNode }) {
+/**
+ * A headline figure: a number with its meaning, set light and large on a quiet panel, with an
+ * optional trend line of its recent values.
+ */
+export function Figure({ value, label, tone = 'neutral', href, hint, spark, highlight = false }: { value: ReactNode; label: ReactNode; tone?: Tone; href?: string; hint?: ReactNode; spark?: number[]; highlight?: boolean }) {
   const body = (
-    <div className="group flex min-w-0 flex-col">
-      <span className={cx('text-display font-semibold tracking-[-0.02em] font-tabular', tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
-      <span className="text-[13.5px] text-ink-2 group-hover:text-accent">{label}</span>
-      {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
+    <div className={cx('group panel flex h-full min-w-0 flex-col rounded-[var(--radius-card)] px-5 pb-4 pt-4 transition-shadow', href && 'hover:ring-lagoon', highlight && 'ring-lagoon')}>
+      <span className="text-[13px] text-muted">{label}</span>
+      <span className={cx('mt-1 font-light tracking-[-0.035em] font-tabular', typeof value === 'string' && value.length > 10 ? 'text-[26px] leading-[1.15]' : 'text-display', highlight ? 'text-lagoon' : tone === 'neutral' ? 'text-ink' : TONE_TEXT[tone])}>{value}</span>
+      <div className="mt-auto flex items-end justify-between gap-3 pt-1">
+        {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : <span />}
+        {spark && spark.length > 1 ? <Sparkline values={spark} tone={tone === 'neutral' ? 'accent' : tone} /> : null}
+      </div>
     </div>
   );
   return href ? (
@@ -306,13 +313,13 @@ export function Figure({ value, label, tone = 'neutral', href, hint }: { value: 
 /** Kept for screens not yet redesigned: a quieter tile. */
 export function KpiTile({ label, value, hint, tone = 'neutral', href, icon }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: Tone; href?: string; icon?: ReactNode }) {
   const body = (
-    <div className={cx('flex h-full flex-col justify-between gap-1.5 rounded-[var(--radius-card)] bg-surface px-4 py-3 shadow-[0_0_0_1px_rgba(19,38,42,0.06)] transition-colors', href && 'hover:shadow-[0_0_0_1px_rgba(23,105,94,0.35)]')}>
+    <div className={cx('panel flex h-full flex-col justify-between gap-1.5 rounded-[var(--radius-card)] px-4 py-3 transition-shadow', href && 'hover:ring-lagoon')}>
       <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
         <span className="min-w-0">{label}</span>
         {icon ? <span className={cx('shrink-0', tone === 'neutral' ? 'text-faint' : TONE_TEXT[tone])}>{icon}</span> : null}
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2">
-        <span className={cx('font-tabular text-[24px] font-semibold leading-tight tracking-[-0.01em]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
+        <span className={cx('font-tabular font-light leading-tight tracking-[-0.03em]', typeof value === 'string' && value.length > 12 ? 'text-[21px]' : 'text-[26px]', tone === 'alert' ? 'text-alert' : tone === 'wait' ? 'text-wait' : 'text-ink')}>{value}</span>
         {hint ? <span className="text-[12.5px] text-muted">{hint}</span> : null}
       </div>
     </div>
@@ -336,7 +343,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, className }: { t
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] transition-colors', value === t.key ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink-2')}
+          className={cx('relative -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[14px] transition-colors', value === t.key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink-2')}
         >
           {t.label}
           {t.count !== undefined && t.count > 0 ? <span className={cx('rounded-full px-1.5 text-[11.5px] font-tabular', value === t.key ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted')}>{t.count}</span> : null}
@@ -348,14 +355,14 @@ export function Tabs<K extends string>({ tabs, value, onChange, className }: { t
 
 export function Segmented<K extends string>({ options, value, onChange, size = 'md' }: { options: { key: K; label: ReactNode; icon?: ReactNode }[]; value: K; onChange: (k: K) => void; size?: 'sm' | 'md' }) {
   return (
-    <div className="inline-flex rounded-[var(--radius-control)] bg-sunken p-0.5">
+    <div className="inline-flex rounded-full bg-sunken p-0.5 ring-1 ring-inset ring-line">
       {options.map((o) => (
         <button
           key={o.key}
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={cx('inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-colors', size === 'sm' ? 'px-2 py-1 text-[12.5px]' : 'px-3 py-1.5 text-[13px]', value === o.key ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink-2')}
+          className={cx('inline-flex items-center gap-1.5 rounded-full font-medium transition-colors', size === 'sm' ? 'px-2.5 py-1 text-[12.5px]' : 'px-3.5 py-1.5 text-[13px]', value === o.key ? 'bg-raised text-ink shadow-sm ring-1 ring-inset ring-line-strong' : 'text-muted hover:text-ink-2')}
         >
           {o.icon}
           {o.label}
@@ -386,7 +393,7 @@ export function Mono({ children, className }: { children: ReactNode; className?:
 
 export function Notice({ tone = 'info', title, children, action }: { tone?: Tone; title?: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className={cx('flex flex-col gap-2 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
+    <div className={cx('flex flex-col gap-2 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] ring-1 ring-inset ring-current/15 sm:flex-row sm:items-center sm:justify-between', TONE_CLASSES[tone])}>
       <div className="min-w-0">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className="text-ink-2">{children}</div> : null}
@@ -397,7 +404,7 @@ export function Notice({ tone = 'info', title, children, action }: { tone?: Tone
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('animate-pulse rounded-md bg-sunken', className)} />;
+  return <div className={cx('animate-pulse rounded-md bg-raised', className)} />;
 }
 
 /** Sub-heading inside a region. Sentence case, never capitals. */
@@ -407,5 +414,59 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
       <h3 className="text-[13.5px] font-semibold text-ink-2">{children}</h3>
       {action}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- trend lines
+
+const SPARK_STROKE: Record<Tone, string> = {
+  ok: 'var(--color-ok)',
+  wait: 'var(--color-wait)',
+  alert: 'var(--color-alert)',
+  na: 'var(--color-na)',
+  info: 'var(--color-info)',
+  neutral: 'var(--color-muted)',
+  accent: 'var(--color-accent)',
+};
+
+/** A small trend line of recent values (oldest first). Decorative: the figure next to it carries the meaning. */
+export function Sparkline({ values, tone = 'accent', width = 84, height = 26, className }: { values: number[]; tone?: Tone; width?: number; height?: number; className?: string }) {
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const step = width / (values.length - 1);
+  const pts = values.map((v, i) => [i * step, height - 3 - ((v - min) / span) * (height - 6)] as const);
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const area = `${d} L${width} ${height} L0 ${height} Z`;
+  const id = `spark-${tone}`;
+  const [lx, ly] = pts[pts.length - 1];
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className={cx('shrink-0 overflow-visible', className)}>
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor={SPARK_STROKE[tone]} stopOpacity="0.28" />
+          <stop offset="1" stopColor={SPARK_STROKE[tone]} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${id})`} />
+      <path d={d} fill="none" stroke={SPARK_STROKE[tone]} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lx} cy={ly} r={2.4} fill={SPARK_STROKE[tone]} />
+    </svg>
+  );
+}
+
+/** Change since the previous value: "▲ 2,1 %" in green or "▼ 0,8 %" in red (or the reverse when lower is better). */
+export function Delta({ pct, lowerIsBetter = false, className }: { pct: number | null; lowerIsBetter?: boolean; className?: string }) {
+  const { lang } = useT();
+  if (pct === null || !Number.isFinite(pct)) return null;
+  const up = pct > 0;
+  const flat = Math.abs(pct) < 0.05;
+  const good = flat ? null : lowerIsBetter ? !up : up;
+  const n = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1 }).format(Math.abs(pct));
+  return (
+    <span className={cx('inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-medium font-tabular', good === null ? 'text-muted' : good ? 'text-ok' : 'text-alert', className)}>
+      {flat ? '=' : up ? '▲' : '▼'} {n} %
+    </span>
   );
 }

@@ -5,6 +5,8 @@
  */
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import Link from 'next/link';
+import { AvatarPair } from '@/components/ui/Avatar';
+import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import type { ReactNode } from 'react';
 import type { DealView } from '@/lib/engine/workflow';
 import { fmtQty } from '@/lib/format';
@@ -37,7 +39,7 @@ function SortButton({ k, sort, onSort, children, className }: { k: string; sort:
 
 export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: DealView[]; ctx: CellCtx; sort: SortState; onSort: (k: string) => void; animate: boolean; empty: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+    <div className="overflow-hidden rounded-[var(--radius-card)] panel">
       <div className={cx(GRID, 'items-center border-b border-line px-5 py-2.5 text-[12.5px] text-muted')}>
         <SortButton k="deal" sort={sort} onSort={onSort}>
           {ctx.t('Deal', 'Affaire')}
@@ -59,13 +61,16 @@ export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: De
           {rows.map((v) => {
             const q = quantityOf(v);
             return (
-              <li key={v.deal.deal_id} className={cx(GRID, 'group relative items-center border-b border-line px-5 py-3.5 transition-colors last:border-0 hover:bg-canvas/70')}>
-                <div className="min-w-0">
-                  <Link href={routes.deal(v.deal.deal_id)} className="text-[14px] font-semibold text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
-                    {v.deal.deal_reference}
-                  </Link>
-                  <div className="mt-0.5 truncate text-[13px]">
-                    <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
+              <li key={v.deal.deal_id} className={cx(GRID, 'group relative items-center border-b border-line px-5 py-3.5 transition-colors last:border-0 hover:bg-raised/40')}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <PartyFaces supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
+                  <div className="min-w-0">
+                    <Link href={routes.deal(v.deal.deal_id)} className="text-[14px] font-medium text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
+                      {v.deal.deal_reference}
+                    </Link>
+                    <div className="mt-0.5 truncate text-[13px]">
+                      <DealParties supplierId={v.deal.supplier_id} customerId={v.deal.customer_id} />
+                    </div>
                   </div>
                 </div>
                 <div className="hidden min-w-0 lg:block">
@@ -82,5 +87,19 @@ export function DealList({ rows, ctx, sort, onSort, animate, empty }: { rows: De
         </ul>
       )}
     </div>
+  );
+}
+
+/** Supplier and customer photos, overlapping (see docs/DESIGN.md: partners have faces). */
+function PartyFaces({ supplierId, customerId }: { supplierId: string | null; customerId: string | null }) {
+  const { index } = useWorkspace();
+  const face = (id: string | null) => {
+    const c = id ? index.companies.get(id) : undefined;
+    return c ? { name: c.company_name, id: c.company_id, photoId: c.photo_id, driveId: c.photo_drive_id } : null;
+  };
+  return (
+    <span className="hidden w-[52px] shrink-0 sm:inline-flex">
+      <AvatarPair a={face(supplierId)} b={face(customerId)} size={30} />
+    </span>
   );
 }

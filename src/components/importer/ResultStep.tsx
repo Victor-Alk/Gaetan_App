@@ -49,7 +49,7 @@ export function ResultStep({ result, filename, notImported, onAnother }: { resul
 
       {result.deals.length ? (
         <Section title={t('Deals created', 'Affaires créées')} description={t('Open a deal to check it and complete what the sheet did not say.', 'Ouvrez une affaire pour la vérifier et compléter ce que le tableur ne disait pas.')}>
-          <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+          <div className="rounded-[var(--radius-card)] panel">
             <ul className="divide-y divide-line">
               {result.deals.map((d) => {
                 const deal = index.deals.get(d.dealId);

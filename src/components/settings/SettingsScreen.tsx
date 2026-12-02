@@ -60,7 +60,7 @@ export function SettingsScreen() {
 
       <div ref={chips} className="scroll-thin -mx-4 mb-8 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden" role="navigation" aria-label={t('Settings groups', 'Groupes de paramètres')}>
         {GROUPS.map((g) => (
-          <Link key={g.key} href={href(g.key)} scroll={false} aria-current={g.key === tab ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors', g.key === tab ? 'bg-ink text-white' : 'text-ink-2 hover:bg-sunken')}>
+          <Link key={g.key} href={href(g.key)} scroll={false} aria-current={g.key === tab ? 'page' : undefined} className={cx('inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors', g.key === tab ? 'bg-ink text-canvas' : 'text-ink-2 hover:bg-sunken')}>
             {t(g.en, g.fr)}
           </Link>
         ))}
@@ -78,7 +78,7 @@ export function SettingsScreen() {
                     href={href(g.key)}
                     scroll={false}
                     aria-current={active ? 'page' : undefined}
-                    className={cx('flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-[14px] transition-colors', active ? 'bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]' : 'text-ink-2 hover:bg-sunken')}
+                    className={cx('flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-[14px] transition-colors', active ? 'bg-surface font-medium text-ink panel' : 'text-ink-2 hover:bg-sunken')}
                   >
                     <Icon size={16} strokeWidth={1.8} className={active ? 'text-accent' : 'text-muted'} />
                     {t(g.en, g.fr)}

@@ -21,7 +21,7 @@ import { CostForm, PaymentForm } from '../forms';
 import { CurrencyInput, vocabOptions } from '../RecordForm';
 import type { TabProps } from './types';
 
-const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]';
+const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] panel';
 
 function paymentTone(p: Payment, today: string): Tone {
   if (p.payment_status === 'paid') return 'ok';

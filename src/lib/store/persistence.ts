@@ -6,6 +6,7 @@
  * In the Google-connected version, Sheets and Drive replace this layer behind the same interface.
  * Every read and write is wrapped so a blocked or full storage never breaks the app.
  */
+import { blankRow } from '../domain/fields';
 import { emptyDb, TABLES, type Db, type TableName } from '../domain/schemas';
 
 export type WorkspaceKind = 'demo' | 'local';
@@ -14,9 +15,17 @@ export type WorkspaceMeta = {
   kind: WorkspaceKind;
   createdOn: string; // ISO date the workspace (or demo) was generated
   schemaVersion: number;
+  /** Version of the demonstration data it was built from (demo workspace only). */
+  demoVersion?: number;
 };
 
 export const SCHEMA_VERSION = 1;
+/**
+ * Bumped when the demonstration data changes (new tables or examples): a saved demo built from an
+ * older version is rebuilt on the next visit. Never applies to "Mon espace", whose data is the
+ * trader's own (new columns are filled in as empty by normaliseDb instead).
+ */
+export const DEMO_VERSION = 3;
 const KEY = (ws: WorkspaceKind) => `tradedesk.v1.${ws}.db`;
 const META_KEY = (ws: WorkspaceKind) => `tradedesk.v1.${ws}.meta`;
 const BACKUP_KEY = (ws: WorkspaceKind, date: string) => `tradedesk.v1.${ws}.backup.${date}`;
@@ -57,12 +66,15 @@ export function setActiveWorkspace(ws: WorkspaceKind) {
   safeSet(ACTIVE_KEY, ws);
 }
 
-/** Fills in any table missing from an older save so the app never reads undefined. */
+/**
+ * Fills in any table missing from an older save, and any column added since (as empty: null, []
+ * or false), so the app never reads undefined and older rows still validate.
+ */
 export function normaliseDb(raw: Partial<Db>): Db {
   const db = emptyDb();
   for (const t of Object.keys(TABLES) as TableName[]) {
     const rows = raw[t];
-    if (Array.isArray(rows)) (db as Record<string, unknown[]>)[t] = rows;
+    if (Array.isArray(rows)) (db as Record<string, unknown[]>)[t] = rows.map((r) => blankRow(t, r as never));
   }
   return db;
 }

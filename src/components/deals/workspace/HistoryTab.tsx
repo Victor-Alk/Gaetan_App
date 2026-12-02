@@ -157,7 +157,7 @@ export function HistoryTab({ view, initialFilter = 'all' }: TabProps & { initial
     const contact = c.contact_id ? index.contacts.get(c.contact_id)?.full_name : null;
     return (
       <li key={`c-${c.communication_id}`} className="relative">
-        <span aria-hidden className="absolute -left-[39px] top-0 flex size-7 items-center justify-center rounded-full bg-surface text-muted ring-4 ring-canvas shadow-[0_0_0_1px_rgba(19,38,42,0.1)]">
+        <span aria-hidden className="absolute -left-[39px] top-0 flex size-7 items-center justify-center rounded-full bg-surface text-muted ring-4 ring-canvas ring-1 ring-line">
           <Icon size={14} />
         </span>
         <div className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">

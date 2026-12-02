@@ -66,9 +66,9 @@ export function OptionsStep({
                   role="radio"
                   aria-checked={on}
                   onClick={() => onChange({ dayMonthOrder: c.key })}
-                  className={cx('flex items-start gap-3 rounded-[var(--radius-card)] px-4 py-3 text-left transition-colors', on ? 'bg-surface shadow-[0_0_0_2px_var(--color-accent)]' : 'bg-surface/60 shadow-[0_0_0_1px_rgba(19,38,42,0.08)] hover:bg-surface')}
+                  className={cx('flex items-start gap-3 rounded-[var(--radius-card)] px-4 py-3 text-left transition-colors', on ? 'bg-surface shadow-[0_0_0_2px_var(--color-accent)]' : 'bg-surface/60 ring-1 ring-line hover:bg-surface')}
                 >
-                  <span aria-hidden className={cx('mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full', on ? 'bg-accent text-white' : 'ring-1 ring-inset ring-line-strong')}>
+                  <span aria-hidden className={cx('mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full', on ? 'bg-accent text-on-solid' : 'ring-1 ring-inset ring-line-strong')}>
                     {on ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0">
@@ -83,7 +83,7 @@ export function OptionsStep({
       ) : null}
 
       <Section title={t('When the sheet does not say', 'Quand le tableur ne le dit pas')} description={t('Used only for rows where the information is missing. Everything written in the sheet wins.', 'Utilisé seulement pour les lignes où l’information manque. Tout ce qui est écrit dans le tableur l’emporte.')}>
-        <div className="grid gap-4 rounded-[var(--radius-card)] bg-surface p-5 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] sm:grid-cols-2">
+        <div className="grid gap-4 rounded-[var(--radius-card)] bg-surface p-5 panel sm:grid-cols-2">
           <SelectField
             label={t('Type of deal', 'Type d’affaire')}
             value={choices.defaultDealType}

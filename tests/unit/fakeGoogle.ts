@@ -125,6 +125,14 @@ export class FakeGoogle {
         for (const r of body.requests as { addSheet?: { properties: { title: string } } }[]) if (r.addSheet) ss.titles.push({ sheetId: 1000 + ss.titles.length, title: r.addSheet.properties.title });
         return json(200, { spreadsheetId: m[1], replies: [] });
       }
+      if (m[2] === '/values:batchUpdate') {
+        // Header cells written at the end of row 1 (columns added in a newer version).
+        for (const d of body.data as { range: string; values: string[][] }[]) {
+          const title = /^'(.*)'!/.exec(d.range)![1].replace(/''/g, "'");
+          ss.header[title] = [...(ss.header[title] ?? []), ...d.values[0]];
+        }
+        return json(200, { spreadsheetId: m[1] });
+      }
       if (m[2] === '') return json(200, { sheets: ss.titles.map((t) => ({ properties: t })) });
       if (m[2] === '/values:batchGet') {
         const ranges = url.searchParams.getAll('ranges');

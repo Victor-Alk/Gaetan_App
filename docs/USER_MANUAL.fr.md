@@ -75,3 +75,31 @@ Vos données restent dans ce navigateur : **téléchargez une sauvegarde réguli
 - **Importer un tableur** : *Affaires → Importer un tableur* (votre fichier n'est jamais modifié).
 - **Sur le téléphone** : menu *Plus → Installer TradeDesk* ; glissez une relance vers la gauche pour la
   marquer faite ; *Documents → Photographier un document*.
+
+## Nouveautés (version 0.3)
+
+- **Nouveau look** : thème sombre par défaut, thème clair avec le bouton soleil/lune en haut à droite.
+- **Photos des partenaires** : sur la page d'un client ou d'un fournisseur, touchez l'appareil photo
+  sur son logo (ou sur un contact) et choisissez une image. Elle apparaît partout dans l'application.
+- **WhatsApp** : toucher un numéro ouvre WhatsApp. Dans « Préparer une relance », le bouton
+  **Envoyer par WhatsApp** ouvre la conversation avec le message prêt : c'est vous qui l'envoyez.
+- **Marché → Cotations** : enregistrez chaque prix reçu (offre d'un fournisseur, prix d'un client,
+  taux de fret). **Depuis un message** : collez le message WhatsApp, TradeDesk remplit la fiche (il
+  comprend « 15e le kilo »). Le graphique montre l'évolution par partenaire ; « Acceptée : créer
+  l'affaire » crée l'affaire en un geste.
+- **Marché → Prix de référence** : les taux de change du jour (mis à jour chaque jour), les prix de
+  référence que vous suivez, et les prix planchers officiels 2026 à ajouter en un clic.
+- **Marché → Positions** : ce que vous avez acheté et vendu par mois d'embarquement, et sa valeur au
+  dernier prix de référence (indicatif).
+- **Stock** : vos lots en entrepôt (sacs, poids, KOR, grainage, humidité), le rapport du magasinier
+  comparé à vos poids, découper, regrouper, affecter un lot à une expédition.
+- **Finance** : la trésorerie des 12 prochaines semaines et vos lignes bancaires, avec une alerte à
+  80 % d'utilisation.
+- **Frais** : ajoutez une facture (photo ou PDF) ; TradeDesk lit le total, la TVA et la date, et
+  Claude peut compléter si vous le demandez. **Préparer la demande** rédige l'e-mail à votre
+  responsable avec le tableau Excel et les justificatifs. TradeDesk vous demande ensuite **« As-tu été
+  remboursé ? »** jusqu'à ce que ce soit fait.
+- **Navires** : avec votre accès à l'API du transporteur (Hapag-Lloyd, CMA CGM, Maersk), le numéro du
+  conteneur suffit pour obtenir navire, IMO et ETA ; vous validez les mises à jour.
+- **Résumé du matin par e-mail** : *Paramètres → Connexions*, copiez le script dans votre classeur
+  Google (3 étapes). Chaque matin à 7 h, vous recevez vos relances du jour, même TradeDesk fermé.

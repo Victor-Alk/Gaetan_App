@@ -15,7 +15,7 @@
  *    addParents/removeParents (see drive.ts).
  */
 import { TABLES, type TableName } from '../domain/schemas';
-import { headerProtectionRequests, headerRow, newSpreadsheetBody, quoteSheet, SPREADSHEET_TITLE, worksheetDefs } from '../sheets/schema';
+import { columnLetter, headerProtectionRequests, headerRow, newSpreadsheetBody, quoteSheet, SPREADSHEET_TITLE, worksheetDefs } from '../sheets/schema';
 import { APP_TAG, appPropertyClause, checkAppProperties, DRIVE_API, listFiles, PROP, type DriveFile, type DriveTree } from './drive';
 import type { GoogleClient } from './http';
 
@@ -92,6 +92,8 @@ export type HeaderCheck = {
   missingColumns: { sheet: string; columns: string[] }[];
   /** Tabs with no header yet: the next sync writes it. */
   emptySheets: string[];
+  /** Tabs whose header row received the columns added since (appended at the end). */
+  appendedColumnsIn?: string[];
 };
 
 /**
@@ -99,7 +101,7 @@ export type HeaderCheck = {
  * sync writes their header row), because reading an absent tab would fail the whole sync.
  * Header cells are never rewritten here.
  */
-export async function ensureHeaders(client: GoogleClient, spreadsheetId: string, opts: { addMissingSheets?: boolean; tables?: TableName[] } = {}): Promise<HeaderCheck> {
+export async function ensureHeaders(client: GoogleClient, spreadsheetId: string, opts: { addMissingSheets?: boolean; addMissingColumns?: boolean; tables?: TableName[] } = {}): Promise<HeaderCheck> {
   const id = encodeURIComponent(spreadsheetId);
   const tables = opts.tables ?? (Object.keys(TABLES) as TableName[]);
   const meta = await client.json<SpreadsheetResponse>(`${SHEETS_API}/${id}`, { service: 'sheets', query: { fields: 'sheets.properties(sheetId,title)' } });
@@ -114,6 +116,7 @@ export async function ensureHeaders(client: GoogleClient, spreadsheetId: string,
   }
   const present = defs.filter((d) => existing.has(d.sheet));
   const missingColumns: HeaderCheck['missingColumns'] = [];
+  const lastCell = new Map<string, number>();
   const emptySheets: string[] = [...addedSheets];
   if (present.length) {
     const res = await client.json<{ valueRanges?: { values?: unknown[][] }[] }>(`${SHEETS_API}/${id}/values:batchGet`, {
@@ -127,10 +130,26 @@ export async function ensureHeaders(client: GoogleClient, spreadsheetId: string,
         return;
       }
       const lacking = headerRow(d.table).filter((c) => !header.includes(c));
-      if (lacking.length) missingColumns.push({ sheet: d.sheet, columns: lacking });
+      // After the last cell of row 1 as Google returns it (blank cells in between included).
+      if (lacking.length) {
+        missingColumns.push({ sheet: d.sheet, columns: lacking });
+        lastCell.set(d.sheet, (res.valueRanges?.[i]?.values?.[0] ?? []).length);
+      }
     });
   }
-  return { ok: missingSheets.length === addedSheets.length && !missingColumns.length, missingSheets, addedSheets, missingColumns, emptySheets };
+  // Columns added in a newer version of TradeDesk (e.g. photo_id) are appended after the last
+  // header cell; existing columns and values are never moved or rewritten.
+  const appended: string[] = [];
+  if (missingColumns.length && opts.addMissingColumns !== false) {
+    const data = missingColumns.map((m) => {
+      const after = lastCell.get(m.sheet) ?? 0;
+      return { range: `${quoteSheet(m.sheet)}!${columnLetter(after)}1:${columnLetter(after + m.columns.length - 1)}1`, values: [m.columns] };
+    });
+    await client.json(`${SHEETS_API}/${id}/values:batchUpdate`, { method: 'POST', service: 'sheets', json: { valueInputOption: 'RAW', data } });
+    appended.push(...missingColumns.map((m) => m.sheet));
+    missingColumns.splice(0, missingColumns.length);
+  }
+  return { ok: missingSheets.length === addedSheets.length && !missingColumns.length, missingSheets, addedSheets, missingColumns, emptySheets, appendedColumnsIn: appended };
 }
 
 export { SPREADSHEET_TITLE };

@@ -1,22 +1,26 @@
-import { BarChart3, Briefcase, FileStack, Settings, Ship, Sun, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, CandlestickChart, FileStack, Landmark, Receipt, Settings, Ship, Sun, Users, Warehouse, type LucideIcon } from 'lucide-react';
+
+export type BadgeKey = 'inbox' | 'tasks' | 'overdue' | 'expenses' | 'quotes';
 
 /** A page inside a section, shown as a tab at the top of the section. */
-export type NavPage = { href: string; en: string; fr: string; badge?: 'inbox' | 'tasks' | 'overdue' };
+export type NavPage = { href: string; en: string; fr: string; badge?: BadgeKey };
 
-/** One of the seven sections of the sidebar. */
+/** One section of the sidebar. */
 export type NavSection = {
   key: string;
   href: string;
   en: string;
   fr: string;
   icon: LucideIcon;
-  badge?: 'inbox' | 'tasks' | 'overdue';
+  badge?: BadgeKey;
   pages: NavPage[];
   /** Other paths that belong to this section without being a tab (e.g. a record page). */
   also?: string[];
+  /** Drawn after a small gap in the sidebar (money and admin sections). */
+  group?: 'work' | 'money' | 'admin';
 };
 
-/** Seven sections; the old screens live on as tabs inside them, at the same URLs. */
+/** Sections of the sidebar; older screens live on as tabs inside them, at the same URLs. */
 export const SECTIONS: NavSection[] = [
   {
     key: 'today',
@@ -25,6 +29,7 @@ export const SECTIONS: NavSection[] = [
     fr: "Aujourd'hui",
     icon: Sun,
     badge: 'overdue',
+    group: 'work',
     pages: [
       { href: '/', en: 'Today', fr: "Aujourd'hui" },
       { href: '/tasks/', en: 'Follow-ups', fr: 'Relances', badge: 'tasks' },
@@ -38,6 +43,7 @@ export const SECTIONS: NavSection[] = [
     en: 'Deals',
     fr: 'Affaires',
     icon: Briefcase,
+    group: 'work',
     pages: [
       { href: '/deals/', en: 'Deals', fr: 'Affaires' },
       { href: '/contracts/', en: 'Contracts', fr: 'Contrats' },
@@ -48,17 +54,19 @@ export const SECTIONS: NavSection[] = [
     also: ['/deal/', '/import/'],
   },
   {
-    key: 'documents',
-    href: '/inbox/',
-    en: 'Documents',
-    fr: 'Documents',
-    icon: FileStack,
-    badge: 'inbox',
+    key: 'market',
+    href: '/quotes/',
+    en: 'Market',
+    fr: 'Marché',
+    icon: CandlestickChart,
+    badge: 'quotes',
+    group: 'work',
     pages: [
-      { href: '/inbox/', en: 'Inbox', fr: 'À traiter', badge: 'inbox' },
-      { href: '/documents/', en: 'Shipping documents', fr: "Documents d'expédition" },
+      { href: '/quotes/', en: 'Quotes', fr: 'Cotations', badge: 'quotes' },
+      { href: '/quotes/?side=freight', en: 'Freight', fr: 'Fret' },
+      { href: '/market/', en: 'Reference prices', fr: 'Prix de référence' },
+      { href: '/positions/', en: 'Positions', fr: 'Positions' },
     ],
-    also: ['/review/'],
   },
   {
     key: 'vessels',
@@ -66,7 +74,31 @@ export const SECTIONS: NavSection[] = [
     en: 'Vessels',
     fr: 'Navires',
     icon: Ship,
+    group: 'work',
     pages: [{ href: '/tracking/', en: 'Vessels', fr: 'Navires' }],
+  },
+  {
+    key: 'stock',
+    href: '/stock/',
+    en: 'Stock',
+    fr: 'Stock',
+    icon: Warehouse,
+    group: 'work',
+    pages: [{ href: '/stock/', en: 'Stock', fr: 'Stock' }],
+  },
+  {
+    key: 'documents',
+    href: '/inbox/',
+    en: 'Documents',
+    fr: 'Documents',
+    icon: FileStack,
+    badge: 'inbox',
+    group: 'work',
+    pages: [
+      { href: '/inbox/', en: 'Inbox', fr: 'À traiter', badge: 'inbox' },
+      { href: '/documents/', en: 'Shipping documents', fr: "Documents d'expédition" },
+    ],
+    also: ['/review/'],
   },
   {
     key: 'partners',
@@ -74,6 +106,7 @@ export const SECTIONS: NavSection[] = [
     en: 'Partners',
     fr: 'Partenaires',
     icon: Users,
+    group: 'work',
     pages: [
       { href: '/companies/?role=customer', en: 'Customers', fr: 'Clients' },
       { href: '/companies/?role=supplier', en: 'Suppliers', fr: 'Fournisseurs' },
@@ -83,12 +116,30 @@ export const SECTIONS: NavSection[] = [
     also: ['/company/'],
   },
   {
-    key: 'reports',
-    href: '/reports/',
-    en: 'Reports',
-    fr: 'Rapports',
-    icon: BarChart3,
-    pages: [{ href: '/reports/', en: 'Reports', fr: 'Rapports' }],
+    key: 'finance',
+    href: '/finance/',
+    en: 'Finance',
+    fr: 'Finance',
+    icon: Landmark,
+    group: 'money',
+    pages: [
+      { href: '/finance/', en: 'Cash forecast', fr: 'Trésorerie' },
+      { href: '/finance/?tab=lines', en: 'Bank lines', fr: 'Lignes bancaires' },
+      { href: '/reports/', en: 'Reports', fr: 'Rapports' },
+    ],
+  },
+  {
+    key: 'expenses',
+    href: '/expenses/',
+    en: 'Expenses',
+    fr: 'Frais',
+    icon: Receipt,
+    badge: 'expenses',
+    group: 'money',
+    pages: [
+      { href: '/expenses/', en: 'Expenses', fr: 'Dépenses' },
+      { href: '/expenses/?tab=claims', en: 'Reimbursement requests', fr: 'Demandes de remboursement' },
+    ],
   },
   {
     key: 'settings',
@@ -96,6 +147,7 @@ export const SECTIONS: NavSection[] = [
     en: 'Settings',
     fr: 'Paramètres',
     icon: Settings,
+    group: 'admin',
     pages: [{ href: '/settings/', en: 'Settings', fr: 'Paramètres' }],
   },
 ];

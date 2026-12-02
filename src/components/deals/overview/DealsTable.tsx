@@ -51,7 +51,7 @@ export function DealsTable({
   };
 
   return (
-    <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+    <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
       <table className="border-collapse text-[13.5px]" style={{ width: total, tableLayout: 'fixed' }}>
         <colgroup>
           {columns.map((c) => (

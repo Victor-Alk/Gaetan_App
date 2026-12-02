@@ -19,4 +19,10 @@ export const routes = {
   briefing: () => '/briefing/',
   reports: (tab?: string) => `/reports/${tab ? `?tab=${tab}` : ''}`,
   settings: (tab?: string) => `/settings/${tab ? `?tab=${tab}` : ''}`,
+  quotes: (q?: Record<string, string>) => `/quotes/${q ? `?${new URLSearchParams(q)}` : ''}`,
+  market: () => '/market/',
+  positions: () => '/positions/',
+  stock: (q?: Record<string, string>) => `/stock/${q ? `?${new URLSearchParams(q)}` : ''}`,
+  finance: (tab?: 'lines') => `/finance/${tab ? `?tab=${tab}` : ''}`,
+  expenses: (tab?: 'claims') => `/expenses/${tab ? `?tab=${tab}` : ''}`,
 };

@@ -15,6 +15,7 @@ import { allDealViews, type DealView } from '../engine/workflow';
 import { emptyOps, type Ops } from '../ops';
 import { defaultSettings, readSettings, settingsToRows, type AppSettings } from '../settings';
 import {
+  DEMO_VERSION,
   SCHEMA_VERSION,
   clearWorkspace,
   deleteFilesOf,
@@ -66,9 +67,10 @@ function freshLocalDb(today: string): Db {
 
 function initialFor(ws: WorkspaceKind, today: string): { db: Db; meta: WorkspaceMeta } {
   const saved = loadWorkspace(ws);
-  if (saved && saved.meta.schemaVersion === SCHEMA_VERSION) return saved;
+  const staleDemo = ws === 'demo' && saved?.meta.demoVersion !== DEMO_VERSION;
+  if (saved && saved.meta.schemaVersion === SCHEMA_VERSION && !staleDemo) return saved;
   const db = ws === 'demo' ? buildDemoDb(today) : freshLocalDb(today);
-  return { db, meta: { kind: ws, createdOn: today, schemaVersion: SCHEMA_VERSION } };
+  return { db, meta: { kind: ws, createdOn: today, schemaVersion: SCHEMA_VERSION, ...(ws === 'demo' ? { demoVersion: DEMO_VERSION } : {}) } };
 }
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {

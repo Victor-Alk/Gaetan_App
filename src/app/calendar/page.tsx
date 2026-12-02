@@ -155,7 +155,7 @@ function CalendarContent() {
       />
 
       {filtersOpen ? (
-        <div className="mb-5 flex flex-col gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_0_0_1px_rgba(19,38,42,0.06)]">
+        <div className="mb-5 flex flex-col gap-3 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <SelectField label={t('Customer', 'Client')} value={customerId} onChange={setCustomerId} options={customerOptions} placeholder={t('All', 'Tous')} />
             <SelectField label={t('Supplier', 'Fournisseur')} value={supplierId} onChange={setSupplierId} options={supplierOptions} placeholder={t('All', 'Tous')} />
@@ -171,7 +171,7 @@ function CalendarContent() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setTypes((cur) => (on ? cur.filter((x) => x !== et.type) : [...cur, et.type]))}
-                  className={cx('inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors', on ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
+                  className={cx('inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-medium ring-1 ring-inset transition-colors', on ? 'bg-ink text-canvas ring-ink' : 'bg-surface text-ink-2 ring-line-strong hover:bg-sunken')}
                 >
                   {l(et.label)}
                 </button>
@@ -243,7 +243,7 @@ function CalendarContent() {
                     )}
                   >
                     <span className="flex items-center justify-between gap-1">
-                      <span className={cx('inline-flex size-7 items-center justify-center rounded-full font-tabular text-[13px]', isToday ? 'bg-accent font-semibold text-white' : out ? 'text-faint' : nonWorking ? 'text-muted' : 'text-ink')}>{Number(iso.slice(8, 10))}</span>
+                      <span className={cx('inline-flex size-7 items-center justify-center rounded-full font-tabular text-[13px]', isToday ? 'bg-accent font-semibold text-on-solid' : out ? 'text-faint' : nonWorking ? 'text-muted' : 'text-ink')}>{Number(iso.slice(8, 10))}</span>
                       {work.some((e) => e.status === 'overdue') ? <Dot tone="alert" className="sm:hidden" /> : null}
                     </span>
                     {holiday ? <span className="hidden truncate px-1 text-[11px] text-muted sm:block">{l(holiday.title)}</span> : null}

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FollowUpComposer } from '@/components/shared/FollowUpComposer';
+import { AvatarPair } from '@/components/ui/Avatar';
 import { archiveDeal, clearStageOverride, completeDeal, restoreDeal, setCommercialStatus, setStageOverride } from '@/lib/actions/deals';
 import { CommercialStatus, ExecutionStage, label, type ExecutionStage as Stage, type Label } from '@/lib/domain/enums';
 import type { TrackKey } from '@/lib/engine/reminders';
@@ -133,6 +134,10 @@ export function DealWorkspace() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [anchor, setAnchor] = useState<string | null>(null);
   const firstScroll = useRef(true);
+  const faceOf = (cid: string | null) => {
+    const c = cid ? index.companies.get(cid) : undefined;
+    return c ? { name: c.company_name, id: c.company_id, photoId: c.photo_id, driveId: c.photo_drive_id } : null;
+  };
 
   const id = params?.get('id') ?? null;
   const resolved = resolveTab(params?.get('tab'));
@@ -221,7 +226,10 @@ export function DealWorkspace() {
               {deal.archived ? <Badge tone="na">{t('Archived', 'Archivée')}</Badge> : null}
               {deal.commercial_status !== 'agreement_reached' && !closed ? <Badge tone="neutral">{label(CommercialStatus, deal.commercial_status, lang)}</Badge> : null}
             </div>
-            <p className="mt-1.5 text-[15px]">
+            <p className="mt-1.5 flex flex-wrap items-center text-[15px]">
+              <span className="mr-2.5 inline-flex">
+                <AvatarPair a={faceOf(deal.supplier_id)} b={faceOf(deal.customer_id)} size={28} />
+              </span>
               <CompanyLink id={deal.supplier_id} fallback={t('no supplier', 'sans fournisseur')} className="font-medium" />
               <span aria-hidden className="px-2 text-faint">
                 →

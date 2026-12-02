@@ -126,7 +126,7 @@ export function DataTable<R>({
           ) : null}
         </div>
       </div>
-      <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+      <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
         <table className="w-full border-collapse text-[13.5px]">
           <thead>
             <tr className="border-b border-line text-left">

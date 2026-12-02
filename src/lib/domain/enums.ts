@@ -311,6 +311,99 @@ export const CommunicationChannel = vocab({
 });
 export type CommunicationChannel = keyof typeof CommunicationChannel.labels;
 
+/** A price quote is for buying (a supplier's offer) or selling (a customer's bid or our offer to a customer). */
+export const QuoteSide = vocab({
+  buy: { en: 'Purchase price', fr: "Prix d'achat" },
+  sell: { en: 'Selling price', fr: 'Prix de vente' },
+  freight: { en: 'Freight rate', fr: 'Taux de fret' },
+});
+export type QuoteSide = keyof typeof QuoteSide.labels;
+
+export const QuoteDirection = vocab({
+  received: { en: 'Received', fr: 'Reçue' },
+  sent: { en: 'Sent by us', fr: 'Envoyée par nous' },
+});
+export type QuoteDirection = keyof typeof QuoteDirection.labels;
+
+export const LotStatus = vocab({
+  in_warehouse: { en: 'In warehouse', fr: 'En entrepôt' },
+  allocated: { en: 'Allocated to a shipment', fr: 'Affecté à une expédition' },
+  stuffed: { en: 'Stuffed in containers', fr: 'Empoté' },
+  shipped: { en: 'Shipped', fr: 'Expédié' },
+  sold_locally: { en: 'Sold locally', fr: 'Vendu localement' },
+  written_off: { en: 'Written off', fr: 'Sorti du stock' },
+});
+export type LotStatus = keyof typeof LotStatus.labels;
+
+export const FacilityType = vocab({
+  pre_export: { en: 'Pre-export finance', fr: 'Préfinancement export' },
+  trade_line: { en: 'Trade finance line', fr: 'Ligne de financement du négoce' },
+  overdraft: { en: 'Overdraft', fr: 'Découvert' },
+  lc_line: { en: 'Letter of credit line', fr: 'Ligne de crédits documentaires' },
+  other: { en: 'Other', fr: 'Autre' },
+});
+export type FacilityType = keyof typeof FacilityType.labels;
+
+export const DrawingStatus = vocab({
+  planned: { en: 'Planned', fr: 'Prévu' },
+  drawn: { en: 'Drawn', fr: 'Tiré' },
+  repaid: { en: 'Repaid', fr: 'Remboursé' },
+  cancelled: { en: 'Cancelled', fr: 'Annulé' },
+});
+export type DrawingStatus = keyof typeof DrawingStatus.labels;
+
+export const ExpenseCategory = vocab({
+  travel: { en: 'Flights and trains', fr: 'Avion et train' },
+  lodging: { en: 'Hotel', fr: 'Hôtel' },
+  meals: { en: 'Meals', fr: 'Repas' },
+  local_transport: { en: 'Taxi and car hire', fr: 'Taxi et location de voiture' },
+  fuel: { en: 'Fuel', fr: 'Carburant' },
+  telecom: { en: 'Phone and internet', fr: 'Téléphone et internet' },
+  samples: { en: 'Samples and lab tests', fr: 'Échantillons et analyses' },
+  fees: { en: 'Visas and admin fees', fr: 'Visas et frais administratifs' },
+  entertainment: { en: 'Client entertainment', fr: 'Invitations clients' },
+  office: { en: 'Office supplies', fr: 'Fournitures' },
+  other: { en: 'Other', fr: 'Autre' },
+});
+export type ExpenseCategory = keyof typeof ExpenseCategory.labels;
+
+export const ExpensePaidWith = vocab({
+  personal_card: { en: 'Personal card', fr: 'Carte personnelle' },
+  cash: { en: 'Cash', fr: 'Espèces' },
+  mobile_money: { en: 'Mobile money', fr: 'Mobile money' },
+  bank_transfer: { en: 'Bank transfer', fr: 'Virement' },
+  company_card: { en: 'Company card (not to claim)', fr: "Carte de l'entreprise (à ne pas réclamer)" },
+});
+export type ExpensePaidWith = keyof typeof ExpensePaidWith.labels;
+
+export const ExpenseStatus = vocab({
+  to_claim: { en: 'To claim', fr: 'À réclamer' },
+  claimed: { en: 'Claimed', fr: 'Demandée' },
+  reimbursed: { en: 'Reimbursed', fr: 'Remboursée' },
+  partly_reimbursed: { en: 'Partly reimbursed', fr: 'Remboursée en partie' },
+  rejected: { en: 'Refused', fr: 'Refusée' },
+  not_claimable: { en: 'Not to claim', fr: 'À ne pas réclamer' },
+});
+export type ExpenseStatus = keyof typeof ExpenseStatus.labels;
+
+export const ClaimStatus = vocab({
+  draft: { en: 'Being prepared', fr: 'En préparation' },
+  sent: { en: 'Sent, awaiting reimbursement', fr: 'Envoyée, en attente du remboursement' },
+  reimbursed: { en: 'Reimbursed', fr: 'Remboursée' },
+  partly_reimbursed: { en: 'Partly reimbursed', fr: 'Remboursée en partie' },
+  rejected: { en: 'Refused', fr: 'Refusée' },
+});
+export type ClaimStatus = keyof typeof ClaimStatus.labels;
+
+/** Stored status. "Expired" is not stored: it is derived from valid_until (see engine/quotes.ts). */
+export const QuoteStatus = vocab({
+  open: { en: 'Open', fr: 'En cours' },
+  accepted: { en: 'Accepted', fr: 'Acceptée' },
+  declined: { en: 'Declined', fr: 'Refusée' },
+  withdrawn: { en: 'Withdrawn', fr: 'Retirée' },
+});
+export type QuoteStatus = keyof typeof QuoteStatus.labels;
+
 export const CostCategory = vocab({
   freight: { en: 'Ocean freight', fr: 'Fret maritime' },
   inland_transport: { en: 'Inland transport', fr: 'Transport intérieur' },

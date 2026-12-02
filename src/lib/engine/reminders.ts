@@ -50,7 +50,9 @@ export type RuleId =
   | 'finals_missing'
   | 'finals_to_bank'
   | 'payment_due'
-  | 'communication_follow_up';
+  | 'communication_follow_up'
+  | 'expense_reimbursement'
+  | 'expenses_to_claim';
 
 export const RULE_TRACK: Record<RuleId, TrackKey | null> = {
   send_contract: 'contract',
@@ -68,6 +70,8 @@ export const RULE_TRACK: Record<RuleId, TrackKey | null> = {
   finals_to_bank: 'finals',
   payment_due: 'payment',
   communication_follow_up: null,
+  expense_reimbursement: null,
+  expenses_to_claim: null,
 };
 
 export type DesiredTask = {
@@ -276,6 +280,9 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
     });
   }
 
+  // ---------------------------------------------------------------- business expenses
+  out.push(...expenseTasks(index.db, today, settings));
+
   return dedupe(out);
 
   function task(
@@ -311,6 +318,65 @@ export function desiredTasks(index: DbIndex, today: string, settings: AppSetting
       message_kind: message,
     };
   }
+}
+
+/**
+ * Business expenses (Frais):
+ *  - a reimbursement request sent to the employer is checked after `reimbursement_check_bd` working
+ *    days ("Have you been reimbursed?"); "Not yet" sets next_check_date, which starts a new check;
+ *  - expenses not yet claimed trigger one reminder once the oldest is `unclaimed_reminder_days` old.
+ * Both close by themselves when the request is marked reimbursed or refused, or the expenses claimed.
+ */
+export function expenseTasks(db: Db, today: string, settings: AppSettings): DesiredTask[] {
+  const e = settings.expenses;
+  const cal = workCalendar(settings);
+  const out: DesiredTask[] = [];
+  const who = settings.manager_name || 'your manager';
+  for (const c of db.expenseClaims) {
+    if (c.archived || c.status !== 'sent' || !c.sent_date) continue;
+    const check = c.next_check_date ?? addBusinessDays(c.sent_date, e.reimbursement_check_bd, cal);
+    const amount = c.total_amount !== null ? `${c.currency ?? ''} ${formatAmount(c.total_amount)}`.trim() : 'the amount';
+    out.push({
+      dedupe_key: `expense_reimbursement:${c.claim_id}:${check}`,
+      rule_id: 'expense_reimbursement',
+      deal_id: null,
+      shipment_id: null,
+      related_company_id: null,
+      contact_id: null,
+      related_entity_type: 'expenseClaims',
+      related_entity_id: c.claim_id,
+      task_type: 'payment',
+      description: `Have you been reimbursed ${amount} by ${who} (request ${c.claim_reference}, sent ${c.sent_date})?`,
+      due_date: check,
+      remind_from: check,
+      priority: 'normal',
+      message_kind: null, // the Frais screen offers Reimbursed / Not yet / a reminder e-mail to the manager
+    });
+  }
+  const unclaimed = db.expenses
+    .filter((x) => !x.archived && x.status === 'to_claim' && x.paid_with !== 'company_card' && x.expense_date)
+    .sort((a, b) => a.expense_date!.localeCompare(b.expense_date!));
+  const oldest = unclaimed[0];
+  if (oldest) {
+    const due = addDays(oldest.expense_date!, e.unclaimed_reminder_days);
+    out.push({
+      dedupe_key: `expenses_to_claim:${oldest.expense_id}`,
+      rule_id: 'expenses_to_claim',
+      deal_id: null,
+      shipment_id: null,
+      related_company_id: null,
+      contact_id: null,
+      related_entity_type: 'expenses',
+      related_entity_id: oldest.expense_id,
+      task_type: 'internal',
+      description: `Send ${who} the reimbursement request for ${unclaimed.length} expense${unclaimed.length > 1 ? 's' : ''} (oldest ${oldest.expense_date})`,
+      due_date: due,
+      remind_from: due,
+      priority: 'normal',
+      message_kind: null,
+    });
+  }
+  return out;
 }
 
 function entityRef(e: object): [string, string] {

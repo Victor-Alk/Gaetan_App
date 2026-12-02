@@ -18,10 +18,11 @@ import { MAX_PLAUSIBLE_SPEED_KN, MIN_PLAUSIBLE_SPEED_KN } from '@/lib/tracking/e
 import { CARRIER_TRACKING_PAGES, normaliseImo, normaliseMmsi, safeExternalUrl, validContainerNumber } from '@/lib/tracking/links';
 import { WEST_AFRICAN_PORTS } from '@/lib/tracking/searoute';
 import { shortPortName, type VoyageInfo } from '@/lib/tracking/voyages';
+import { CarrierTrackingPanel } from './carrier/CarrierTrackingPanel';
 import { LiveAisMap, TrackAnyVessel, VesselIdForm, VesselLinks } from './LiveAisPanel';
 import { RouteProgress, SlipBadge, StatusBadge, daysText, routeIssueText } from './parts';
 
-type TabKey = 'voyage' | 'containers' | 'live' | 'log';
+type TabKey = 'voyage' | 'containers' | 'carrier' | 'live' | 'log';
 
 export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpdate: () => void }) {
   const { t, lang } = useT();
@@ -96,6 +97,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
           tabs={[
             { key: 'voyage', label: t('Voyage', 'Voyage') },
             { key: 'containers', label: t('Containers', 'Conteneurs'), count: info.containers.length },
+            { key: 'carrier', label: t('Carrier', 'Transporteur') },
             { key: 'live', label: t('Live', 'En direct') },
             { key: 'log', label: t('Updates', 'Mises à jour'), count: info.events.length },
           ]}
@@ -103,6 +105,7 @@ export function VoyageDetail({ info, onAddUpdate }: { info: VoyageInfo; onAddUpd
 
         {tab === 'voyage' ? <VoyageTab info={info} /> : null}
         {tab === 'containers' ? <ContainersTab info={info} /> : null}
+        {tab === 'carrier' ? <CarrierTrackingPanel info={info} /> : null}
         {tab === 'live' ? <LiveTab info={info} /> : null}
         {tab === 'log' ? <LogTab info={info} onAddUpdate={onAddUpdate} /> : null}
       </div>

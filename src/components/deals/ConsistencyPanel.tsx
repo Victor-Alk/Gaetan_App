@@ -83,7 +83,7 @@ export function ConsistencyPanel({ dealId, onOpenDocument }: { dealId: string; o
             <div key={g.shipment?.shipment_id ?? `deal-${gi}`} className="flex flex-col gap-2">
               {groups.length > 1 ? <h3 className="text-[13.5px] font-semibold text-ink-2">{g.shipment ? `${t('Lot', 'Lot')} ${g.shipment.shipment_reference ?? ''}` : t('Documents without a lot', 'Documents sans lot')}</h3> : null}
               {shown.length ? (
-                <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+                <div className="overflow-hidden rounded-[var(--radius-card)] panel">
                   {shown.map((c) => {
                     const expanded = c.status !== 'pass' || opened.has(c.key);
                     return (

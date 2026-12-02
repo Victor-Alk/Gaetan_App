@@ -27,6 +27,15 @@ export const ROUTES = [
   '/settings/?tab=reminders',
   '/settings/?tab=fx',
   '/settings/?tab=workspace',
+  '/quotes/',
+  '/quotes/?side=freight',
+  '/market/',
+  '/positions/',
+  '/stock/',
+  '/finance/',
+  '/finance/?tab=lines',
+  '/expenses/',
+  '/expenses/?tab=claims',
 ];
 
 /** Opens a page and waits until the workspace has loaded (the shell replaces the loading text). */

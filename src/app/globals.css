@@ -1,63 +1,126 @@
 @import 'tailwindcss';
 
 /*
- * TradeDesk design tokens — "calm, clear, alive". See docs/DESIGN.md.
- * Chart-paper neutral ground, harbour sidebar, lagoon accent, restrained state colours.
- * Status: green = done, amber = waiting, red = needs attention, grey = n/a, blue = in progress.
+ * TradeDesk design tokens — "Nuit au port" (night at the port). See docs/DESIGN.md.
+ * Dark by default: deep night-blue ground, translucent panels with a hairline edge, one lagoon
+ * gradient (teal → periwinkle) for the primary action and the active place, amber ship lights.
+ * A light theme ("Jour") swaps the same tokens: <html data-theme="light">.
+ * Status colours keep their meaning in both: green done, blue in progress, amber waiting,
+ * red needs attention, grey not applicable.
  */
 @theme {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Ground and surfaces */
-  --color-canvas: #eef1f0;
-  --color-surface: #ffffff;
-  --color-sunken: #e6eae8;
-  --color-line: #dce2df;
-  --color-line-strong: #c5cec9;
+  /* Ground and surfaces (dark) */
+  --color-canvas: #070b13;
+  --color-surface: #0d1320;
+  --color-raised: #121a2a;
+  --color-sunken: #0a0f19;
+  --color-line: rgb(148 163 184 / 0.12);
+  --color-line-strong: rgb(148 163 184 / 0.24);
 
   /* Ink */
-  --color-ink: #13262a;
-  --color-ink-2: #34484b;
-  --color-muted: #5f716d;
-  --color-faint: #93a29e;
+  --color-ink: #e7edf5;
+  --color-ink-2: #b9c5d6;
+  --color-muted: #8492a8;
+  --color-faint: #58657c;
 
-  /* Harbour sidebar */
-  --color-sidebar: #0f2629;
-  --color-sidebar-2: #193a3d;
-  --color-sidebar-ink: #d3e1de;
-  --color-sidebar-muted: #84a09a;
+  /* Sidebar */
+  --color-sidebar: #060a11;
+  --color-sidebar-2: #0f1726;
+  --color-sidebar-ink: #c9d4e3;
+  --color-sidebar-muted: #6f7d93;
 
   /* Lagoon accent */
-  --color-accent: #17695e;
-  --color-accent-strong: #10544b;
-  --color-accent-soft: #dcece8;
+  --color-accent: #5ee6d0;
+  --color-accent-strong: #2fd1b8;
+  --color-accent-soft: rgb(94 230 208 / 0.12);
+  --color-accent-2: #93b4ff;
+  /* Text on any saturated fill (accent, alert, ok, info buttons and badges) */
+  --color-on-solid: #04141a;
 
   /* States */
-  --color-ok: #2e7a50;
-  --color-ok-soft: #e1f0e6;
-  --color-wait: #a86b12;
-  --color-wait-soft: #f7ecd6;
-  --color-alert: #bf3b2b;
-  --color-alert-soft: #f8e3df;
-  --color-na: #8a9692;
-  --color-na-soft: #e8ecea;
-  --color-info: #2c6797;
-  --color-info-soft: #e1ebf4;
+  --color-ok: #4fd28c;
+  --color-ok-soft: rgb(79 210 140 / 0.13);
+  --color-wait: #f3b74c;
+  --color-wait-soft: rgb(243 183 76 / 0.14);
+  --color-alert: #ff6f61;
+  --color-alert-soft: rgb(255 111 97 / 0.14);
+  --color-na: #6b7891;
+  --color-na-soft: rgb(107 120 145 / 0.16);
+  --color-info: #7cb4ff;
+  --color-info-soft: rgb(124 180 255 / 0.14);
 
-  --radius-card: 12px;
-  --radius-control: 8px;
+  /* Avatars (partners without a photo) */
+  --color-tint-teal: #2b8f83;
+  --color-tint-sky: #3a7fbf;
+  --color-tint-violet: #7a68d8;
+  --color-tint-amber: #c08a2a;
+  --color-tint-rose: #c2566f;
+  --color-tint-lime: #6f9a33;
+  --color-tint-indigo: #4d5fc9;
+  --color-tint-sand: #9a7f62;
 
-  /* Type scale (14 px body). */
-  --text-display: 1.75rem;
-  --text-display--line-height: 2.2rem;
-  --text-title: 1.3rem;
-  --text-title--line-height: 1.75rem;
-  --text-heading: 0.98rem;
+  /* Map */
+  --color-map-sea: #0a1424;
+  --color-map-land: #17233a;
+  --color-map-coast: #22324f;
+  --color-map-grid: rgb(148 163 184 / 0.06);
+  --color-ship: #f3b74c;
+
+  --radius-card: 18px;
+  --radius-control: 12px;
+
+  /* Type scale (14 px body). Display and titles are set light, the way large type reads best on dark. */
+  --text-display: 2.35rem;
+  --text-display--line-height: 2.7rem;
+  --text-title: 1.7rem;
+  --text-title--line-height: 2.1rem;
+  --text-heading: 1rem;
   --text-heading--line-height: 1.4rem;
 
   --animate-rail: rail-fill 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-done: done-out 420ms ease-out both;
+  --animate-rise: rise-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* "Jour": the same tokens, for daylight. */
+:root[data-theme='light'] {
+  --color-canvas: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-raised: #ffffff;
+  --color-sunken: #eaeef3;
+  --color-line: rgb(15 23 42 / 0.08);
+  --color-line-strong: rgb(15 23 42 / 0.16);
+  --color-ink: #0e1726;
+  --color-ink-2: #334155;
+  --color-muted: #5b6b80;
+  --color-faint: #94a3b8;
+  --color-sidebar: #ffffff;
+  --color-sidebar-2: #f1f4f8;
+  --color-sidebar-ink: #1e293b;
+  --color-sidebar-muted: #64748b;
+  --color-accent: #0c8a7c;
+  --color-accent-strong: #08766a;
+  --color-accent-soft: rgb(12 138 124 / 0.1);
+  --color-accent-2: #4a73e8;
+  --color-on-solid: #ffffff;
+  --color-ok: #15803d;
+  --color-ok-soft: rgb(21 128 61 / 0.1);
+  --color-wait: #b45309;
+  --color-wait-soft: rgb(180 83 9 / 0.1);
+  --color-alert: #d92d20;
+  --color-alert-soft: rgb(217 45 32 / 0.09);
+  --color-na: #8391a6;
+  --color-na-soft: rgb(100 116 139 / 0.12);
+  --color-info: #2563eb;
+  --color-info-soft: rgb(37 99 235 / 0.09);
+  --color-map-sea: #e8eef5;
+  --color-map-land: #d4dde8;
+  --color-map-coast: #c2cddc;
+  --color-map-grid: rgb(15 23 42 / 0.04);
+  --color-ship: #d97706;
 }
 
 @keyframes rail-fill {
@@ -83,6 +146,17 @@
   }
 }
 
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes ship-pulse {
   0%,
   100% {
@@ -91,8 +165,15 @@
   }
   50% {
     opacity: 0;
-    transform: scale(2.2);
+    transform: scale(2.4);
   }
+}
+
+html {
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 html,
@@ -107,6 +188,57 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1;
+}
+
+/* One quiet glow behind the work area: the lagoon at night. Never on cards. */
+@utility canvas-glow {
+  background:
+    radial-gradient(1100px 520px at 18% -8%, rgb(94 230 208 / 0.07), transparent 60%),
+    radial-gradient(900px 480px at 92% -12%, rgb(147 180 255 / 0.06), transparent 62%),
+    var(--color-canvas);
+  :root[data-theme='light'] & {
+    background:
+      radial-gradient(1100px 520px at 18% -8%, rgb(12 138 124 / 0.06), transparent 60%),
+      radial-gradient(900px 480px at 92% -12%, rgb(74 115 232 / 0.05), transparent 62%),
+      var(--color-canvas);
+  }
+}
+
+/* Panels: translucent on dark with a hairline top light; plain white with a soft shadow on light. */
+@utility panel {
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  border: 1px solid var(--color-line);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.035),
+    0 10px 30px -18px rgb(0 0 0 / 0.6);
+  :root[data-theme='light'] & {
+    background: var(--color-surface);
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 8px 24px -16px rgb(15 23 42 / 0.12);
+  }
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* The lagoon gradient: primary action, active place, the one highlighted figure. */
+@utility bg-lagoon {
+  background-image: linear-gradient(100deg, var(--color-accent), var(--color-accent-2));
+}
+@utility text-lagoon {
+  background-image: linear-gradient(100deg, var(--color-accent), var(--color-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility ring-lagoon {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent),
+    0 0 24px -6px color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .font-tabular {
@@ -129,6 +261,12 @@ body {
   animation: ship-pulse 2.4s ease-in-out infinite;
 }
 
+input,
+select,
+textarea {
+  color-scheme: inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -144,10 +282,21 @@ body {
 }
 
 @media print {
+  :root {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-ink: #0e1726;
+    --color-ink-2: #334155;
+    --color-muted: #5b6b80;
+    --color-line: rgb(15 23 42 / 0.12);
+  }
   .no-print {
     display: none !important;
   }
   main {
     padding: 0 !important;
+  }
+  .canvas-glow {
+    background: #fff;
   }
 }

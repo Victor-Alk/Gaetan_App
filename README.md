@@ -38,6 +38,21 @@ message, an importer for his existing spreadsheet, and an installable phone app.
 needs a free OAuth client ID created with his Gmail: see [docs/GOOGLE_SETUP.fr.md](docs/GOOGLE_SETUP.fr.md).
 See [docs/FEATURES.md](docs/FEATURES.md) for exactly what is implemented, partial or planned.
 
+**Round 3** brings a new dark, trading-platform design with a light theme, partner photos, WhatsApp
+from every phone number, price quotes with history and quote-from-message, reference prices with
+daily central-bank exchange rates, positions with indicative mark-to-market, warehouse stock lots,
+bank lines and a cash forecast, business expenses with reimbursement requests and reminders,
+container tracking through carrier APIs, and a morning summary e-mail sent by a Google Apps Script
+in the trader's own account (`apps-script/TradeDesk.gs`). AI stays limited to filling forms from
+documents the code cannot read.
+
+Compared with Apollo Négoce (a CTRM for physical commodities), TradeDesk now covers contract capture
+from a confirmation, positions and mark-to-market, shipment execution with missing documents, AIS and
+carrier tracking, warehouse lots and keeper reports, invoice checks against contract and B/L, credit
+lines and cash forecast, and freight rates. Not covered on purpose: EUDR (cashew is not in scope of
+the EU regulation), futures hedging (no cashew futures market), accounting entries (kept by the
+employer), and autonomous AI agents (the brief asks for code-based automation).
+
 ## Quick start
 
 ```bash
@@ -64,6 +79,9 @@ src/lib/tracking/      ports, sea routes, position estimates, links
 src/lib/sheets/        Google Sheets codec and sync logic
 src/lib/google/        Browser connection to the trader's Gmail, Drive and Sheets
 src/lib/importer/      Spreadsheet importer
+src/lib/market/        Daily reference exchange rates
+src/lib/actions/       Writes: deals, tasks, quotes, expenses
+apps-script/           Optional Google Apps Script (morning summary e-mail)
 src/lib/export/        CSV and XLSX
 src/lib/demo/          demonstration data
 public/demo-docs/      fictional sample documents for every test scenario

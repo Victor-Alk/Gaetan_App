@@ -36,7 +36,7 @@ export function FileStep({ current, busy, error, onFile, onNext }: { current: { 
           drag ? 'border-accent bg-accent-soft/70' : 'border-line-strong bg-surface',
         )}
       >
-        <span className={cx('mb-5 inline-flex size-14 items-center justify-center rounded-full transition-colors', drag ? 'bg-accent text-white' : 'bg-accent-soft text-accent')}>
+        <span className={cx('mb-5 inline-flex size-14 items-center justify-center rounded-full transition-colors', drag ? 'bg-accent text-on-solid' : 'bg-accent-soft text-accent')}>
           {busy ? <Loader2 size={24} className="animate-spin" /> : <FileSpreadsheet size={24} strokeWidth={1.8} />}
         </span>
         <h2 className="max-w-[32ch] text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-title">

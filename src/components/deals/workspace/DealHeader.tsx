@@ -40,10 +40,10 @@ function Stations({ view, size, onOpen }: { view: DealView; size: 'lg' | 'md'; o
           >
             {size === 'lg' ? (
               // The station's state, shown on hover or focus (and read as the button's name).
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-left text-[12.5px] leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-left text-[12.5px] leading-snug text-canvas opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <span className="block font-medium">{s.title}</span>{' '}
-                <span className="flex items-center gap-1.5 text-white/85">
-                  <Dot tone={tone} className={tone === 'na' ? 'bg-white/40' : undefined} />
+                <span className="flex items-center gap-1.5 text-canvas/85">
+                  <Dot tone={tone} className={tone === 'na' ? 'bg-canvas/40' : undefined} />
                   {s.state}
                   {s.detail ? `, ${s.detail}` : ''}
                 </span>

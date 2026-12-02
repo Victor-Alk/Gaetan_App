@@ -71,3 +71,18 @@ n'est **pas** utilisé : ne le copiez nulle part.
 
 À tout moment : <https://myaccount.google.com/permissions> → TradeDesk → Supprimer l'accès.
 Les fichiers créés dans le Drive restent la propriété de Gaetan.
+
+## Facultatif : le résumé du matin par e-mail (Google Apps Script)
+
+Une fois Google connecté (le classeur « TradeDesk — Commercial Operations » existe dans votre Drive) :
+
+1. Dans TradeDesk, *Paramètres → Connexions → Résumé du matin par e-mail* : **Copier le script**
+   (le même texte est dans `apps-script/TradeDesk.gs`).
+2. Ouvrez le classeur, menu **Extensions > Apps Script**, remplacez le contenu par le script,
+   enregistrez.
+3. Choisissez la fonction `installDailyTrigger`, cliquez **Exécuter**, puis autorisez (Google demande
+   l'accès au classeur et l'envoi d'e-mails en votre nom : le script n'écrit qu'à vous).
+
+Chaque matin à 7 h (heure d'Abidjan), vous recevez les relances du jour, les notes de frais à vérifier
+et les cotations qui expirent. Pour arrêter : exécutez `removeDailyTrigger`. Ce script n'a pas encore
+été essayé dans un vrai compte Google : faites un premier essai avec la fonction `sendMorningSummary`.

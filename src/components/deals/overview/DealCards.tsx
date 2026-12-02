@@ -14,7 +14,7 @@ import { productLine, type CellCtx } from './columns';
 
 export function DealCard({ v, ctx, animate = false }: { v: DealView; ctx: CellCtx; animate?: boolean }) {
   return (
-    <article className="relative rounded-[var(--radius-card)] bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] active:bg-canvas/70">
+    <article className="relative rounded-[var(--radius-card)] bg-surface px-4 py-3.5 panel active:bg-canvas/70">
       <div className="flex items-baseline justify-between gap-3">
         <Link href={routes.deal(v.deal.deal_id)} className="text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-['']">
           {v.deal.deal_reference}

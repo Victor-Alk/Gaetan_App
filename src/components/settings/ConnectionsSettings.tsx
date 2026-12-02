@@ -11,6 +11,7 @@ import { Bot } from 'lucide-react';
 import Link from 'next/link';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { GoogleConnectionSection } from '@/components/google/GoogleConnection';
+import { MorningSummarySection } from '@/components/google/MorningSummary';
 import { Dot, Notice } from '@/components/ui/ui';
 import { aiSessionSnapshot, subscribeAiSession } from '@/lib/ai/session';
 import { useT } from '@/lib/i18n';
@@ -61,6 +62,7 @@ export function ConnectionsSettings() {
   return (
     <div className="flex flex-col gap-10">
       <GoogleConnectionSection />
+      <MorningSummarySection />
 
       <Section title={t('Other services', 'Autres services')} description={t('This version runs entirely in your browser: your data is saved on this computer, and in your Google workbook once Google is connected.', 'Cette version fonctionne entièrement dans votre navigateur : vos données sont enregistrées sur cet ordinateur, et dans votre classeur Google une fois Google connecté.')}>
         <ul className="divide-y divide-line">

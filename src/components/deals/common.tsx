@@ -130,7 +130,7 @@ export function ActionMenu({ items, label: buttonLabel, align = 'right', size = 
         {buttonLabel ? <ChevronDown size={13} className="text-muted" /> : null}
       </button>
       {open ? (
-        <div role="menu" className={cx('absolute z-40 mt-1.5 w-max min-w-[200px] max-w-[min(320px,85vw)] rounded-[var(--radius-card)] bg-surface p-1.5 shadow-[0_12px_32px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)]', align === 'right' ? 'right-0' : 'left-0')}>
+        <div role="menu" className={cx('absolute z-40 mt-1.5 w-max min-w-[200px] max-w-[min(320px,85vw)] rounded-[var(--radius-card)] bg-surface p-1.5 shadow-2xl shadow-black/40 ring-1 ring-line-strong', align === 'right' ? 'right-0' : 'left-0')}>
           {list.map((it, i) => (
             <button
               key={i}

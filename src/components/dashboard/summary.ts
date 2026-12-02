@@ -25,10 +25,16 @@ export type DayFacts = {
   lateOutgoing: number;
   /** Vessels at sea whose ETA falls between today and seven days from now. */
   arrivals: number;
+  /** Expense reminders due (reimbursement to check, expenses to claim): personal admin, not follow-ups. */
+  expenseReminders: number;
 };
+
+const isExpenseTask = (t: Task) => t.rule_id === 'expense_reimbursement' || t.rule_id === 'expenses_to_claim';
 
 /** Counts the facts behind the sentence from the records (same filters as the list screens). */
 export function dayFacts(index: DbIndex, settings: AppSettings, today: string, tasks: Task[], activeDeals: number): DayFacts {
+  const expenseReminders = tasks.filter(isExpenseTask).length;
+  tasks = tasks.filter((t) => !isExpenseTask(t));
   const overdue = tasks.filter((t) => isOverdue(t, today)).length;
   const latePays = index.db.payments.filter((p) => paymentMatches(p, 'overdue', index, today));
   const incoming = latePays.filter((p) => p.payment_direction === 'incoming');
@@ -46,6 +52,7 @@ export function dayFacts(index: DbIndex, settings: AppSettings, today: string, t
     lateIncomingDays: oldest ? diffDays(oldest, today) : 0,
     lateOutgoing: latePays.length - incoming.length,
     arrivals,
+    expenseReminders,
   };
 }
 
@@ -61,6 +68,13 @@ function clauses(f: DayFacts, lang: Lang): string[] {
   if (f.lateOutgoing) out.push(fr ? (f.lateOutgoing === 1 ? 'un paiement fournisseur en retard' : `${f.lateOutgoing} paiements fournisseurs en retard`) : f.lateOutgoing === 1 ? 'a supplier payment overdue' : `${f.lateOutgoing} supplier payments overdue`);
   if (f.arrivals) out.push(fr ? (f.arrivals === 1 ? 'un navire arrive dans la semaine' : `${f.arrivals} navires arrivent dans la semaine`) : f.arrivals === 1 ? 'one vessel arriving within a week' : `${f.arrivals} vessels arriving within a week`);
   return out;
+}
+
+/** Second, shorter sentence for personal admin (kept out of the follow-up count). */
+export function expenseSentence(f: DayFacts): Label | null {
+  if (!f.expenseReminders) return null;
+  const n = f.expenseReminders;
+  return { fr: n === 1 ? 'Un rappel sur vos frais.' : `${n} rappels sur vos frais.`, en: n === 1 ? 'One reminder about your expenses.' : `${n} reminders about your expenses.` };
 }
 
 function sentence(parts: string[], lang: Lang): string {

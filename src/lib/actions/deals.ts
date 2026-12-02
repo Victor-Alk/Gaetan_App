@@ -530,3 +530,49 @@ export function addRequirement(
 ): RequiredDocument {
   return insertRow(store, 'requiredDocuments', { ...values, requirement_source: 'manual', requirement_status: 'required' }, opts);
 }
+
+/**
+ * Draft contracts for a deal created from a confirmation (a pasted recap or an accepted quote):
+ * one per leg the deal has (purchase from the supplier, sale to the customer), "being prepared",
+ * filled from the deal's terms. The reminder engine then asks the trader to finish and send them:
+ * he checks and approves, nothing is sent by TradeDesk. Legs without a counterparty are skipped.
+ */
+export function draftContractsForDeal(store: TradeStore, deal: Deal, opts: WriteOpts & { today: string; origin: string }): Contract[] {
+  const out: Contract[] = [];
+  const short = deal.deal_reference.replace(/-\d{4}-/, '-');
+  const legs: { dir: ContractDirection; party: string | null; qty: number | null; price: number | null; inc: string | null; place: string | null }[] = [
+    { dir: 'purchase', party: deal.supplier_id, qty: deal.contracted_purchase_quantity, price: deal.purchase_price_per_unit, inc: deal.purchase_incoterm, place: deal.purchase_named_place },
+    { dir: 'sale', party: deal.customer_id, qty: deal.contracted_sales_quantity, price: deal.selling_price_per_unit, inc: deal.sales_incoterm, place: deal.sales_named_place },
+  ];
+  for (const leg of legs) {
+    const hasLeg = leg.dir === 'purchase' ? deal.deal_type !== 'sale' : deal.deal_type !== 'purchase';
+    if (!hasLeg || !leg.party || deal.deal_type === 'intermediary') continue;
+    out.push(
+      saveContract(
+        store,
+        {
+          deal_id: deal.deal_id,
+          contract_direction: leg.dir,
+          contract_reference: `${leg.dir === 'purchase' ? 'PC' : 'SC'}-${short}`,
+          originating_party: 'us',
+          supplier_id: leg.dir === 'purchase' ? leg.party : null,
+          customer_id: leg.dir === 'sale' ? leg.party : null,
+          commodity: deal.product_description,
+          quantity: leg.qty,
+          quantity_unit: deal.quantity_unit,
+          unit_price: leg.price,
+          currency: deal.currency,
+          incoterm: leg.inc,
+          incoterm_named_place: leg.place,
+          payment_terms: deal.payment_terms,
+          quantity_tolerance_pct: deal.quantity_tolerance_pct,
+          contract_date: opts.today,
+          notes: `Draft prepared from ${opts.origin}: check the terms before sending.`,
+        },
+        null,
+        opts,
+      ),
+    );
+  }
+  return out;
+}

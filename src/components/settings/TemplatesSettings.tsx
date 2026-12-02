@@ -45,7 +45,7 @@ export function TemplatesSettings() {
       }
     >
       {list.length ? (
-        <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+        <ul className="divide-y divide-line rounded-[var(--radius-card)] panel">
           {list.map((tpl) => (
             <li key={tpl.id} className="px-4 py-3.5">
               <div className="flex items-start justify-between gap-2">
@@ -75,7 +75,7 @@ export function TemplatesSettings() {
           ))}
         </ul>
       ) : (
-        <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+        <div className="rounded-[var(--radius-card)] panel">
           <EmptyState
             title={t('No template yet', 'Aucun modèle pour l’instant')}
             action={

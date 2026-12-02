@@ -173,10 +173,10 @@ function Usage() {
                 <div className="h-[180px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={c.data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#5f716d' }} tickLine={false} axisLine={{ stroke: '#dce2df' }} />
-                      <YAxis tick={{ fontSize: 11, fill: '#93a29e' }} tickLine={false} axisLine={false} width={44} tickCount={3} />
-                      <Tooltip cursor={{ fill: 'rgba(23,105,94,0.06)' }} contentStyle={{ borderRadius: 10, border: 'none', boxShadow: '0 8px 24px rgba(19,38,42,0.14), 0 0 0 1px rgba(19,38,42,0.08)', fontSize: 12.5 }} formatter={(v) => [usd(Number(v), lang), t('Estimated cost', 'Coût estimé')]} />
-                      <Bar dataKey="usd" fill="#17695e" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} />
+                      <YAxis tick={{ fontSize: 11, fill: 'var(--color-faint)' }} tickLine={false} axisLine={false} width={44} tickCount={3} />
+                      <Tooltip cursor={{ fill: 'var(--color-accent-soft)' }} contentStyle={{ borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,0.35)', background: 'var(--color-raised)', border: '1px solid var(--color-line-strong)', fontSize: 12.5 }} formatter={(v) => [usd(Number(v), lang), t('Estimated cost', 'Coût estimé')]} />
+                      <Bar dataKey="usd" fill="var(--color-accent)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

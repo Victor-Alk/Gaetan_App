@@ -80,12 +80,12 @@ export function InfoTip({ label, title, children, className }: { label: string; 
         aria-expanded={open}
         aria-label={label}
         title={title}
-        className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold leading-none ring-1 ring-inset transition-colors', open ? 'bg-accent text-white ring-accent' : 'text-muted ring-line-strong hover:text-accent hover:ring-accent/50')}
+        className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold leading-none ring-1 ring-inset transition-colors', open ? 'bg-accent text-on-solid ring-accent' : 'text-muted ring-line-strong hover:text-accent hover:ring-accent/50')}
       >
         ?
       </button>
       {pos ? (
-        <span role="dialog" aria-label={label} style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: 'min(296px, calc(100vw - 24px))', maxHeight: '60vh', overflowY: 'auto' }} className="fixed z-50 block whitespace-normal rounded-[var(--radius-card)] bg-surface p-3.5 text-left text-[12.5px] font-normal leading-snug text-ink-2 shadow-[0_8px_24px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)]">
+        <span role="dialog" aria-label={label} style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: 'min(296px, calc(100vw - 24px))', maxHeight: '60vh', overflowY: 'auto' }} className="fixed z-50 block whitespace-normal rounded-[var(--radius-card)] bg-surface p-3.5 text-left text-[12.5px] font-normal leading-snug text-ink-2 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
           {children}
         </span>
       ) : null}

@@ -32,7 +32,7 @@ export function Stepper({ step, reached, locked, onGo }: { step: StepKey; reache
                   aria-hidden
                   className={cx(
                     'inline-flex size-6 items-center justify-center rounded-full text-[12px] font-semibold font-tabular',
-                    active ? 'bg-ink text-white' : done ? 'bg-accent-soft text-accent' : 'text-faint ring-1 ring-inset ring-line-strong',
+                    active ? 'bg-ink text-canvas' : done ? 'bg-accent-soft text-accent' : 'text-faint ring-1 ring-inset ring-line-strong',
                   )}
                 >
                   {done ? <Check size={13} strokeWidth={2.5} /> : s.key}
@@ -66,7 +66,7 @@ export function StepNav({ onBack, onNext, nextLabel, nextDisabled, note, sticky 
     <div
       className={cx(
         'flex flex-wrap items-center gap-x-3 gap-y-2',
-        sticky ? 'sticky bottom-[76px] z-20 rounded-[var(--radius-card)] bg-surface/95 px-4 py-3 shadow-[0_6px_24px_rgba(19,38,42,0.12),0_0_0_1px_rgba(19,38,42,0.06)] backdrop-blur lg:bottom-4' : 'pt-1',
+        sticky ? 'sticky bottom-[76px] z-20 rounded-[var(--radius-card)] bg-surface/95 px-4 py-3 shadow-2xl shadow-black/40 ring-1 ring-line-strong backdrop-blur lg:bottom-4' : 'pt-1',
       )}
     >
       {onBack ? (

@@ -403,6 +403,8 @@ Id column: `company_id`
 | `credit_limit_currency` | string | optional |
 | `drive_folder_id` | string | optional, system |
 | `notes` | string | optional |
+| `photo_id` | string | optional |
+| `photo_drive_id` | string | optional |
 | `created_at` | string | required, system |
 | `updated_at` | string | required, system |
 | `record_version` | number | required, system |
@@ -425,6 +427,8 @@ Id column: `contact_id`
 | `preferred_language` | one of: fr, en | optional |
 | `role` | string | optional |
 | `notes` | string | optional |
+| `photo_id` | string | optional |
+| `photo_drive_id` | string | optional |
 | `created_at` | string | required, system |
 | `updated_at` | string | required, system |
 | `record_version` | number | required, system |
@@ -487,6 +491,200 @@ Id column: `communication_id`
 | `channel` | one of: email, whatsapp, call, meeting, note | required |
 | `contact_id` | string | optional |
 | `follow_up_date` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Quotes
+
+Id column: `quote_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `quote_id` | string | required |
+| `side` | one of: buy, sell, freight | required |
+| `direction` | one of: received, sent | required |
+| `company_id` | string | optional |
+| `contact_id` | string | optional |
+| `commodity_id` | string | optional |
+| `product_description` | string | optional |
+| `origin` | string | optional |
+| `quality` | string | optional |
+| `price` | number | optional |
+| `currency` | string | optional |
+| `price_unit` | string | optional |
+| `incoterm` | string | optional |
+| `place` | string | optional |
+| `destination` | string | optional |
+| `quantity` | number | optional |
+| `quantity_unit` | string | optional |
+| `shipment_period` | string | optional |
+| `payment_terms` | string | optional |
+| `quote_date` | string | optional |
+| `valid_until` | string | optional |
+| `channel` | one of: email, whatsapp, call, meeting, note | optional |
+| `status` | one of: open, accepted, declined, withdrawn | required |
+| `deal_id` | string | optional |
+| `document_id` | string | optional |
+| `source_text` | string | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Stock Lots
+
+Id column: `lot_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `lot_id` | string | required |
+| `lot_reference` | string | required |
+| `commodity_id` | string | optional |
+| `deal_id` | string | optional |
+| `contract_id` | string | optional |
+| `supplier_id` | string | optional |
+| `warehouse` | string | optional |
+| `place` | string | optional |
+| `received_date` | string | optional |
+| `bags` | number | optional |
+| `gross_weight_kg` | number | optional |
+| `net_weight_kg` | number | optional |
+| `keeper_weight_kg` | number | optional |
+| `keeper_report_date` | string | optional |
+| `kor_lbs` | number | optional |
+| `nut_count` | number | optional |
+| `moisture_pct` | number | optional |
+| `defective_pct` | number | optional |
+| `quality_test_date` | string | optional |
+| `quality_document_id` | string | optional |
+| `status` | one of: in_warehouse, allocated, stuffed, shipped, sold_locally, written_off | required |
+| `shipment_id` | string | optional |
+| `parent_lot_id` | string | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Bank Facilities
+
+Id column: `facility_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `facility_id` | string | required |
+| `bank_name` | string | required |
+| `facility_name` | string | optional |
+| `facility_type` | one of: pre_export, trade_line, overdraft, lc_line, other | required |
+| `limit_amount` | number | optional |
+| `currency` | string | optional |
+| `alert_threshold_pct` | number | optional |
+| `start_date` | string | optional |
+| `expiry_date` | string | optional |
+| `interest_terms` | string | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Facility Drawings
+
+Id column: `drawing_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `drawing_id` | string | required |
+| `facility_id` | string | required |
+| `deal_id` | string | optional |
+| `amount` | number | optional |
+| `currency` | string | optional |
+| `draw_date` | string | optional |
+| `expected_repayment_date` | string | optional |
+| `repayment_date` | string | optional |
+| `status` | one of: planned, drawn, repaid, cancelled | required |
+| `reference` | string | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Market Prices
+
+Id column: `market_price_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `market_price_id` | string | required |
+| `commodity_id` | string | optional |
+| `price_date` | string | optional |
+| `price` | number | optional |
+| `currency` | string | optional |
+| `price_unit` | string | optional |
+| `basis` | string | optional |
+| `source` | string | required |
+| `source_url` | string | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Expenses
+
+Id column: `expense_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `expense_id` | string | required |
+| `expense_date` | string | optional |
+| `vendor` | string | optional |
+| `description` | string | optional |
+| `category` | one of: travel, lodging, meals, local_transport, fuel, telecom, samples, fees, entertainment, office, other | optional |
+| `amount` | number | optional |
+| `currency` | string | optional |
+| `vat_amount` | number | optional |
+| `paid_with` | one of: personal_card, cash, mobile_money, bank_transfer, company_card | optional |
+| `place` | string | optional |
+| `deal_id` | string | optional |
+| `receipt_id` | string | optional |
+| `receipt_drive_id` | string | optional |
+| `receipt_filename` | string | optional |
+| `claim_id` | string | optional |
+| `status` | one of: to_claim, claimed, reimbursed, partly_reimbursed, rejected, not_claimable | required |
+| `reimbursed_amount` | number | optional |
+| `reimbursed_date` | string | optional |
+| `filled_by` | one of: manual, text, ai | optional |
+| `notes` | string | optional |
+| `created_at` | string | required, system |
+| `updated_at` | string | required, system |
+| `record_version` | number | required, system |
+| `archived` | boolean | required |
+
+## Expense Claims
+
+Id column: `claim_id`
+
+| Column | Type | Notes |
+|---|---|---|
+| `claim_id` | string | required |
+| `claim_reference` | string | required |
+| `recipient_name` | string | optional |
+| `recipient_email` | string | optional |
+| `currency` | string | optional |
+| `total_amount` | number | optional |
+| `prepared_date` | string | optional |
+| `sent_date` | string | optional |
+| `status` | one of: draft, sent, reimbursed, partly_reimbursed, rejected | required |
+| `reimbursed_amount` | number | optional |
+| `reimbursed_date` | string | optional |
+| `next_check_date` | string | optional |
+| `gmail_draft_id` | string | optional |
+| `notes` | string | optional |
 | `created_at` | string | required, system |
 | `updated_at` | string | required, system |
 | `record_version` | number | required, system |

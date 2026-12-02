@@ -82,12 +82,12 @@ test('own workspace starts empty and the demo stays separate', async ({ page }) 
   await expect(page.locator('a', { hasText: 'DEMO-2026-0039' })).toHaveCount(0);
 });
 
-test('the section tabs group the old screens under seven sections', async ({ page }) => {
+test('the section tabs group the screens under ten sections', async ({ page }) => {
   await open(page, '/contracts/');
   const tabs = page.getByRole('navigation', { name: 'Affaires' });
   for (const label of ['Affaires', 'Contrats', 'Réservations', 'Expéditions', 'Paiements']) await expect(tabs.getByRole('link', { name: label })).toBeVisible();
   const sidebar = page.getByRole('navigation', { name: 'Sections' });
-  await expect(sidebar.getByRole('link')).toHaveCount(7);
+  await expect(sidebar.getByRole('link')).toHaveCount(10);
 });
 
 test('a deal page shows the voyage rail and opens a station', async ({ page }) => {

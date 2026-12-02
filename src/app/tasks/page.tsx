@@ -229,7 +229,7 @@ function TasksContent() {
           </div>
         </div>
         {moreOpen ? (
-          <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_0_0_1px_rgba(19,38,42,0.06)] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
             <SelectField label={t('Deal', 'Affaire')} value={dealFilter} onChange={setDealFilter} options={dealOptions} placeholder={t('All deals', 'Toutes')} />
             <SelectField label={t('Counterparty', 'Contrepartie')} value={companyFilter} onChange={setCompanyFilter} options={companyOptions} placeholder={t('All', 'Toutes')} />
             <SelectField label={t('Type', 'Type')} value={typeFilter} onChange={setTypeFilter} options={TaskType.values.map((v) => ({ value: v, label: label(TaskType, v, lang) }))} placeholder={t('All types', 'Tous')} />
@@ -281,7 +281,7 @@ function TasksContent() {
               }
             >
               {s.tasks.length ? (
-                <ul className="flex flex-col gap-2 sm:gap-0 sm:divide-y sm:divide-line sm:rounded-[var(--radius-card)] sm:bg-surface sm:py-1 sm:shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+                <ul className="flex flex-col gap-2 sm:gap-0 sm:divide-y sm:divide-line sm:rounded-[var(--radius-card)] sm:bg-surface sm:py-1 sm:panel">
                   {s.tasks.map((task) => (
                     <TaskRow key={task.task_id} task={task} variant="full" highlight={task.task_id === highlight} />
                   ))}

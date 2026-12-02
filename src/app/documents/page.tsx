@@ -183,7 +183,7 @@ function ChecklistTab() {
           </li>
         ))}
       </ul>
-      <div className="scroll-thin relative overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+      <div className="scroll-thin relative overflow-x-auto rounded-[var(--radius-card)] panel">
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line">
@@ -208,7 +208,7 @@ function ChecklistTab() {
               const stage = !r.cl.due ? t('Before loading', 'Avant chargement') : r.cl.shipment && hasDeparted(r.cl.shipment) ? t('Vessel departed', 'Navire parti') : t('Loaded', 'Chargé');
               return (
                 <tr key={r.key} className="group border-b border-line last:border-0">
-                  <th scope="row" className="sticky left-0 z-[1] bg-surface px-4 py-3 text-left font-normal group-hover:bg-[#f8faf9]">
+                  <th scope="row" className="sticky left-0 z-[1] bg-surface px-4 py-3 text-left font-normal group-hover:bg-sunken">
                     <Link href={routes.deal(r.dealId, 'documents')} className="block text-[13.5px] font-medium text-ink hover:text-accent hover:underline">
                       {r.sref}
                     </Link>
@@ -216,7 +216,7 @@ function ChecklistTab() {
                     <span className="block text-[12px] text-faint">{stage}</span>
                     <span className={cx('block text-[12px] sm:hidden', r.missingDue ? 'font-medium text-alert' : complete ? 'text-ok' : 'text-muted')}>{t(`${r.received} of ${r.total} received`, `${r.received} sur ${r.total} reçus`)}</span>
                   </th>
-                  <td className="hidden whitespace-nowrap px-3 py-3 align-middle group-hover:bg-[#f8faf9] sm:table-cell">
+                  <td className="hidden whitespace-nowrap px-3 py-3 align-middle group-hover:bg-sunken sm:table-cell">
                     <span className={cx('font-tabular text-[13px]', r.missingDue ? 'font-semibold text-alert' : complete ? 'text-ok' : 'text-ink-2')}>{t(`${r.received} of ${r.total}`, `${r.received} sur ${r.total}`)}</span>
                     <span className="mt-1.5 block h-[3px] w-14 overflow-hidden rounded-full bg-sunken">
                       <span className={cx('block h-full rounded-full', tone === 'alert' ? 'bg-alert' : tone === 'ok' ? 'bg-ok' : 'bg-info')} style={{ width: `${r.total ? Math.round((r.received / r.total) * 100) : 0}%` }} />
@@ -227,7 +227,7 @@ function ChecklistTab() {
                     const c = CELL[st];
                     const name = `${label(DocumentType, ty, lang)} : ${l(c.label)}`;
                     return (
-                      <td key={ty} className="px-1 py-3 text-center align-middle group-hover:bg-[#f8faf9]">
+                      <td key={ty} className="px-1 py-3 text-center align-middle group-hover:bg-sunken">
                         {st === 'not_required' ? (
                           <span className="inline-flex size-8 items-center justify-center" title={name}>
                             <Mark kind="none" />
@@ -241,7 +241,7 @@ function ChecklistTab() {
                       </td>
                     );
                   })}
-                  <td aria-hidden className="px-0 group-hover:bg-[#f8faf9]" />
+                  <td aria-hidden className="px-0 group-hover:bg-sunken" />
                 </tr>
               );
             })}

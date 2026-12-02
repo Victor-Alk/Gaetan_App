@@ -8,6 +8,9 @@ import { DEFAULT_COMMODITIES, dealFolderName, storedFilename, subfolderFor } fro
 import type { DocumentStage, DocumentStatus, DocumentType } from '../domain/enums';
 import { blankRow } from '../domain/fields';
 import { emptyDb, type Company, type Db, type RowOf, type VersionedTable } from '../domain/schemas';
+import { claimTotals } from '../engine/expenses';
+import { addDemoFinance } from './seedFinance';
+import { addDemoStock } from './seedStock';
 import { containerCheckDigit } from '../engine/identifiers';
 import { defaultSettings, settingsToRows } from '../settings';
 import { TradeStore, type NewRow } from '../store/store';
@@ -46,6 +49,7 @@ export function buildDemoDb(today: string): Db {
   const settings = defaultSettings(today);
   settings.reference_prefix = DEMO_PREFIX;
   settings.manager_name = 'Manager (Demo)';
+  settings.expenses = { ...settings.expenses, manager_email: 'manager@example.com', manager_language: 'fr', claim_currency: 'EUR' };
   settings.company = {
     name: 'Demo Trading Desk SARL (Demo)',
     address: 'Plateau, Abidjan (demo address)',
@@ -560,8 +564,8 @@ export function buildDemoDb(today: string): Db {
 
   // ================================================================ Exchange rates
   at(-30);
-  add('fxRates', { rate_date: T(-30), from_currency: 'XOF', to_currency: 'EUR', rate: 1 / 655.957, source: 'Fixed parity set by the BCEAO: 1 EUR = 655.957 XOF', notes: 'Official fixed rate' });
-  add('fxRates', { rate_date: T(-1), from_currency: 'EUR', to_currency: 'USD', rate: 1.08, source: 'DEMO rate — illustrative only, not market data', notes: 'Replace with the rate your bank applied' });
+  add('fxRates', { rate_date: T(-30), from_currency: 'XOF', to_currency: 'EUR', rate: 1 / 655.957, source: 'Parité fixe BCEAO : 1 EUR = 655,957 XOF', notes: 'Taux officiel fixe' });
+  add('fxRates', { rate_date: T(-1), from_currency: 'EUR', to_currency: 'USD', rate: 1.08, source: 'Taux de démonstration, à titre d’exemple (pas un taux de marché)', notes: 'Remplacez-le par le taux appliqué par votre banque' });
 
   // ================================================================ Inbox: documents waiting for review
   at(0);
@@ -650,18 +654,81 @@ export function buildDemoDb(today: string): Db {
     review_status: 'pending',
   });
 
+  // ================================================================ Price quotes (fictional)
+  // Purchase offers from suppliers, bids from customers and freight rates over the last weeks.
+  const quote = (n: number, values: Partial<RowOf<'quotes'>>) => {
+    at(n);
+    return add('quotes', { direction: 'received', status: 'open', quote_date: T(n), channel: 'whatsapp', ...values });
+  };
+  const rcnBuy = { side: 'buy' as const, commodity_id: RCN, product_description: "Raw cashew nuts, Côte d'Ivoire origin", origin: "Côte d'Ivoire", currency: 'USD', price_unit: 'MT', incoterm: 'FOB', place: 'Abidjan' };
+  const rcnSell = { side: 'sell' as const, commodity_id: RCN, product_description: "Raw cashew nuts, Côte d'Ivoire origin", origin: "Côte d'Ivoire", currency: 'USD', price_unit: 'MT', incoterm: 'CFR' };
+  quote(-41, { ...rcnBuy, company_id: S1.company_id, contact_id: kAwa.contact_id, price: 1150, quality: 'KOR 47; nut count 190', quantity: 300, quantity_unit: 'MT', valid_until: T(-38), status: 'accepted', deal_id: d1.deal_id });
+  quote(-34, { ...rcnBuy, company_id: S2.company_id, contact_id: kYao.contact_id, price: 1165, quality: 'KOR 46.5', quantity: 500, quantity_unit: 'MT', valid_until: T(-31), status: 'declined' });
+  quote(-27, { ...rcnBuy, company_id: S1.company_id, contact_id: kAwa.contact_id, price: 1185, quality: 'KOR 47; nut count 188', quantity: 400, quantity_unit: 'MT', valid_until: T(-24) });
+  quote(-19, { ...rcnBuy, company_id: S2.company_id, contact_id: kYao.contact_id, price: 1190, quality: 'KOR 47', quantity: 300, quantity_unit: 'MT', valid_until: T(-15) });
+  quote(-12, { ...rcnBuy, company_id: S1.company_id, contact_id: kAwa.contact_id, price: 1215, quality: 'KOR 47.5; nut count 185', quantity: 400, quantity_unit: 'MT', valid_until: T(-8) });
+  quote(-4, { ...rcnBuy, company_id: S2.company_id, contact_id: kYao.contact_id, price: 1225, quality: 'KOR 47', quantity: 250, quantity_unit: 'MT', valid_until: T(3), shipment_period: 'January' });
+  quote(-1, { ...rcnBuy, company_id: S1.company_id, contact_id: kAwa.contact_id, price: 1240, quality: 'KOR 48; nut count 182', quantity: 300, quantity_unit: 'MT', valid_until: T(1), shipment_period: 'January', source_text: "Bonjour Gaetan, on peut faire 300 MT RCN KOR 48, NC 182, à 1 240 USD/MT FOB Abidjan, embarquement janvier. Offre valable jusqu'à demain. Awa" });
+  quote(-38, { ...rcnSell, company_id: C1.company_id, contact_id: kLinh.contact_id, place: 'Ho Chi Minh City', destination: 'Ho Chi Minh City', price: 1330, quantity: 1000, quantity_unit: 'MT', valid_until: T(-35), status: 'accepted', deal_id: d5.deal_id, channel: 'email' });
+  quote(-30, { ...rcnSell, company_id: C2.company_id, contact_id: kRavi.contact_id, place: 'Tuticorin', destination: 'Tuticorin', price: 1335, quantity: 250, quantity_unit: 'MT', valid_until: T(-28) });
+  quote(-21, { ...rcnSell, company_id: C1.company_id, contact_id: kLinh.contact_id, place: 'Ho Chi Minh City', destination: 'Ho Chi Minh City', price: 1360, quantity: 500, quantity_unit: 'MT', valid_until: T(-18), channel: 'email' });
+  quote(-9, { ...rcnSell, company_id: C5.company_id, contact_id: kSuresh.contact_id, place: 'Cochin', destination: 'Cochin', price: 1375, quantity: 300, quantity_unit: 'MT', valid_until: T(-5) });
+  quote(-3, { ...rcnSell, company_id: C1.company_id, contact_id: kLinh.contact_id, place: 'Ho Chi Minh City', destination: 'Ho Chi Minh City', price: 1395, quantity: 500, quantity_unit: 'MT', valid_until: T(4), shipment_period: 'January', channel: 'email' });
+  quote(-2, { ...rcnSell, company_id: C2.company_id, contact_id: kRavi.contact_id, place: 'Tuticorin', destination: 'Tuticorin', price: 1380, quantity: 250, quantity_unit: 'MT', valid_until: T(5) });
+  quote(-16, { side: 'buy', commodity_id: KER, product_description: 'Cashew kernels W320', origin: "Côte d'Ivoire", company_id: S3.company_id, price: 6.9, currency: 'EUR', price_unit: 'kg', incoterm: 'FCA', place: 'Abidjan', quality: 'W320', quantity: 16, quantity_unit: 'MT', valid_until: T(-9) });
+  quote(-5, { side: 'buy', commodity_id: KER, product_description: 'Cashew kernels W320', origin: "Côte d'Ivoire", company_id: S3.company_id, contact_id: kMariam.contact_id, price: 7.05, currency: 'EUR', price_unit: 'kg', incoterm: 'FCA', place: 'Abidjan', quality: 'W320', quantity: 16, quantity_unit: 'MT', valid_until: T(9) });
+  quote(-6, { side: 'sell', commodity_id: KER, product_description: 'Cashew kernels W320', company_id: C3.company_id, contact_id: kAnna.contact_id, price: 3.55, currency: 'USD', price_unit: 'lb', incoterm: 'CIF', place: 'Hamburg', destination: 'Hamburg', quality: 'W320', quantity: 16, quantity_unit: 'MT', valid_until: T(8), channel: 'email' });
+  quote(-8, { side: 'sell', commodity_id: CNSL, product_description: 'Cashew nut shell liquid', company_id: C4.company_id, contact_id: kPieter.contact_id, price: 560, currency: 'USD', price_unit: 'MT', incoterm: 'CIF', place: 'Rotterdam', destination: 'Rotterdam', quantity: 60, quantity_unit: 'MT', valid_until: T(6), channel: 'email' });
+  const freight = { side: 'freight' as const, currency: 'USD', place: 'Abidjan', channel: 'email' as const };
+  quote(-24, { ...freight, company_id: F1.company_id, contact_id: kJean.contact_id, destination: 'Ho Chi Minh City', price: 1800, price_unit: '40ft', valid_until: T(-1) });
+  quote(-6, { ...freight, company_id: F1.company_id, contact_id: kJean.contact_id, destination: 'Ho Chi Minh City', price: 1850, price_unit: '40ft', valid_until: T(24) });
+  quote(-5, { ...freight, company_id: F2.company_id, destination: 'Ho Chi Minh City', price: 1920, price_unit: '40ft', valid_until: T(25) });
+  quote(-5, { ...freight, company_id: F1.company_id, contact_id: kJean.contact_id, destination: 'Tuticorin', price: 1700, price_unit: '40ft', valid_until: T(25) });
+
+  // ================================================================ Business expenses (fictional)
+  const expense = (n: number, values: Partial<RowOf<'expenses'>>) => {
+    at(n);
+    return add('expenses', { expense_date: T(n), status: 'to_claim', filled_by: 'manual', ...values });
+  };
+  // A request sent three weeks ago, not reimbursed yet: TradeDesk asks about it.
+  at(-22);
+  const nf1 = add('expenseClaims', { claim_reference: `NF-${year}-001`, recipient_name: 'Manager (Demo)', recipient_email: 'manager@example.com', currency: 'EUR', total_amount: null, prepared_date: T(-22), sent_date: T(-22), status: 'sent' });
+  expense(-35, { vendor: 'Hôtel Les Palmiers San Pedro (Demo)', description: 'Visite des entrepôts, 2 nuits', category: 'lodging', amount: 140000, currency: 'XOF', vat_amount: 21356, paid_with: 'personal_card', place: 'San Pedro', status: 'claimed', claim_id: nf1.claim_id, receipt_filename: 'hotel-san-pedro.pdf' });
+  expense(-35, { vendor: 'Station Petroci Yamoussoukro (Demo)', description: 'Carburant Abidjan – San Pedro', category: 'fuel', amount: 65000, currency: 'XOF', paid_with: 'cash', place: 'Yamoussoukro', status: 'claimed', claim_id: nf1.claim_id });
+  expense(-34, { vendor: 'Maquis Le Débarcadère (Demo)', description: 'Déjeuner avec le magasinier', category: 'meals', amount: 18500, currency: 'XOF', paid_with: 'cash', place: 'San Pedro', status: 'claimed', claim_id: nf1.claim_id });
+  expense(-28, { vendor: 'Air Côte Demo', description: 'Vol Abidjan – Korhogo aller-retour', category: 'travel', amount: 415000, currency: 'XOF', paid_with: 'personal_card', status: 'claimed', claim_id: nf1.claim_id, deal_id: d1.deal_id, receipt_filename: 'billet-korhogo.pdf' });
+  expense(-27, { vendor: 'Laboratoire Lagune Analyses (Demo)', description: 'Test KOR sur échantillons Savane Agro', category: 'samples', amount: 45000, currency: 'XOF', paid_with: 'mobile_money', place: 'Abidjan', status: 'claimed', claim_id: nf1.claim_id, deal_id: d1.deal_id });
+  // Reimbursed earlier.
+  at(-60);
+  const nf0 = add('expenseClaims', { claim_reference: `NF-${year}-000`, recipient_name: 'Manager (Demo)', recipient_email: 'manager@example.com', currency: 'EUR', total_amount: null, prepared_date: T(-60), sent_date: T(-60), status: 'reimbursed', reimbursed_amount: null, reimbursed_date: T(-49) });
+  expense(-66, { vendor: 'Restaurant La Terrasse (Demo)', description: 'Dîner avec Mekong Cashew (Linh Nguyen)', category: 'entertainment', amount: 85000, currency: 'XOF', paid_with: 'personal_card', place: 'Abidjan', status: 'reimbursed', claim_id: nf0.claim_id, reimbursed_date: T(-49) });
+  expense(-63, { vendor: 'Taxi Yango (Demo)', description: 'Courses Plateau – port', category: 'local_transport', amount: 54400, currency: 'XOF', paid_with: 'mobile_money', place: 'Abidjan', status: 'reimbursed', claim_id: nf0.claim_id, reimbursed_date: T(-49) });
+  // Not claimed yet (the oldest is over two weeks old: TradeDesk reminds you to send them).
+  expense(-17, { vendor: 'Hôtel du Nord Korhogo (Demo)', description: 'Visite Savane Agro, 1 nuit', category: 'lodging', amount: 55000, currency: 'XOF', paid_with: 'cash', place: 'Korhogo', receipt_filename: 'hotel-korhogo.jpg' });
+  expense(-9, { vendor: 'Orange CI (Demo)', description: 'Forfait internet mobile décembre', category: 'telecom', amount: 20000, currency: 'XOF', paid_with: 'mobile_money' });
+  expense(-6, { vendor: 'Café du Port (Demo)', description: 'Réunion transitaire Ebrié Logistics', category: 'meals', amount: 12000, currency: 'XOF', paid_with: 'cash', place: 'Abidjan', deal_id: d2.deal_id });
+  expense(-3, { vendor: 'Visa Demo Services', description: 'Visa pour la visite client à Hô Chi Minh-Ville', category: 'fees', amount: 95, currency: 'EUR', paid_with: 'personal_card' });
+  // Request totals computed the same way as the app does (XOF → EUR at the fixed BCEAO parity).
+  for (const c of [nf0, nf1]) {
+    const total = claimTotals(store.list('expenses').filter((x) => x.claim_id === c.claim_id), 'EUR', store.list('fxRates')).total;
+    upd('expenseClaims', c.claim_id, c.status === 'reimbursed' ? { total_amount: total, reimbursed_amount: total } : { total_amount: total }, 'system');
+  }
+
   // ================================================================ Tasks you created yourself
   at(-1);
   add('tasks', { task_type: 'other', description: 'Ask Savane Agro Collect for new-crop quality samples (KOR and nut count)', creation_date: T(-1), due_date: T(2), priority: 'normal', status: 'open', source: 'user', related_company_id: S1.company_id, contact_id: kAwa.contact_id });
   add('tasks', { task_type: 'internal', description: 'Renew cargo insurance open cover with the broker', creation_date: T(-10), due_date: T(9), priority: 'low', status: 'open', source: 'user' });
-  void kMariam;
-  void kPieter;
 
   // A recent spreadsheet edit, to show provenance in the activity log.
   at(0);
   store.update('shipments', s1.shipment_id, { last_update: T(0) }, { actor: 'sheet_edit', source: 'Google Sheets (demo)' });
 
-  return store.getDb();
+  const db = store.getDb();
+  // Warehouse lots (seedStock.ts): written straight into the tables, without activity-log entries.
+  addDemoStock(db, today, (prefix) => store.newId(prefix));
+  // Bank lines, drawings and market reference prices (seedFinance.ts), same way.
+  addDemoFinance(db, today, (prefix) => store.newId(prefix));
+  return db;
 }
 
 function shortName(commodityId: string | null): string | null {

@@ -40,10 +40,10 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
                   onClick={() => onSheet(i)}
                   className={cx(
                     'flex min-w-0 items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-left transition-colors sm:min-w-[200px]',
-                    on ? 'bg-surface shadow-[0_0_0_2px_var(--color-accent)]' : 'bg-surface/60 shadow-[0_0_0_1px_rgba(19,38,42,0.08)] hover:bg-surface',
+                    on ? 'bg-surface shadow-[0_0_0_2px_var(--color-accent)]' : 'bg-surface/60 ring-1 ring-line hover:bg-surface',
                   )}
                 >
-                  <span aria-hidden className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full', on ? 'bg-accent text-white' : 'ring-1 ring-inset ring-line-strong')}>
+                  <span aria-hidden className={cx('inline-flex size-[18px] shrink-0 items-center justify-center rounded-full', on ? 'bg-accent text-on-solid' : 'ring-1 ring-inset ring-line-strong')}>
                     {on ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0">
@@ -69,7 +69,7 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
         }
       >
         {rows.length ? (
-          <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+          <div className="scroll-thin overflow-x-auto rounded-[var(--radius-card)] panel">
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="text-[11.5px] text-faint">
@@ -100,7 +100,7 @@ export function SheetStep({ table, sheetIndex, headerRow, detection, onSheet, on
                             onHeader(i);
                           }}
                           aria-label={t(`Row ${i + 1} holds the headings`, `La ligne ${i + 1} contient les intitulés`)}
-                          className={cx('inline-flex h-6 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] font-tabular', isHeader ? 'bg-accent font-semibold text-white' : 'text-muted ring-1 ring-inset ring-line hover:ring-accent')}
+                          className={cx('inline-flex h-6 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] font-tabular', isHeader ? 'bg-accent font-semibold text-on-solid' : 'text-muted ring-1 ring-inset ring-line hover:ring-accent')}
                         >
                           {i + 1}
                         </button>

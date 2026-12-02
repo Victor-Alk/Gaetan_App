@@ -184,12 +184,26 @@ describe('Sheets workbook', () => {
     ss.titles = ss.titles.filter((t) => t.title !== 'Costs');
     ss.header.Deals = ss.header.Deals.filter((c) => c !== 'notes');
     ss.header.Payments = [];
-    const check = await ensureHeaders(client, wb.spreadsheetId);
+    const check = await ensureHeaders(client, wb.spreadsheetId, { addMissingColumns: false });
     expect(check.missingSheets).toEqual(['Costs']);
     expect(check.addedSheets).toEqual(['Costs']);
     expect(check.missingColumns).toEqual([{ sheet: 'Deals', columns: ['notes'] }]);
     expect(check.emptySheets.sort()).toEqual(['Costs', 'Payments']);
     expect(check.ok).toBe(false);
     expect(ss.titles.some((t) => t.title === 'Costs')).toBe(true);
+  });
+
+  it('appends the columns added in a newer version at the end of the header row', async () => {
+    const { g, client } = setup();
+    const tree = await ensureFolderTree(client);
+    const wb = await createWorkbook(client, tree);
+    const ss = g.sheets.get(wb.spreadsheetId)!;
+    ss.header.Companies = ss.header.Companies.filter((c) => c !== 'photo_id' && c !== 'photo_drive_id');
+    const before = [...ss.header.Companies];
+    const check = await ensureHeaders(client, wb.spreadsheetId);
+    expect(check.missingColumns).toEqual([]);
+    expect(check.appendedColumnsIn).toEqual(['Companies']);
+    expect(ss.header.Companies).toEqual([...before, 'photo_id', 'photo_drive_id']);
+    expect(check.ok).toBe(true);
   });
 });

@@ -49,7 +49,7 @@ import {
 } from './views';
 
 const PRESET_FACTOR: Record<WidthPreset, number> = { narrow: 0.82, normal: 1, wide: 1.3 };
-const SURFACE = 'rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]';
+const SURFACE = 'rounded-[var(--radius-card)] panel';
 
 /** A saved-view chip: quiet text, soft accent when chosen. */
 function ViewChip({ active, onClick, children, count, countTone, onRemove, removeLabel }: { active?: boolean; onClick: () => void; children: ReactNode; count?: number; countTone?: 'alert'; onRemove?: () => void; removeLabel?: string }) {
@@ -362,7 +362,7 @@ export function DealsOverview() {
               {popoverCount ? <span className="font-tabular">{popoverCount}</span> : null}
             </button>
             {filterOpen ? (
-              <div role="dialog" aria-label={t('Filter the deals', 'Filtrer les affaires')} className="absolute right-0 z-40 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_12px_32px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)] sm:left-0 sm:right-auto">
+              <div role="dialog" aria-label={t('Filter the deals', 'Filtrer les affaires')} className="absolute right-0 z-40 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-[var(--radius-card)] bg-surface p-4 shadow-2xl shadow-black/40 ring-1 ring-line-strong sm:left-0 sm:right-auto">
                 <div className="flex flex-col gap-3">
                   <FilterSelect label={t('Commodity', 'Marchandise')} allLabel={t('All', 'Toutes')} value={filters.commodity} onChange={(v) => set({ commodity: v })} options={commodityOptions} />
                   <FilterSelect label={t('Stage', 'Étape')} allLabel={t('All', 'Toutes')} value={filters.stage} onChange={(v) => set({ stage: v as Stage | null })} options={stageOptions} />
@@ -401,7 +401,7 @@ export function DealsOverview() {
                   <Columns3 size={14} /> {t('Columns', 'Colonnes')}
                 </button>
                 {colMenu ? (
-                  <div className="absolute right-0 z-40 mt-2 w-72 rounded-[var(--radius-card)] bg-surface p-3 shadow-[0_12px_32px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)]">
+                  <div className="absolute right-0 z-40 mt-2 w-72 rounded-[var(--radius-card)] bg-surface p-3 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
                     <div className="mb-1.5 px-1 text-[12.5px] font-medium text-muted">{t('Columns shown', 'Colonnes affichées')}</div>
                     <div className="scroll-thin max-h-72 overflow-y-auto">
                       {DEAL_COLUMNS.filter((c) => !c.fixed).map((c) => (

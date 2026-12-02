@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDemoDb } from '@/lib/demo/seed';
 import { buildIndex } from '@/lib/engine/dbIndex';
 import { dealFinance, positionBook, totalInBase } from '@/lib/engine/finance';
+import { termsSignature } from '@/lib/engine/consistency';
 
 const TODAY = '2026-12-01';
 const index = buildIndex(buildDemoDb(TODAY));
@@ -50,5 +51,16 @@ describe('finance', () => {
   it('shows the 150 MT RCN bought for stock as a long position', () => {
     const rcn = positionBook(index).find((p) => p.commodity_id === 'CY-RCN' && p.unit === 'MT')!;
     expect(rcn.openSigned).toBe(150);
+  });
+});
+
+
+describe('payment terms comparison', () => {
+  it('reads the same terms written in French and English as equal', () => {
+    expect(termsSignature('30% advance, balance CAD').key).toBe(termsSignature('30 % avance, solde contre documents').key);
+    expect(termsSignature('CAD').key).toBe('100:CAD');
+  });
+  it('tells 100 % CAD from 98 % CAD', () => {
+    expect(termsSignature('100% CAD').key).not.toBe(termsSignature('98% CAD, 2% after landing').key);
   });
 });

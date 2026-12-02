@@ -36,15 +36,15 @@ export function SaveBar({ dirty, onSave, onReset, error, saveLabel }: { dirty: b
       </div>
     );
   return (
-    <div className="sticky bottom-[72px] z-20 flex flex-wrap items-center justify-end gap-2 rounded-[var(--radius-card)] bg-ink px-4 py-2.5 text-white shadow-[0_8px_24px_rgba(19,38,42,0.22)] lg:bottom-4">
-      <span className={cx('mr-auto text-[13px]', error ? 'text-[#f4b4a9]' : 'text-white/80')}>{error ?? t('Unsaved changes', 'Modifications non enregistrées')}</span>
-      <button type="button" onClick={onReset} disabled={!dirty} className="h-8 rounded-[var(--radius-control)] px-3 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-40">
+    <div className="sticky bottom-[72px] z-20 flex flex-wrap items-center justify-end gap-2 rounded-[var(--radius-card)] bg-ink px-4 py-2.5 text-canvas shadow-xl shadow-black/40 lg:bottom-4">
+      <span className={cx('mr-auto text-[13px]', error ? 'text-alert' : 'text-canvas/80')}>{error ?? t('Unsaved changes', 'Modifications non enregistrées')}</span>
+      <button type="button" onClick={onReset} disabled={!dirty} className="h-8 rounded-[var(--radius-control)] px-3 text-[13px] font-medium text-canvas/80 hover:bg-canvas/10 hover:text-on-solid disabled:opacity-40">
         {t('Discard', 'Annuler')}
       </button>
       <button
         type="button"
         disabled={!dirty || !!error}
-        className="h-8 rounded-[var(--radius-control)] bg-white px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-45"
+        className="h-8 rounded-[var(--radius-control)] bg-canvas px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-45"
         onClick={() => {
           onSave();
           toast(t('Settings saved.', 'Paramètres enregistrés.'));
@@ -67,7 +67,7 @@ export function Section({ title, description, children, action, bare }: { title:
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </header>
-      {bare ? children : <div className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">{children}</div>}
+      {bare ? children : <div className="rounded-[var(--radius-card)] bg-surface p-5 panel">{children}</div>}
     </section>
   );
 }

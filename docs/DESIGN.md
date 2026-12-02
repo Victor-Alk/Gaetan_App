@@ -1,85 +1,82 @@
-# TradeDesk design guide — "calm, clear, alive"
+# TradeDesk design guide — "Nuit au port"
 
-TradeDesk is used every day by one trader moving cashew and CNSL from West Africa to Asia and Europe.
-The screen's job: **who do I contact today, and where does each deal stand**. Every screen answers that
-with as little reading as possible.
+Version 0.3 (round 3). TradeDesk is used every day by one trader moving cashew and CNSL from West
+Africa to Asia and Europe. The screen's job: **who do I contact today, where does each deal and ship
+stand, and what is the market doing**.
+
+The look takes after modern trading platforms (dark, translucent, light large type, one gradient
+accent) while keeping what made round 2 readable: one focal point per screen, colour for state,
+partners recognisable at a glance.
 
 ## Principles
 
-1. **One focal point per screen.** Decide what the trader must see first; give it size and space;
-   everything else is quieter.
-2. **Colour only for state.** Green done, blue in progress, amber waiting, red needs attention, grey not
-   applicable. Everything else is ink and grey. No decorative colour, no gradients.
-3. **Spacing instead of boxes.** Regions are separated by space and a heading (`Section`), not by a
-   bordered card. Use `Card` only for something you act on as a group (a list of follow-ups, a form).
-4. **Say it once.** A company, a reference or a date appears once per row. No repeated chips.
-5. **The voyage rail is the signature.** A deal is a route of seven stations (contract → booking →
-   vessel → drafts → approval → originals → payment). Use `JourneyRail` wherever a deal's status is shown,
-   instead of seven pills. Only one other piece of state text sits next to it: the most urgent thing.
-6. **Plain French first.** Sentence case, verbs, no jargon without a "?" explanation, no ALL CAPS labels,
-   no strings like "A · B · C" (use layout: two lines, or a comma), no "→" appended to links.
-7. **Calm motion.** One moment per screen at most (the rail fills once on load; a done follow-up slides
-   away). Motion answers an action. `prefers-reduced-motion` is respected globally.
+1. **Night-blue ground, panels that float.** Dark by default ("Nuit"); a light theme ("Jour") swaps
+   the same tokens (`<html data-theme="light">`, toggle in the top bar). Never hard-code a colour:
+   use the tokens below, so both themes work.
+2. **One gradient, used sparingly.** The lagoon gradient (teal → periwinkle, `bg-lagoon`,
+   `text-lagoon`, `ring-lagoon`) marks the primary action of a screen, the active place in the
+   sidebar and at most one highlighted figure. Everything else is ink, grey and state colours.
+3. **Colour means state.** Green done, blue in progress, amber waiting, red needs attention, grey
+   not applicable. Amber is also the colour of ships at sea on maps.
+4. **People and companies have faces.** Use `<Avatar>` (photo or logo if added, else initials on a
+   stable tint) wherever a partner is named in a list or header. A red ring = something overdue
+   with them, amber = due today. Companies are rounded squares, people are circles.
+5. **WhatsApp first.** Tapping a phone number opens WhatsApp (`<ContactActions>`), calling and
+   e-mail stay as quieter icons. Prepared messages can be opened in WhatsApp or the mail program;
+   TradeDesk never sends anything itself.
+6. **Large and light, small and clear.** Display and page titles are set light (300) and large with
+   tight tracking; body text 14 px regular; numbers always tabular.
+7. **Say it once, in plain French.** Sentence case, verbs, no ALL CAPS, no "A · B · C" strings, no
+   "→" on links. A company, reference or date appears once per row.
+8. **Calm motion.** One entrance per screen at most (`animate-rise` on the header), the voyage rail
+   fills once, a done follow-up slides away. `prefers-reduced-motion` is respected.
 
 ## Tokens (src/app/globals.css)
 
-| Token | Value | Use |
-|---|---|---|
-| `canvas` | #EEF1F0 chart paper | page background |
-| `surface` | #FFFFFF | cards, inputs, tables |
-| `sunken` | #E6EAE8 | segmented controls, quiet fills |
-| `ink` / `ink-2` | #13262A / #34484B | text |
-| `muted` / `faint` | #5F716D / #93A29E | secondary text, disabled |
-| `sidebar` | #0F2629 harbour | sidebar |
-| `accent` | #17695E lagoon | primary actions, links, active tab |
-| `ok` / `wait` / `alert` / `info` / `na` | #2E7A50 / #A86B12 / #BF3B2B / #2C6797 / #8A9692 | states (each has a `-soft` background) |
+| Token | Nuit (dark) | Jour (light) | Use |
+|---|---|---|---|
+| `canvas` | #070B13 | #F3F5F8 | page (with `canvas-glow` behind the work area) |
+| `surface` | #0D1320 | #FFFFFF | panels (`panel` utility adds edge and shadow) |
+| `raised` | #121A2A | #FFFFFF | hover, selected segment, popovers |
+| `sunken` | #0A0F19 | #EAEEF3 | inputs, segmented controls |
+| `line` / `line-strong` | slate 12% / 24% | slate 8% / 16% | hairlines |
+| `ink` / `ink-2` / `muted` / `faint` | #E7EDF5 … #58657C | #0E1726 … #94A3B8 | text |
+| `accent` / `accent-2` | #5EE6D0 / #93B4FF | #0C8A7C / #4A73E8 | lagoon gradient ends, links |
+| `on-solid` | #04141A | #FFFFFF | text on any saturated fill |
+| `ok` `wait` `alert` `info` `na` (+ `-soft`) | | | states |
+| `tint-*` (8) | | | avatar backgrounds |
+| `map-sea` `map-land` `map-coast` `ship` | | | maps |
 
-Radii: `--radius-card` 12 px for surfaces, `--radius-control` 8 px for buttons/inputs, full for pills.
-Shadows: hairline ring + 1–2 px soft shadow on cards only.
+Utilities: `panel`, `glass` (top bar, phone bar), `bg-lagoon`, `text-lagoon`, `ring-lagoon`,
+`canvas-glow`. Radii: cards 18 px (`--radius-card`), controls 12 px, buttons and pills fully round.
+Type: Geist (UI) and Geist Mono (container and IMO numbers only).
 
-## Type (IBM Plex Sans; Plex Mono only for codes read character by character: container, IMO)
+## Components
 
-| Role | Class | Size |
-|---|---|---|
-| Display (one per screen at most) | `text-display font-semibold` | 28/35 |
-| Page title | `text-title font-semibold` (PageHeader) | 21/28 |
-| Section heading | `text-heading font-semibold` (Section) | 15.7/22 |
-| Body | default | 14/21 |
-| Secondary | `text-[13px] text-muted` | 13 |
-| Caption | `text-[12px] text-muted` | 12 |
-
-Numbers always tabular (`font-tabular`, already the body default). Line length ≤ 75 characters for prose.
-
-## Components (src/components/ui/ui.tsx)
-
-- `JourneyRail({ tracks, size: 'sm'|'md'|'lg', animate })` — sm in rows, md in cards, lg (with station
-  labels) in the deal header. `worstTrack(tracks)` gives the one state to name next to it.
-- `Section({ title, description, action })` — titled region, no box.
-- `Figure({ value, label, tone, href, hint })` — a headline number set on the page (max 3–4 per screen).
-- `Card` — surface for interactive groups. `PageHeader`, `Tabs`, `Segmented`, `Badge` (rounded-full,
-  soft background, no ring), `Notice`, `EmptyState` (always one clear next step), `DetailList`.
-- **Task row pattern** — line 1: verb + who ("Relancer Ebrié Logistics"); line 2: what and why, short
-  ("Réservation DEMO-2026-0034, demandée il y a 4 jours"); right: one primary action (Message) and a
-  quiet "Fait"; overflow menu for Reporter / Annuler. Overdue = red dot + "en retard de 4 j" in red on
-  line 2, nothing else red.
+- `src/components/ui/ui.tsx`: `Button` (primary = lagoon gradient, one per screen), `ButtonLink`,
+  `PageHeader` (light title), `Section` (titled region, no box), `Card` (panel), `Figure` (headline
+  number on a panel, optional `spark` values, `highlight` for the one gradient figure), `Sparkline`,
+  `Delta` (▲/▼ % change, `lowerIsBetter` for purchase prices), `Badge`, `Tabs`, `Segmented`,
+  `Notice`, `EmptyState`, `DetailList`, `JourneyRail`.
+- `src/components/ui/Avatar.tsx`: `Avatar`, `AvatarPair`, `usePhoto`.
+- `src/components/shared/ContactActions.tsx`: WhatsApp pill + call + e-mail; `useReach`.
 - Section tabs come from the shell (`src/components/shell/nav.ts`); pages do not repeat them.
 
 ## Layouts
 
-- **Aujourd'hui**: greeting and date; a one-sentence briefing written from the data; 3–4 `Figure`s;
-  "À faire maintenant" grouped by counterparty (left, wide); "En mer" voyage strip with the compact map
-  and the next arrivals (right); "Ce qui a changé" as a short timeline below.
-- **Affaires**: rows = reference + counterparties (2 lines) · product and quantity · `JourneyRail sm` ·
-  the one thing that matters now. Kanban/calendar/archive remain as views. No seven pill columns by
-  default (they stay available in the "Détaillé" view and column picker).
-- **Affaire (deal page)**: header = reference, counterparties, product; `JourneyRail lg`; a "Prochaine
-  action" card. Five tabs: Vue d'ensemble · Contrats et réservation · Expédition et documents · Argent ·
-  Historique.
-- **Phone**: one column; follow-ups as large cards with Message / Fait; bottom bar Aujourd'hui · Affaires
-  · Ajouter · Navires · Plus; 44 px touch targets.
+- **Aujourd'hui**: greeting and one sentence; "À contacter aujourd'hui" avatars; four figures (overdue
+  follow-ups, ships at sea, best purchase offer and best selling price from his own quotes, with
+  trend lines); a bank-line alert when one nears its limit; follow-ups grouped by partner (left);
+  map, quotes about to expire and documents to check (right).
+- **Lists**: a panel with rows separated by hairlines; avatar + name on the left, the one thing that
+  matters on the right. Tables keep tabular numbers right-aligned.
+- **Record pages** (deal, company): header with avatar(s), the voyage rail for deals, a "next
+  action" panel, then tabs.
+- **Phone**: one column, follow-ups as cards (swipe to mark done), glass bottom bar, 44 px targets.
 
 ## Don't
 
-ALL-CAPS eyebrows · middle-dot meta strings · monospace for references · seven coloured pills in a row ·
-nested cards · borders on every region · more than one accent colour · icons in every heading ·
-decorative illustrations · gradients · scattered animations.
+Hard-coded hex colours or `text-white` (use tokens: `text-on-solid`, `text-canvas` on `bg-ink`) ·
+more than one gradient element per screen region · ALL-CAPS labels · middle-dot meta strings ·
+monospace for references · seven coloured pills in a row · nested panels · decorative illustrations ·
+scattered animations.

@@ -350,11 +350,11 @@ function ChoiceCard({ selected, onSelect, title, hint, radio }: { selected: bool
       onClick={onSelect}
       className={cx(
         'flex min-h-[60px] w-full items-center gap-3.5 rounded-[var(--radius-card)] bg-surface px-4 py-3.5 text-left transition-shadow',
-        selected ? 'shadow-[0_0_0_2px_var(--color-accent)]' : 'shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.08)] hover:shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.2)]',
+        selected ? 'shadow-[0_0_0_2px_var(--color-accent)]' : 'panel hover:ring-1 ring-line-strong',
       )}
     >
-      <span aria-hidden className={cx('inline-flex size-5 shrink-0 items-center justify-center border-[1.5px] transition-colors', radio ? 'rounded-full' : 'rounded-[5px]', selected ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface')}>
-        {selected ? radio ? <span className="size-1.5 rounded-full bg-white" /> : <Check size={13} strokeWidth={3} /> : null}
+      <span aria-hidden className={cx('inline-flex size-5 shrink-0 items-center justify-center border-[1.5px] transition-colors', radio ? 'rounded-full' : 'rounded-[5px]', selected ? 'border-accent bg-accent text-on-solid' : 'border-line-strong bg-surface')}>
+        {selected ? radio ? <span className="size-1.5 rounded-full bg-on-solid" /> : <Check size={13} strokeWidth={3} /> : null}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-medium text-ink">{title}</span>
@@ -371,7 +371,7 @@ function StartCard({ icon, title, hint, onClick, quiet }: { icon: ReactNode; tit
       onClick={onClick}
       className={cx(
         'group flex min-h-[72px] w-full items-center gap-4 rounded-[var(--radius-card)] px-4 py-4 text-left transition-shadow sm:px-5',
-        quiet ? 'bg-transparent ring-1 ring-inset ring-line-strong hover:bg-surface' : 'bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.08)] hover:shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1.5px_var(--color-accent)]',
+        quiet ? 'bg-transparent ring-1 ring-inset ring-line-strong hover:bg-surface' : 'panel hover:ring-lagoon',
       )}
     >
       <span aria-hidden className={cx('inline-flex size-10 shrink-0 items-center justify-center rounded-full', quiet ? 'bg-sunken text-muted' : 'bg-accent-soft text-accent')}>

@@ -6,7 +6,7 @@
  * On a phone the row becomes a card with 44 px buttons; on touch screens a swipe left marks it
  * done and a swipe right prepares the message (the buttons stay as the accessible way).
  */
-import { Check, Mail, MoreHorizontal, RotateCcw } from 'lucide-react';
+import { Check, Mail, MoreHorizontal, Receipt, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { cancelTask, completeTask, reopenTask, snoozeOptions, snoozeTask } from '@/lib/actions/tasks';
@@ -111,7 +111,7 @@ export function whenText(task: Task, today: string, lang: Lang): { text: string;
 }
 
 /** Row action button: 44 px on a phone, compact from `sm` up. */
-const ACT = 'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] font-medium transition-colors h-11 px-4 text-[14px] sm:h-8 sm:px-3 sm:text-[13px]';
+const ACT = 'inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors h-11 px-4 text-[14px] sm:h-8 sm:px-3 sm:text-[13px]';
 
 const WHEN_CLASS = { alert: 'font-medium text-alert', wait: 'text-wait', ok: 'text-ok', muted: 'text-muted' } as const;
 
@@ -205,7 +205,7 @@ function RowMenu({ task, why, onWhy, onCancel }: { task: Task; why: boolean; onW
       {open ? (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />
-          <div role="menu" className="absolute right-0 z-40 mt-1 w-64 rounded-[10px] bg-surface p-1.5 shadow-[0_8px_28px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.07)]">
+          <div role="menu" className="absolute right-0 z-40 mt-1 w-64 rounded-[10px] bg-surface p-1.5 shadow-2xl shadow-black/40 ring-1 ring-line-strong">
             <div className="px-2.5 pb-1 pt-1.5 text-[12px] text-muted">{t('Snooze until', 'Reporter au')}</div>
             {snoozeOptions(today, settings).map((o) => (
               <button
@@ -315,7 +315,8 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
   const explanation = explainTask(task, index, settings, today);
   const closed = closedReasonText(task, t);
   const knownKind = MESSAGE_KINDS.some((m) => m.kind === task.message_kind);
-  const canMessage = open && (!!task.related_company_id || knownKind);
+  const expenseTask = task.rule_id === 'expense_reimbursement' || task.rule_id === 'expenses_to_claim';
+  const canMessage = open && !expenseTask && (!!task.related_company_id || knownKind);
   const showCompany = variant === 'full' && !!company && !text.includes(company.company_name);
 
   const done = () => {
@@ -335,7 +336,7 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
     <li id={`task-${task.task_id}`} className={cx('relative', leaving && 'pointer-events-none animate-done')}>
       {/* What a swipe reveals (touch screens only). */}
       {dx !== 0 ? (
-        <div aria-hidden className={cx('absolute inset-0 flex items-center rounded-[var(--radius-card)] px-5 text-[14px] font-semibold text-white sm:rounded-none', dx < 0 ? 'justify-end bg-ok' : 'justify-start bg-accent')}>
+        <div aria-hidden className={cx('absolute inset-0 flex items-center rounded-[var(--radius-card)] px-5 text-[14px] font-semibold text-on-solid sm:rounded-none', dx < 0 ? 'justify-end bg-ok' : 'justify-start bg-accent')}>
           {dx < 0 ? (
             <span className="inline-flex items-center gap-1.5">
               <Check size={18} /> {t('Done', 'Fait')}
@@ -352,9 +353,9 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
         style={dx ? { transform: `translateX(${dx}px)` } : undefined}
         className={cx(
           'relative flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4',
-          highlight ? 'bg-accent-soft/60' : 'bg-surface',
-          // phone: a card of its own; wider screens: a row inside the list card
-          'rounded-[var(--radius-card)] p-4 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] sm:rounded-none sm:px-5 sm:py-3 sm:shadow-none',
+          highlight ? 'bg-accent-soft/60' : 'bg-surface sm:bg-transparent',
+          // phone: a card of its own; wider screens: a row inside the list panel
+          'rounded-[var(--radius-card)] p-4 ring-1 ring-inset ring-line sm:rounded-none sm:px-5 sm:py-3 sm:ring-0 sm:hover:bg-raised/40',
           open && 'touch-pan-y',
           !dx && 'transition-transform duration-200',
         )}
@@ -390,13 +391,19 @@ export function TaskRow({ task, variant = 'grouped', highlight = false }: { task
         <div className="flex shrink-0 items-center gap-1.5 pl-5 sm:gap-1 sm:pl-0">
           {open ? (
             <>
+              {expenseTask ? (
+                <Link href={task.rule_id === 'expense_reimbursement' ? '/expenses/?tab=claims' : '/expenses/'} className={cx(ACT, 'flex-1 bg-accent-soft text-accent hover:bg-accent/20 sm:flex-none sm:bg-transparent sm:ring-1 sm:ring-inset sm:ring-accent/35 sm:hover:bg-accent-soft')}>
+                  <Receipt size={15} />
+                  {task.rule_id === 'expense_reimbursement' ? t('Answer', 'Répondre') : t('Prepare', 'Préparer')}
+                </Link>
+              ) : null}
               {canMessage ? (
-                <button type="button" onClick={() => setCompose(true)} className={cx(ACT, 'flex-1 bg-accent-soft text-accent hover:bg-accent/15 sm:flex-none sm:bg-transparent sm:ring-1 sm:ring-inset sm:ring-accent/30 sm:hover:bg-accent-soft')}>
+                <button type="button" onClick={() => setCompose(true)} className={cx(ACT, 'flex-1 bg-accent-soft text-accent hover:bg-accent/20 sm:flex-none sm:bg-transparent sm:ring-1 sm:ring-inset sm:ring-accent/35 sm:hover:bg-accent-soft')}>
                   <Mail size={15} />
                   {t('Message', 'Message')}
                 </button>
               ) : null}
-              <button type="button" onClick={done} title={t('Mark as done', 'Marquer comme faite')} className={cx(ACT, 'flex-1 text-ink-2 ring-1 ring-inset ring-line hover:bg-sunken hover:text-ink sm:flex-none sm:px-2.5 sm:ring-0')}>
+              <button type="button" onClick={done} title={t('Mark as done', 'Marquer comme faite')} className={cx(ACT, 'flex-1 text-ink-2 ring-1 ring-inset ring-line hover:bg-raised hover:text-ink sm:flex-none sm:px-2.5 sm:ring-0')}>
                 <Check size={15} />
                 {t('Done', 'Fait')}
               </button>

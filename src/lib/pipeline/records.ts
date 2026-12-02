@@ -5,7 +5,7 @@
  * A field name may carry the id of the record it applies to: "customer_approval_date@DC-…".
  * New records that do not exist yet use "@new:<key>" (e.g. a container not yet in TradeDesk).
  */
-import type { FieldTarget } from '../domain/schemas';
+import { TABLES, type FieldTarget } from '../domain/schemas';
 import type { Booking, Contract, Db, Deal, Payment, Shipment, TableName, TradeDocument } from '../domain/schemas';
 import { columnsOf } from '../domain/fields';
 import { findPort } from '../tracking/ports';
@@ -182,29 +182,8 @@ export function latestVersions(docs: TradeDocument[]): TradeDocument[] {
 
 export function recordOf(db: Db, target: FieldTarget, id: string): Record<string, unknown> | null {
   const table = TARGET_TABLE[target];
-  const idField: Record<TableName, string> = {
-    deals: 'deal_id',
-    contracts: 'contract_id',
-    bookings: 'booking_id',
-    shipments: 'shipment_id',
-    containers: 'container_id',
-    trackingEvents: 'event_id',
-    documents: 'document_id',
-    requiredDocuments: 'required_document_id',
-    payments: 'payment_id',
-    costs: 'cost_id',
-    fxRates: 'fx_id',
-    companies: 'company_id',
-    contacts: 'contact_id',
-    tasks: 'task_id',
-    communications: 'communication_id',
-    commodities: 'commodity_id',
-    extractionReviews: 'extraction_id',
-    activityLog: 'log_id',
-    settings: 'key',
-  };
   const rows = db[table] as unknown as Record<string, unknown>[];
-  return rows.find((r) => r[idField[table]] === id) ?? null;
+  return rows.find((r) => r[TABLES[table].idField] === id) ?? null;
 }
 
 /** Deal id of any record, used to check a field still belongs to the chosen deal. */

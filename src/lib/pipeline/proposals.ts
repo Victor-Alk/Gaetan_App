@@ -276,6 +276,9 @@ export function buildProposals(p: ProposalInput): { fields: ProposedField[]; amb
       bf('number_of_containers', facts.equipment.value.count, facts.equipment);
       bf('container_type', facts.equipment.value.type, facts.equipment);
     }
+    // The vessel's IMO number (only with a valid check digit) goes on the booking's shipment, where
+    // vessel tracking reads it (live AIS map, carrier events).
+    if (facts.imo && facts.imo.confidence === 'high' && booking?.shipment_id) add('shipment', joinField('vessel_imo', booking.shipment_id), facts.imo.value, facts.imo);
     const fwd = p.companies.find((c) => c.company.roles.includes('freight_forwarder'));
     if (fwd) bf('freight_forwarder_id', fwd.company.company_id, { evidence: fwd.line?.text ?? `Sender domain ${fwd.name}`, page: fwd.line?.page ?? null });
   }
@@ -288,6 +291,7 @@ export function buildProposals(p: ProposalInput): { fields: ProposedField[]; amb
       const sf = (name: string, value: Value | undefined, src: Source | Fact<unknown>, opts?: Parameters<typeof add>[4]) => add('shipment', joinField(name, shipment?.shipment_id ?? null), value, src, opts);
       sf('bill_of_lading_reference', facts.documentReference?.value, facts.documentReference);
       sf('vessel_name', facts.vessel?.value, facts.vessel);
+      if (facts.imo && facts.imo.confidence === 'high') sf('vessel_imo', facts.imo.value, facts.imo);
       sf('voyage_number', facts.voyage?.value, facts.voyage);
       sf('port_of_loading', facts.pol?.value, facts.pol);
       sf('port_of_discharge', facts.pod?.value, facts.pod);

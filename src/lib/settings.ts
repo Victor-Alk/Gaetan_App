@@ -101,12 +101,30 @@ export type AppSettings = {
     excluded_senders: string[];
   };
   google: GoogleSettings;
+  /** Business expenses and reimbursement requests to the employer (Frais). */
+  expenses: ExpenseSettings;
   tracking: {
     default_speed_knots: number;
     eta_slip_alert_days: number;
   };
   clause_templates: ClauseTemplate[];
 };
+
+export type ExpenseSettings = {
+  /** Who reimburses (the name is manager_name). */
+  manager_email: string;
+  manager_language: 'fr' | 'en';
+  /** Currency of the reimbursement requests. */
+  claim_currency: string;
+  /** Ask "have you been reimbursed?" this many working days after a request is sent. */
+  reimbursement_check_bd: number;
+  /** Remind to send expenses not yet claimed once the oldest is this many days old. */
+  unclaimed_reminder_days: number;
+  /** Prefix of request references (NF-2026-001). */
+  reference_prefix: string;
+};
+
+export const DEFAULT_EXPENSE_SETTINGS: ExpenseSettings = { manager_email: '', manager_language: 'fr', claim_currency: 'EUR', reimbursement_check_bd: 10, unclaimed_reminder_days: 14, reference_prefix: 'NF' };
 
 export const DEFAULT_REMINDERS: ReminderSettings = {
   send_contract_bd: 1,
@@ -160,6 +178,7 @@ export function defaultSettings(today: string): AppSettings {
       excluded_senders: [],
     },
     google: { ...DEFAULT_GOOGLE_SETTINGS },
+    expenses: { ...DEFAULT_EXPENSE_SETTINGS },
     tracking: { default_speed_knots: 14, eta_slip_alert_days: 2 },
     clause_templates: [],
   };
@@ -178,6 +197,7 @@ const KEYS: (keyof AppSettings)[] = [
   'ai',
   'email',
   'google',
+  'expenses',
   'tracking',
   'clause_templates',
 ];

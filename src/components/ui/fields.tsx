@@ -6,7 +6,7 @@
 import { useId as useReactId, type ReactNode } from 'react';
 import { cx } from './ui';
 
-const INPUT = 'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-sunken disabled:text-muted';
+const INPUT = 'h-10 w-full rounded-[var(--radius-control)] border border-line-strong bg-sunken px-3 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60 disabled:text-muted';
 
 export function FieldShell({ label, hint, error, children, className, htmlFor }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; children: ReactNode; className?: string; htmlFor?: string }) {
   return (

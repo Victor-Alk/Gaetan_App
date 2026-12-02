@@ -287,7 +287,7 @@ function useWhen(v: VoyageInfo): { main: string; sub: string | null; subTone: 'm
 
 function VoyageList({ voyages, selectedId, onSelect }: { voyages: VoyageInfo[]; selectedId: string | null; onSelect: (id: string) => void }) {
   const { t } = useT();
-  if (!voyages.length) return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-8 text-center text-[13.5px] text-muted shadow-[0_0_0_1px_rgba(19,38,42,0.06)]">{t('No voyage matches this filter.', 'Aucun voyage ne correspond à ce filtre.')}</p>;
+  if (!voyages.length) return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-8 text-center text-[13.5px] text-muted ring-1 ring-line">{t('No voyage matches this filter.', 'Aucun voyage ne correspond à ce filtre.')}</p>;
   return (
     <Card padded={false} className="overflow-hidden">
       <ul className="divide-y divide-line">

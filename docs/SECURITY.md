@@ -21,6 +21,25 @@ TradeDesk handles customer and supplier identities, prices, margins, contracts a
 computer account can read it. There is no login. Do not put real commercial data in it on a shared
 computer. GitHub Pages cannot set HTTP security headers.
 
+## Round 3 additions (December 2026)
+
+* **Carrier tracking keys** (Hapag-Lloyd, CMA CGM, Maersk): typed by the trader, held in memory for
+  the browser tab only (`src/lib/tracking/carrierSession.ts`), never stored, synced or logged; errors
+  never include a key, header or response body. Maersk's OAuth secret would sit in the browser: the
+  screen says so, and a server is the right place for it later.
+* **Exchange rates**: once a day the app asks api.frankfurter.dev for reference rates. Only currency
+  codes are sent; the request can be switched off (Marché → Prix de référence). EUR ↔ XOF always uses
+  the fixed BCEAO parity.
+* **Receipts and photos**: kept in the browser's file store (IndexedDB) and, when Google is connected,
+  copied to his own Drive. Partner logos are never fetched from the internet (no favicon service), so
+  partner names do not leave the app. A receipt is sent to Anthropic only when he clicks "Lire avec
+  Claude", with the session key and the consent already required for documents.
+* **Morning summary (Google Apps Script)**: runs in his own Google account, only reads his workbook
+  and e-mails only him (`Session.getEffectiveUser()`); no AI, no third party. Installed and removed by
+  him (`apps-script/TradeDesk.gs`).
+* **No automatic sending**: reimbursement requests, follow-ups and WhatsApp messages are prepared;
+  he sends them himself from his mail program or WhatsApp.
+
 ## Server-hosted stage (required before real multi-device use)
 
 * Google sign-in with an allow-list of accounts; secure, http-only session cookies.

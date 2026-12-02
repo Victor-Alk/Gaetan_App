@@ -303,8 +303,62 @@ function checksFor(args: { deal: Deal; shipment: Shipment | null; booking: Booki
     }
     checks.push({ key: 'currency', label: L('Invoice currency against contract', 'Devise de la facture par rapport au contrat'), kind: 'text', unit: null, values, status: judge(values, () => values.every((v) => v.value === values[0].value)), note: null });
   }
+  // ------------------------------------------------------------ payment terms against contract
+  {
+    const values: FactValue[] = [];
+    if (contract?.payment_terms) values.push({ source: { kind: 'contract', label: L(`Contract ${contract.contract_reference ?? ''} v${contract.version_number}`, `Contrat ${contract.contract_reference ?? ''} v${contract.version_number}`) }, value: contract.payment_terms });
+    if (invoice) {
+      const pt = toText(invoice.fields.get('payment_terms'));
+      if (pt) values.push({ source: docSource(invoice.doc), value: pt });
+    }
+    let status: CheckStatus = 'insufficient';
+    let note: Label | null = null;
+    if (values.length >= 2) {
+      const [a, b] = values.map((v) => termsSignature(String(v.value)));
+      if (a.parts.length && b.parts.length) status = a.key === b.key ? 'pass' : 'mismatch';
+      else if (a.text === b.text) status = 'pass';
+      else note = L('Written differently: compare them by eye.', 'Écrites différemment : comparez-les.');
+    }
+    checks.push({ key: 'payment_terms', label: L('Payment terms against contract', 'Conditions de paiement par rapport au contrat'), kind: 'text', unit: null, values, status, note });
+  }
 
   return checks;
+}
+
+const TERM_WORDS: [RegExp, string][] = [
+  [/\bCAD\b|cash\s+against\s+documents|contre\s+documents/i, 'CAD'],
+  [/\bL\/?C\b|letter\s+of\s+credit|cr[ée]dit\s+documentaire/i, 'LC'],
+  [/\bT\/?T\b|telegraphic\s+transfer|virement/i, 'TT'],
+  [/advance|avance|acompte|prepayment/i, 'ADVANCE'],
+  [/\bD\/?P\b|documents\s+against\s+payment/i, 'DP'],
+];
+
+/**
+ * "30% advance, balance CAD" and "30 % avance, solde contre documents" → the same signature:
+ * each percentage with the payment method written next to it. Used to compare an invoice's
+ * payment terms with the contract's without guessing; when no percentage or method is found the
+ * texts are only compared as written.
+ */
+export function termsSignature(text: string): { parts: string[]; key: string; text: string } {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const parts: string[] = [];
+  const re = /(\d{1,3}(?:[.,]\d+)?)\s*%([^%\d,;]{0,40})/g;
+  let total = 0;
+  for (const m of clean.matchAll(re)) {
+    const pct = Number(m[1].replace(',', '.'));
+    total += pct;
+    const method = TERM_WORDS.find(([w]) => w.test(m[2]))?.[1] ?? '?';
+    parts.push(`${pct}:${method}`);
+  }
+  // "balance CAD" / "solde CAD" without a percentage: the rest up to 100 %.
+  const balance = /(balance|solde|reste)([^%\d,;]{0,30})/i.exec(clean);
+  if (parts.length && balance && total < 100) parts.push(`${Math.round((100 - total) * 100) / 100}:${TERM_WORDS.find(([w]) => w.test(balance[2]))?.[1] ?? '?'}`);
+  if (!parts.length) {
+    const method = TERM_WORDS.find(([w]) => w.test(clean))?.[1];
+    if (method) parts.push(`100:${method}`);
+  }
+  parts.sort();
+  return { parts, key: parts.join('|'), text: clean.toLowerCase() };
 }
 
 /** Consistency checks for each shipment (lot) of a deal, plus deal-level documents without a lot. */

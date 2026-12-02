@@ -43,7 +43,7 @@ export function MappingStep({ rows, headerRow, mapping, touched, onChange, onBac
           {t(`${used} of ${visible.length} columns will be imported.`, `${used} colonnes sur ${visible.length} seront importées.`)}
           {hiddenEmpty ? <span className="text-muted">{t(` ${hiddenEmpty} empty column(s) left out.`, ` ${hiddenEmpty} colonne(s) vide(s) laissée(s) de côté.`)}</span> : null}
         </p>
-        <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+        <div className="rounded-[var(--radius-card)] panel">
           <div className="hidden grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-6 border-b border-line px-5 py-2.5 text-[12.5px] text-muted md:grid">
             <span>{t('Your column', 'Votre colonne')}</span>
             <span>{t('TradeDesk field', 'Champ TradeDesk')}</span>

@@ -16,7 +16,14 @@ import {
   ContractDirection,
   ContractStatus,
   ContractType,
+  ClaimStatus,
+  DrawingStatus,
+  FacilityType,
+  LotStatus,
   CostCategory,
+  ExpenseCategory,
+  ExpensePaidWith,
+  ExpenseStatus,
   DealType,
   DocumentStage,
   DocumentStatus,
@@ -30,6 +37,9 @@ import {
   PaymentStatus,
   PaymentType,
   Priority,
+  QuoteDirection,
+  QuoteSide,
+  QuoteStatus,
   RequirementSource,
   RequirementStatus,
   ReviewStatus,
@@ -360,6 +370,10 @@ export const CompanySchema = z.object({
   credit_limit_currency: text,
   drive_folder_id: text,
   notes: text,
+  /** Logo or photo: SHA-256 of the image kept in this browser (IndexedDB). */
+  photo_id: text,
+  /** The same image in the trader's Google Drive, so his other devices can show it. */
+  photo_drive_id: text,
   ...META,
 });
 export type Company = z.infer<typeof CompanySchema>;
@@ -376,6 +390,8 @@ export const ContactSchema = z.object({
   preferred_language: lang,
   role: text,
   notes: text,
+  photo_id: text,
+  photo_drive_id: text,
   ...META,
 });
 export type Contact = z.infer<typeof ContactSchema>;
@@ -429,6 +445,184 @@ export const CommunicationSchema = z.object({
   ...META,
 });
 export type Communication = z.infer<typeof CommunicationSchema>;
+
+/**
+ * A price quote from (or to) a counterparty on a given day: "Savane Agro offers RCN at 1,420 USD/MT
+ * FOB Abidjan, valid until Friday". Kept as written (price, currency and unit as quoted); comparisons
+ * convert to a price per tonne in one currency with a recorded exchange rate (engine/quotes.ts).
+ */
+export const QuoteSchema = z.object({
+  quote_id: id,
+  side: oneOf(QuoteSide),
+  direction: oneOf(QuoteDirection),
+  company_id: text,
+  contact_id: text,
+  commodity_id: text,
+  product_description: text,
+  origin: text,
+  quality: text,
+  price: num,
+  currency: text,
+  /** Unit the price is quoted per: MT, kg or lb; for a freight rate 20ft or 40ft (per container) or MT. */
+  price_unit: text,
+  incoterm: text,
+  /** Incoterm place, or the port of loading for a freight rate. */
+  place: text,
+  /** Port of discharge (freight rates, CFR/CIF quotes). */
+  destination: text,
+  quantity: num,
+  quantity_unit: text,
+  shipment_period: text,
+  payment_terms: text,
+  quote_date: day,
+  valid_until: day,
+  channel: maybe(CommunicationChannel),
+  status: oneOf(QuoteStatus),
+  deal_id: text,
+  document_id: text,
+  /** The message the quote was read from, when it was pasted. */
+  source_text: text,
+  notes: text,
+  ...META,
+});
+export type Quote = z.infer<typeof QuoteSchema>;
+
+/** A lot of goods in a warehouse (bags of RCN, cartons of kernels, drums of CNSL), traced to its contract. */
+export const LotSchema = z.object({
+  lot_id: id,
+  lot_reference: z.string(),
+  commodity_id: text,
+  deal_id: text,
+  contract_id: text,
+  supplier_id: text,
+  warehouse: text,
+  place: text,
+  received_date: day,
+  bags: num,
+  /** Our weights, in kg. */
+  gross_weight_kg: num,
+  net_weight_kg: num,
+  /** Net weight in the warehouse keeper's latest stock report, in kg. */
+  keeper_weight_kg: num,
+  keeper_report_date: day,
+  /** Quality (RCN): outturn in lbs per 80 kg bag, nut count per kg, moisture and defectives in %. */
+  kor_lbs: num,
+  nut_count: num,
+  moisture_pct: num,
+  defective_pct: num,
+  quality_test_date: day,
+  quality_document_id: text,
+  status: oneOf(LotStatus),
+  shipment_id: text,
+  /** The lot this one was split from, or the lots merged into it (comma-separated ids). */
+  parent_lot_id: text,
+  notes: text,
+  ...META,
+});
+export type Lot = z.infer<typeof LotSchema>;
+
+/** A bank financing line (pre-export finance, trade line, overdraft). */
+export const FacilitySchema = z.object({
+  facility_id: id,
+  bank_name: z.string(),
+  facility_name: text,
+  facility_type: oneOf(FacilityType),
+  limit_amount: num,
+  currency: text,
+  /** Alert once usage reaches this share of the limit (percent). */
+  alert_threshold_pct: num,
+  start_date: day,
+  expiry_date: day,
+  interest_terms: text,
+  notes: text,
+  ...META,
+});
+export type Facility = z.infer<typeof FacilitySchema>;
+
+/** Money drawn on a facility, usually to finance one deal, repaid when the customer pays. */
+export const FacilityDrawingSchema = z.object({
+  drawing_id: id,
+  facility_id: z.string(),
+  deal_id: text,
+  amount: num,
+  currency: text,
+  draw_date: day,
+  expected_repayment_date: day,
+  repayment_date: day,
+  status: oneOf(DrawingStatus),
+  reference: text,
+  notes: text,
+  ...META,
+});
+export type FacilityDrawing = z.infer<typeof FacilityDrawingSchema>;
+
+/** A market price reference (official farm-gate price, a market report, an index), with its source. */
+export const MarketPriceSchema = z.object({
+  market_price_id: id,
+  commodity_id: text,
+  price_date: day,
+  price: num,
+  currency: text,
+  price_unit: text,
+  /** Where the price applies: "bord champ", "FOB Abidjan", "CFR Tuticorin". */
+  basis: text,
+  source: z.string(),
+  source_url: text,
+  notes: text,
+  ...META,
+});
+export type MarketPrice = z.infer<typeof MarketPriceSchema>;
+
+/** A business expense paid by the trader, to be reimbursed by his employer. */
+export const ExpenseSchema = z.object({
+  expense_id: id,
+  expense_date: day,
+  vendor: text,
+  description: text,
+  category: maybe(ExpenseCategory),
+  /** Total paid, taxes included, in `currency`. */
+  amount: num,
+  currency: text,
+  vat_amount: num,
+  paid_with: maybe(ExpensePaidWith),
+  place: text,
+  deal_id: text,
+  /** Receipt: SHA-256 of the file kept in this browser (IndexedDB), its Drive copy and its name. */
+  receipt_id: text,
+  receipt_drive_id: text,
+  receipt_filename: text,
+  claim_id: text,
+  status: oneOf(ExpenseStatus),
+  reimbursed_amount: num,
+  reimbursed_date: day,
+  /** How the values were filled in: typed, read from the receipt's text, or proposed by Claude and checked. */
+  filled_by: z.enum(['manual', 'text', 'ai']).nullable(),
+  notes: text,
+  ...META,
+});
+export type Expense = z.infer<typeof ExpenseSchema>;
+
+/** A reimbursement request sent to the employer, grouping expenses. */
+export const ExpenseClaimSchema = z.object({
+  claim_id: id,
+  claim_reference: z.string(),
+  recipient_name: text,
+  recipient_email: text,
+  currency: text,
+  /** Amount requested in `currency`, fixed when the claim is prepared. */
+  total_amount: num,
+  prepared_date: day,
+  sent_date: day,
+  status: oneOf(ClaimStatus),
+  reimbursed_amount: num,
+  reimbursed_date: day,
+  /** When to ask again whether it has been reimbursed (set by "Pas encore"). */
+  next_check_date: day,
+  gmail_draft_id: text,
+  notes: text,
+  ...META,
+});
+export type ExpenseClaim = z.infer<typeof ExpenseClaimSchema>;
 
 export const SpecFieldSchema = z.object({
   key: z.string(),
@@ -560,6 +754,13 @@ export const TABLES = {
   contacts: { sheet: 'Contacts', schema: ContactSchema, idField: 'contact_id', prefix: 'PC' },
   tasks: { sheet: 'Tasks and Reminders', schema: TaskSchema, idField: 'task_id', prefix: 'TK' },
   communications: { sheet: 'Communications', schema: CommunicationSchema, idField: 'communication_id', prefix: 'CM' },
+  quotes: { sheet: 'Quotes', schema: QuoteSchema, idField: 'quote_id', prefix: 'QT' },
+  lots: { sheet: 'Stock Lots', schema: LotSchema, idField: 'lot_id', prefix: 'LT' },
+  facilities: { sheet: 'Bank Facilities', schema: FacilitySchema, idField: 'facility_id', prefix: 'FA' },
+  facilityDrawings: { sheet: 'Facility Drawings', schema: FacilityDrawingSchema, idField: 'drawing_id', prefix: 'DW' },
+  marketPrices: { sheet: 'Market Prices', schema: MarketPriceSchema, idField: 'market_price_id', prefix: 'MP' },
+  expenses: { sheet: 'Expenses', schema: ExpenseSchema, idField: 'expense_id', prefix: 'EP' },
+  expenseClaims: { sheet: 'Expense Claims', schema: ExpenseClaimSchema, idField: 'claim_id', prefix: 'NF' },
   commodities: { sheet: 'Commodities', schema: CommoditySchema, idField: 'commodity_id', prefix: 'CY' },
   extractionReviews: { sheet: 'Extraction Review', schema: ExtractionReviewSchema, idField: 'extraction_id', prefix: 'EX' },
   activityLog: { sheet: 'Activity Log', schema: ActivityLogSchema, idField: 'log_id', prefix: 'LG' },

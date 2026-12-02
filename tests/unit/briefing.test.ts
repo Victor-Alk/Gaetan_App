@@ -133,7 +133,7 @@ describe('daily briefing on an empty workspace', () => {
 });
 
 describe("the one-sentence summary of 'Aujourd'hui'", () => {
-  const base: DayFacts = { activeDeals: 5, overdueTasks: 0, todayTasks: 0, lateIncoming: 0, lateIncomingDays: 0, lateOutgoing: 0, arrivals: 0 };
+  const base: DayFacts = { activeDeals: 5, overdueTasks: 0, todayTasks: 0, lateIncoming: 0, lateIncomingDays: 0, lateOutgoing: 0, arrivals: 0, expenseReminders: 0 };
 
   it('agrees singular and plural in French and English', () => {
     expect(daySentence({ ...base, overdueTasks: 1, lateIncoming: 1, lateIncomingDays: 1, arrivals: 1 })).toEqual({

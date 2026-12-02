@@ -105,7 +105,7 @@ export function DocumentViewer({ document: doc, height = 480 }: DocumentViewerPr
           <Toolbar>{toolbarExtras}</Toolbar>
           <div className="scroll-thin flex-1 overflow-auto px-4 pb-4 pt-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={loaded.url} alt={doc.original_filename ?? t('Document image', 'Image du document')} className="mx-auto max-w-full rounded-[3px] shadow-[0_1px_3px_rgba(19,38,42,0.12),0_8px_24px_rgba(19,38,42,0.06)]" />
+            <img src={loaded.url} alt={doc.original_filename ?? t('Document image', 'Image du document')} className="mx-auto max-w-full rounded-[3px] shadow-xl shadow-black/30 ring-1 ring-line" />
           </div>
         </>
       ) : (
@@ -147,7 +147,7 @@ function TextView({ file, kind, extras }: { file: OriginalFile; kind: FileKind; 
         <span className="ml-auto" />
         {extras}
       </Toolbar>
-      <div className="scroll-thin mx-3 mb-3 flex-1 overflow-auto rounded-[8px] bg-surface p-5 shadow-[0_1px_3px_rgba(19,38,42,0.08)]">
+      <div className="scroll-thin mx-3 mb-3 flex-1 overflow-auto rounded-[8px] bg-surface p-5 shadow-sm">
         {error ? <p className="text-[13px] text-alert">{error}</p> : text === null ? <p className="text-[13px] text-muted">{t('Reading…', 'Lecture…')}</p> : <pre className="whitespace-pre-wrap break-words font-sans text-[13.5px] leading-relaxed text-ink">{text}</pre>}
       </div>
     </>
@@ -234,7 +234,7 @@ function PdfView({ bytes, extras }: { bytes: Uint8Array; extras: ReactNode }) {
         {extras}
       </Toolbar>
       <div ref={boxRef} className={cx('scroll-thin flex-1 overflow-auto px-3 pb-3 pt-0.5', error && 'flex items-center justify-center')}>
-        {error ? <p className="max-w-sm text-center text-[13px] text-alert">{error}</p> : <canvas ref={canvasRef} className="mx-auto block rounded-[3px] bg-white shadow-[0_1px_3px_rgba(19,38,42,0.12),0_8px_24px_rgba(19,38,42,0.06)]" />}
+        {error ? <p className="max-w-sm text-center text-[13px] text-alert">{error}</p> : <canvas ref={canvasRef} className="mx-auto block rounded-[3px] bg-white shadow-xl shadow-black/30 ring-1 ring-line" />}
       </div>
     </>
   );

@@ -1,5 +1,24 @@
 # Features: implemented, partial, planned
 
+## Round 3 (version 0.3.0, 2 December 2026)
+
+| Area | What changed | Tested |
+|---|---|---|
+| Design | New design system "Nuit au port" (`docs/DESIGN.md`), inspired by modern trading platforms: dark night-blue ground, translucent panels, light large type (Geist), one lagoon gradient; light theme "Jour" with a switch in the top bar; partner photos everywhere; trend lines on figures | Browser (desktop, 390 px, both themes) |
+| Today | Partners to contact (photos, red ring when overdue), best purchase offer and best selling price from his quotes with trend and change, bank-line alert, quotes about to expire | Unit + browser |
+| Quotes (Marché) | Purchase offers, customer bids and freight rates, dated; price chart per partner; best live prices and indicative spread; change from the previous quote; quote from a pasted WhatsApp/e-mail message (no AI, "15e le kilo" understood); accepted quote → deal in one click; freight rate → estimated cost on a deal | Unit (40+) + browser |
+| Reference prices | Daily central-bank exchange rates (api.frankfurter.dev, no key, can be switched off), fixed EUR/XOF parity kept; market reference prices with source; 2026 official CCA floor prices offered as a suggestion | Unit + browser (live rates fetched once in development) |
+| Positions | Physical position by shipment month and indicative mark-to-market against the latest reference price, with exclusions explained | Unit + browser |
+| Stock | Warehouse lots (bags, weights, KOR, nut count, moisture), weighted quality, keeper-report reconciliation with weight gaps, split, merge, allocation to a shipment | Unit + browser (every dialog) |
+| Finance | Bank lines with usage, planned drawings and an 80 % alert; 12-week cash forecast in the base currency | Unit + browser |
+| Expenses (Frais) | Receipts read by code (total, VAT, date, currency, category) and, on request, by Claude Haiku 5.5; reimbursement requests with the e-mail to the manager, Excel file and receipts; "As-tu été remboursé ?" reminders; Expenses and Expense Claims sheets in his workbook | Unit + browser (Claude call simulated, no real request) |
+| Partners | Photos and logos (cropped, kept in the browser, copied to his Drive when connected); tapping a number opens WhatsApp; "Envoyer par WhatsApp" in the follow-up composer | Unit + browser |
+| Vessels | Container tracking through carrier APIs (Hapag-Lloyd, CMA CGM, Maersk; DCSA Track & Trace) with his own keys, held for the session; proposals to review; the vessel IMO read from booking confirmations and B/Ls is now proposed for the shipment | Unit + browser against simulated carrier answers — **not tested against a live carrier API** |
+| Automation | Morning summary e-mail by a Google Apps Script in his own account (follow-ups, reimbursements to check, quotes expiring) | Unit (script checked against the schema) — **not run in a real Google account yet** |
+
+Apollo Négoce comparison: see the table in the round 3 notes of `README.md`. Not done on purpose:
+EUDR compliance (cashew is not covered), futures hedging (no cashew futures), accounting entries.
+
 ## Round 2 (version 0.2.0, 2 December 2026)
 
 | Area | What changed | Tested |

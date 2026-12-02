@@ -14,6 +14,7 @@ import { CompanyRole, label, type CompanyRole as Role } from '@/lib/domain/enums
 import { companySummaries, type CompanySummary } from '@/lib/engine/analytics';
 import { fmtMoney } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { Avatar } from '../ui/Avatar';
 import { routes } from '@/lib/routes';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
 import { CompanyForm } from './CompanyForm';
@@ -74,8 +75,8 @@ function Row({ s, tab }: { s: CompanySummary; tab: RoleTab }) {
   const money = (m: Map<string, number>) => [...m.entries()].map(([cur, v]) => fmtMoney(v, cur, lang)).join(', ');
   return (
     <li>
-      <Link href={routes.company(c.company_id)} className={cx('group grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1.5 px-4 py-3.5 transition-colors hover:bg-canvas/60 md:grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-x-6', c.archived && 'opacity-60')}>
-        <Monogram name={c.company_name} />
+      <Link href={routes.company(c.company_id)} className={cx('group grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1.5 px-4 py-3.5 transition-colors hover:bg-raised/40 md:grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-x-6', c.archived && 'opacity-60')}>
+        <Avatar name={c.company_name} id={c.company_id} photoId={c.photo_id} driveId={c.photo_drive_id} size={40} square />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="truncate font-medium text-ink group-hover:text-accent">{c.company_name}</span>

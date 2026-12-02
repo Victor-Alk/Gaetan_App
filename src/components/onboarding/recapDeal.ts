@@ -3,7 +3,7 @@
  * values, the evidence behind each value, the checks before creating, and the creation itself
  * (new companies and the deal in one store transaction). Used by RecapDealDialog and the tests.
  */
-import { createCompany, createDeal, type DealInput } from '@/lib/actions/deals';
+import { createCompany, createDeal, draftContractsForDeal, type DealInput } from '@/lib/actions/deals';
 import type { CompanyRole, DealType } from '@/lib/domain/enums';
 import type { Deal } from '@/lib/domain/schemas';
 import type { RecapCertainty, RecapParty, RecapProposal, RecapValue } from '@/lib/engine/recap';
@@ -282,6 +282,9 @@ export function createDealFromRecap(store: TradeStore, form: RecapForm, opts: { 
     if (!buys) Object.assign(input, { contracted_purchase_quantity: null, purchase_price_per_unit: null, purchase_incoterm: null, purchase_named_place: null });
     if (!sells) Object.assign(input, { contracted_sales_quantity: null, selling_price_per_unit: null, sales_incoterm: null, sales_named_place: null });
     for (const [k, v] of Object.entries(input)) if (v === undefined) delete (input as Record<string, unknown>)[k];
-    return createDeal(s, input, { today: opts.today, prefix: opts.prefix, source });
+    const deal = createDeal(s, input, { today: opts.today, prefix: opts.prefix, source });
+    // Like a trading desk: the confirmation also gives the contract(s) to check and send.
+    draftContractsForDeal(s, deal, { source, today: opts.today, origin: fr ? 'le message de confirmation' : 'the confirmation message' });
+    return deal;
   });
 }

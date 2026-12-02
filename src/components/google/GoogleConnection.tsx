@@ -128,7 +128,7 @@ function ClientIdForm({ onDone }: { onDone?: () => void }) {
 function SetupStep({ n, title, done, children }: { n: number; title: ReactNode; done?: boolean; children?: ReactNode }) {
   return (
     <li className="flex gap-3.5">
-      <span aria-hidden className={cx('mt-[1px] inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold font-tabular', done ? 'bg-ok text-white' : 'bg-ink text-white')}>
+      <span aria-hidden className={cx('mt-[1px] inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold font-tabular', done ? 'bg-ok text-on-solid' : 'bg-ink text-canvas')}>
         {n}
       </span>
       <div className="min-w-0 flex-1">

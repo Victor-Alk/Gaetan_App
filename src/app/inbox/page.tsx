@@ -261,7 +261,7 @@ function DropZone({ busy, phone, onFiles, onPaste, presetDeal, dealRef }: { busy
         drag ? 'border-accent bg-accent-soft/70' : 'border-line-strong bg-surface',
       )}
     >
-      <span className={cx('mb-5 inline-flex size-14 items-center justify-center rounded-full transition-colors', drag ? 'bg-accent text-white' : 'bg-accent-soft text-accent')}>
+      <span className={cx('mb-5 inline-flex size-14 items-center justify-center rounded-full transition-colors', drag ? 'bg-accent text-on-solid' : 'bg-accent-soft text-accent')}>
         {busy ? <Loader2 size={24} className="animate-spin" /> : <FileUp size={24} strokeWidth={1.8} />}
       </span>
       <h1 className="max-w-[30ch] text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-title">
@@ -343,7 +343,7 @@ function ReviewRow({ review: r }: { review: ExtractionReview }) {
           <MatchBadge level={r.match_level} />
           {dealRef ? <span className="whitespace-nowrap text-[13px] font-medium text-ink-2">{dealRef}</span> : r.match_level === 'multiple' && r.candidate_deal_ids.length > 1 ? <span className="whitespace-nowrap text-[13px] text-muted">{t(`${r.candidate_deal_ids.length} deals`, `${r.candidate_deal_ids.length} affaires`)}</span> : null}
           <span className="sr-only sm:hidden">{t('Review', 'Vérifier')}</span>
-          <span className="ml-2 hidden h-8 items-center rounded-[var(--radius-control)] bg-accent-soft px-3 text-[13px] font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-white sm:inline-flex">
+          <span className="ml-2 hidden h-8 items-center rounded-[var(--radius-control)] bg-accent-soft px-3 text-[13px] font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-on-solid sm:inline-flex">
             {t('Review', 'Vérifier')}
           </span>
         </div>

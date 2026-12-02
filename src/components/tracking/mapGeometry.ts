@@ -11,25 +11,26 @@ import { pointAtDistance, splitRoute, type LonLat } from '@/lib/tracking/searout
 import { shortPortName, type VoyageInfo, type VoyageStatus } from '@/lib/tracking/voyages';
 
 /**
- * Map palette. Sea a very light chart blue, land a warm grey, routes in the lagoon accent; state
- * colours are hex copies of the tokens in globals.css so the SVG renders the same everywhere.
+ * Map palette, read from the theme tokens (globals.css) so the map follows the dark and light
+ * themes: night-blue sea and slate land in "Nuit", pale chart blue in "Jour"; routes in the lagoon
+ * accent; state colours as everywhere else.
  */
 export const MAP_COLORS = {
-  ocean: '#e8f0f4',
-  graticule: '#dae5eb',
-  land: '#e2ded6',
-  coast: '#cfc8bc',
-  ink: '#13262a',
-  ink2: '#34484b',
-  muted: '#5f716d',
-  surface: '#ffffff',
-  halo: '#f6f8f9',
-  accent: '#17695e',
-  ok: '#2e7a50',
-  wait: '#a86b12',
-  alert: '#bf3b2b',
-  na: '#8a9692',
-  info: '#2c6797',
+  ocean: 'var(--color-map-sea)',
+  graticule: 'var(--color-map-grid)',
+  land: 'var(--color-map-land)',
+  coast: 'var(--color-map-coast)',
+  ink: 'var(--color-ink)',
+  ink2: 'var(--color-ink-2)',
+  muted: 'var(--color-muted)',
+  surface: 'var(--color-surface)',
+  halo: 'var(--color-map-sea)',
+  accent: 'var(--color-accent)',
+  ok: 'var(--color-ok)',
+  wait: 'var(--color-wait)',
+  alert: 'var(--color-alert)',
+  na: 'var(--color-na)',
+  info: 'var(--color-info)',
 } as const;
 
 /** Blue in transit, amber delayed, green arrived, grey awaiting departure. */

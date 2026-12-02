@@ -91,7 +91,7 @@ export function PreviewStep({
               .map((g) => (
                 <div key={g.key}>
                   <h3 className="mb-2 text-[13.5px] font-semibold text-ink-2">{g.title}</h3>
-                  <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+                  <div className="rounded-[var(--radius-card)] panel">
                     <ul className="divide-y divide-line">
                       {g.list.map((co) => (
                         <CompanyRow key={co.key} company={co} decision={decisions[co.key] ?? null} onDecide={(d) => onDecide(co.key, d)} />
@@ -118,7 +118,7 @@ export function PreviewStep({
             { key: 'skipped', label: t('Not imported', 'Non importées'), count: lists.skipped.length },
           ]}
         />
-        <div className="rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]">
+        <div className="rounded-[var(--radius-card)] panel">
           {rows.length ? (
             <ul className="divide-y divide-line">
               {rows.slice(0, limit).map((r) => (

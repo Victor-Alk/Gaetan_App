@@ -79,6 +79,24 @@ export function taskText(task: Task, index: DbIndex, settings: AppSettings): Lab
   const checklist = deal && shipment ? shipmentChecklists(index, deal.deal_id).find((c) => c.shipment?.shipment_id === shipment.shipment_id) : undefined;
 
   switch (rule) {
+    case 'expense_reimbursement': {
+      const c = index.db.expenseClaims.find((x) => x.claim_id === entityId);
+      if (!c) return fallback;
+      const amt = (lg: Lang) => (c.total_amount !== null ? fmtMoney(c.total_amount, c.currency, lg) : '');
+      return both((lg) =>
+        lg === 'fr'
+          ? `As-tu été remboursé${amt(lg) ? ` de ${amt(lg)}` : ''} par ${settings.manager_name || 'ton responsable'} ? (demande ${c.claim_reference} du ${fd(c.sent_date, lg)})`
+          : `Have you been reimbursed${amt(lg) ? ` ${amt(lg)}` : ''} by ${settings.manager_name || 'your manager'}? (request ${c.claim_reference} of ${fd(c.sent_date, lg)})`,
+      );
+    }
+    case 'expenses_to_claim': {
+      const n = index.db.expenses.filter((x) => !x.archived && x.status === 'to_claim' && x.paid_with !== 'company_card').length;
+      return both((lg) =>
+        lg === 'fr'
+          ? `Envoyer la note de frais à ${settings.manager_name || 'ton responsable'} (${n} dépense${n > 1 ? 's' : ''} à réclamer)`
+          : `Send the expense claim to ${settings.manager_name || 'your manager'} (${n} expense${n > 1 ? 's' : ''} to claim)`,
+      );
+    }
     case 'send_contract':
     case 'review_received_contract':
     case 'internal_signature':
@@ -196,6 +214,20 @@ export function explainTask(task: Task, index: DbIndex, settings: AppSettings, t
   const deal = task.deal_id ? index.deals.get(task.deal_id) : undefined;
 
   switch (rule) {
+    case 'expense_reimbursement': {
+      const c = index.db.expenseClaims.find((x) => x.claim_id === entityId);
+      const e = settings.expenses;
+      return both((lg) =>
+        lg === 'fr'
+          ? `Demande envoyée le ${fd(c?.sent_date, lg)}${c?.next_check_date ? `, revérifier le ${fd(c.next_check_date, lg)}` : ''} — règle : demander après ${workingDays(e.reimbursement_check_bd, lg)} si le remboursement est arrivé`
+          : `Request sent on ${fd(c?.sent_date, lg)}${c?.next_check_date ? `, check again on ${fd(c.next_check_date, lg)}` : ''} — rule: ask after ${workingDays(e.reimbursement_check_bd, lg)} whether it has been reimbursed`,
+      );
+    }
+    case 'expenses_to_claim': {
+      const x = index.db.expenses.find((r) => r.expense_id === entityId);
+      const e = settings.expenses;
+      return both((lg) => (lg === 'fr' ? `Plus ancienne dépense non réclamée : ${fd(x?.expense_date, lg)} — règle : rappel après ${days(e.unclaimed_reminder_days, lg)}` : `Oldest unclaimed expense: ${fd(x?.expense_date, lg)} — rule: reminder after ${days(e.unclaimed_reminder_days, lg)}`));
+    }
     case 'send_contract':
     case 'review_received_contract':
     case 'internal_signature':

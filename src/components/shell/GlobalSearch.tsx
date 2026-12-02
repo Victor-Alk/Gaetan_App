@@ -41,7 +41,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
     router.push(h.href);
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/35 px-3 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-3 pt-[10vh] backdrop-blur-[3px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="w-full max-w-2xl overflow-hidden rounded-xl bg-surface shadow-2xl" role="dialog" aria-modal="true" aria-label={t('Search', 'Rechercher')}>
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Search size={17} className="text-muted" />

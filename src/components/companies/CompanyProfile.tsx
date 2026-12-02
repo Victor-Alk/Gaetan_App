@@ -35,16 +35,14 @@ import { useT } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 import { ConflictError } from '@/lib/store/store';
 import { useWorkspace } from '@/lib/store/WorkspaceProvider';
-import { Monogram } from './CompaniesList';
+import { PhotoPicker } from '../shared/PhotoPicker';
+import { useReach, WHATSAPP_GREEN } from '../shared/ContactActions';
 import { CompanyForm } from './CompanyForm';
 import { CompanyPerformance, hasPerformance } from './CompanyPerformance';
 import { ContactForm } from './ContactForm';
 
 /** Old tab keys still arrive in links (?tab=…); each now points at a section of the page. */
 const TAB_SECTION: Record<string, string> = { deals: 'affaires', outstanding: 'a-faire', communications: 'historique', performance: 'performance', contacts: 'contacts' };
-
-const telHref = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
-const waHref = (n: string) => `https://wa.me/${n.replace(/[^\d]/g, '')}`;
 
 function useDateText() {
   const { lang } = useT();
@@ -71,12 +69,13 @@ function DueText({ date, className }: { date: string | null | undefined; classNa
   return <span className={className}>{t(`by ${d(date)}`, `pour le ${d(date)}`)}</span>;
 }
 
-function ChannelLink({ href, icon, children, external }: { href: string; icon: ReactNode; children: ReactNode; external?: boolean }) {
+function ChannelLink({ href, icon, children, external, title }: { href: string; icon: ReactNode; children: ReactNode; external?: boolean; title?: string }) {
   return (
     <a
       href={href}
+      title={title}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-surface px-3 text-[13px] text-ink-2 shadow-[0_0_0_1px_rgba(19,38,42,0.1)] transition-colors hover:text-accent hover:shadow-[0_0_0_1px_rgba(23,105,94,0.4)]"
+      className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-sunken px-3 text-[13px] text-ink-2 ring-1 ring-inset ring-line transition-colors hover:text-ink hover:ring-line-strong"
     >
       <span className="shrink-0 text-muted">{icon}</span>
       <span className="truncate">{children}</span>
@@ -84,17 +83,25 @@ function ChannelLink({ href, icon, children, external }: { href: string; icon: R
   );
 }
 
-function Channels({ c }: { c: Contact }) {
+/** Tapping the number opens WhatsApp (lib/phone.ts completes it from the company's country); calling stays as a small icon. */
+function Channels({ c, company }: { c: Contact; company: Company }) {
+  const { t } = useT();
+  const r = useReach(c, company);
+  const wa = r.wa();
   return (
     <>
-      {c.phone ? (
-        <ChannelLink href={telHref(c.phone)} icon={<Phone size={14} />}>
-          {c.phone}
+      {wa ? (
+        <ChannelLink href={wa} external icon={<MessageCircle size={14} style={{ color: WHATSAPP_GREEN }} />} title={t('Open a WhatsApp chat', 'Ouvrir une discussion WhatsApp')}>
+          {r.number}
         </ChannelLink>
+      ) : r.number ? (
+        <span className="inline-flex h-8 items-center px-1 text-[13px] text-muted" title={t('Add the country code (+225…) to open WhatsApp', "Ajoutez l'indicatif (+225…) pour ouvrir WhatsApp")}>
+          {r.number}
+        </span>
       ) : null}
-      {c.whatsapp ? (
-        <ChannelLink href={waHref(c.whatsapp)} icon={<MessageCircle size={14} />} external>
-          WhatsApp
+      {r.tel ? (
+        <ChannelLink href={r.tel} icon={<Phone size={14} />} title={t(`Call ${c.phone}`, `Appeler le ${c.phone}`)}>
+          {t('Call', 'Appeler')}
         </ChannelLink>
       ) : null}
       {c.email ? (
@@ -497,7 +504,8 @@ function Contacts({ company }: { company: Company }) {
             {list.map((c) => (
               <li key={c.contact_id} className={cx('px-4 py-3', c.archived && 'opacity-60')}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                  <PhotoPicker target={{ kind: 'contact', row: c }} size={40} className="mr-1 mt-0.5" />
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 font-medium text-ink">
                       <span className="truncate">{c.full_name}</span>
                       {c.archived ? <Badge tone="na">{t('Archived', 'Archivé')}</Badge> : null}
@@ -509,7 +517,7 @@ function Contacts({ company }: { company: Company }) {
                 </div>
                 {c.phone || c.whatsapp || c.email ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    <Channels c={c} />
+                    <Channels c={c} company={company} />
                   </div>
                 ) : null}
               </li>
@@ -813,11 +821,9 @@ export function CompanyProfile() {
         </Link>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="hidden sm:block">
-              <Monogram name={company.company_name} size="lg" />
-            </span>
+            <PhotoPicker target={{ kind: 'company', row: company }} size={64} />
             <div className="min-w-0">
-              <h1 className="text-title font-semibold tracking-[-0.01em] text-ink">
+              <h1 className="text-title font-light tracking-[-0.025em] text-ink">
                 {company.company_name}
                 {company.archived ? (
                   <Badge tone="na" className="ml-2 align-middle">
@@ -850,7 +856,7 @@ export function CompanyProfile() {
               <span className="font-medium text-ink">{lead.full_name}</span>
               {lead.position ? <span className="text-muted">, {lead.position}</span> : null}
             </span>
-            <Channels c={lead} />
+            <Channels c={lead} company={company} />
             {contacts.length > 1 ? (
               <a href="#contacts" className="text-[13px] text-muted hover:text-accent">
                 {t(`and ${contacts.length - 1} other contact${contacts.length > 2 ? 's' : ''}`, `et ${contacts.length - 1} autre${contacts.length > 2 ? 's' : ''} contact${contacts.length > 2 ? 's' : ''}`)}

@@ -671,3 +671,18 @@ describe('seeded inbox reviews', () => {
     expect(doc.drive_path).toContain('DEMO-2026-0034');
   });
 });
+
+describe('vessel IMO from documents', () => {
+  it('a B/L printing a valid IMO proposes it for the shipment, an invalid one is not proposed', async () => {
+    const { store, settings } = setup();
+    const s = sample('G-corrected-bill-of-lading');
+    const { text, meta } = await source(s);
+    const withImo = { ...text, pages: [`${text.pages[0]}\nVessel IMO number: IMO 1234567`] };
+    const a = await analyse({ text: withImo, meta, db: store.getDb(), settings, today: TODAY });
+    const imo = a.fields.find((f) => f.target === 'shipment' && splitField(f.field).name === 'vessel_imo');
+    expect(imo?.value).toBe('1234567');
+    const bad = { ...text, pages: [`${text.pages[0]}\nVessel IMO number: IMO 1234568`] };
+    const b = await analyse({ text: bad, meta, db: store.getDb(), settings, today: TODAY });
+    expect(b.fields.some((f) => splitField(f.field).name === 'vessel_imo')).toBe(false);
+  });
+});

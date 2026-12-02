@@ -123,7 +123,7 @@ export default function BriefingPage() {
         </Button>
       </div>
 
-      <article className="rounded-[var(--radius-card)] bg-surface px-5 py-9 shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] sm:px-14 sm:py-14 print:rounded-none print:px-0 print:py-0 print:shadow-none">
+      <article className="rounded-[var(--radius-card)] bg-surface px-5 py-9 panel sm:px-14 sm:py-14 print:rounded-none print:px-0 print:py-0 print:shadow-none">
         <div className="mx-auto max-w-[68ch]">
           <header className="mb-10 border-b border-line pb-8">
             <p className="text-[13.5px] text-muted">{date.charAt(0).toUpperCase() + date.slice(1)}</p>

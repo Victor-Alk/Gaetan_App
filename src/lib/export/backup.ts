@@ -3,6 +3,7 @@
  * A backup holds business data and settings only: API keys are never in the database, so they
  * can never end up in a backup.
  */
+import { blankRow } from '../domain/fields';
 import { TABLES, emptyDb, idOf, type Db, type TableName } from '../domain/schemas';
 import { SCHEMA_VERSION } from '../store/persistence';
 
@@ -54,7 +55,9 @@ export function checkBackup(text: string): BackupCheck {
     const valid: unknown[] = [];
     const seen = new Set<string>();
     rows.forEach((row, index) => {
-      const r = TABLES[t].schema.safeParse(row);
+      // Columns added since the backup was made are filled in as empty before validation.
+      const filled = row && typeof row === 'object' && !Array.isArray(row) ? blankRow(t, row as never) : row;
+      const r = TABLES[t].schema.safeParse(filled);
       if (!r.success) {
         const id = row && typeof row === 'object' ? ((row as Record<string, unknown>)[TABLES[t].idField] as string | undefined) ?? null : null;
         issues.push({ table: t, index, id, messages: r.error.issues.map((i) => `${i.path.join('.') || '(row)'}: ${i.message}`) });

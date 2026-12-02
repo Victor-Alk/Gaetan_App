@@ -91,7 +91,7 @@ function Step({ n, title, aside, children }: { n: number; title: ReactNode; asid
   return (
     <section className="min-w-0">
       <header className="mb-3 flex items-center gap-3">
-        <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white font-tabular">
+        <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-on-solid font-tabular">
           {n}
         </span>
         <h2 className="min-w-0 flex-1 text-heading font-semibold text-ink">{title}</h2>
@@ -277,7 +277,7 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
             type="button"
             onClick={() => setShowDoc((v) => !v)}
             aria-expanded={showDoc}
-            className="flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)] lg:hidden"
+            className="flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left panel lg:hidden"
           >
             <FileText size={18} className="shrink-0 text-accent" />
             <span className="flex-1 text-[14px] font-medium text-ink">{showDoc ? t('Hide the document', 'Masquer le document') : t('See the document', 'Voir le document')}</span>
@@ -346,7 +346,7 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
             <div className="flex flex-col gap-3">
               <p className="max-w-[62ch] text-[14px] text-ink-2">{matchSentence}</p>
               {deal ? (
-                <div className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 shadow-[0_0_0_1px_rgba(19,38,42,0.07)]">
+                <div className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 ring-1 ring-line">
                   <div className="min-w-0 flex-1">
                     <Link href={routes.deal(deal.deal_id)} className="text-[14.5px] font-semibold text-accent hover:underline">
                       {deal.deal_reference}
@@ -384,7 +384,7 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
                       key={c.deal_id}
                       className={cx(
                         'flex cursor-pointer items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[13.5px] transition-colors',
-                        dealId === c.deal_id ? 'bg-accent-soft shadow-[0_0_0_1.5px_var(--color-accent)]' : 'bg-surface shadow-[0_0_0_1px_rgba(19,38,42,0.08)] hover:shadow-[0_0_0_1px_rgba(19,38,42,0.2)]',
+                        dealId === c.deal_id ? 'bg-accent-soft shadow-[0_0_0_1.5px_var(--color-accent)]' : 'bg-surface ring-1 ring-line hover:ring-1 ring-line-strong',
                       )}
                     >
                       <input type="radio" name="deal" checked={dealId === c.deal_id} onChange={() => chooseDeal(c.deal_id)} className="size-4 accent-[var(--color-accent)]" />
@@ -476,7 +476,7 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
           {/* ------------------------------------------------ decision: kept at the bottom of the screen */}
           {pending ? (
             <div className="sticky bottom-[calc(62px+env(safe-area-inset-bottom))] z-20 -mt-4 lg:bottom-4">
-              <div className="flex flex-col gap-2 rounded-[14px] bg-surface/95 p-2.5 shadow-[0_10px_30px_rgba(19,38,42,0.14),0_0_0_1px_rgba(19,38,42,0.08)] backdrop-blur sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="flex flex-col gap-2 rounded-[14px] bg-surface/95 p-2.5 shadow-2xl shadow-black/40 ring-1 ring-line-strong backdrop-blur sm:flex-row sm:flex-wrap sm:items-center">
                 <Button variant="primary" className="h-11 sm:h-10" icon={<Check size={16} />} disabled={!!busy || (!dealId && hasDealFields)} onClick={() => approve('selected')}>
                   {t('Approve ticked', 'Approuver la sélection')}
                 </Button>
@@ -493,7 +493,7 @@ function Review({ review, doc }: { review: ExtractionReview; doc: TradeDocument 
           ) : null}
           {pending ? <div className="-mt-7 flex flex-wrap justify-end gap-1">{secondary}</div> : null}
           {pending ? null : decision ? (
-            <section className="rounded-[var(--radius-card)] bg-surface px-4 py-3.5 shadow-[0_0_0_1px_rgba(19,38,42,0.07)]">
+            <section className="rounded-[var(--radius-card)] bg-surface px-4 py-3.5 ring-1 ring-line">
               <h2 className="text-heading font-semibold text-ink">{t('Decision', 'Décision')}</h2>
               <p className="mt-1 text-[13.5px] text-ink-2">
                 {decision.action === 'reject' ? t('Rejected', 'Rejeté') : decision.action === 'mark_unrelated' ? t('Marked unrelated', 'Marqué non pertinent') : t(`Approved: ${decision.applied?.length ?? 0} change(s), ${decision.created?.length ?? 0} record(s) created.`, `Approuvé : ${decision.applied?.length ?? 0} modification(s), ${decision.created?.length ?? 0} enregistrement(s) créé(s).`)}

@@ -69,7 +69,7 @@ export function DealsKanban({ rows, ctx, animate = false }: { rows: DealView[]; 
                         e.dataTransfer.setData('text/plain', v.deal.deal_id);
                         e.dataTransfer.effectAllowed = 'move';
                       }}
-                      className="relative cursor-grab rounded-[10px] bg-surface p-3 shadow-[0_1px_2px_rgba(19,38,42,0.06),0_0_0_1px_rgba(19,38,42,0.06)] active:cursor-grabbing"
+                      className="relative cursor-grab rounded-[10px] bg-surface p-3 panel active:cursor-grabbing"
                     >
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">

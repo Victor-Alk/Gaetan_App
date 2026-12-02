@@ -15,7 +15,7 @@ import { routes } from '@/lib/routes';
 import { Button, Dot, cx, type Tone } from '../../ui/ui';
 import type { CellCtx } from './columns';
 
-const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[0_1px_2px_rgba(19,38,42,0.05),0_0_0_1px_rgba(19,38,42,0.06)]';
+const SURFACE = 'overflow-hidden rounded-[var(--radius-card)] panel';
 
 export type CalEvent = { date: string; dealId: string; ref: string; label: Label; tone: Tone; tab?: string };
 
@@ -171,7 +171,7 @@ export function DealsCalendar({ rows, ctx }: { rows: DealView[]; ctx: CellCtx })
             const inMonth = day.startsWith(monthKey);
             return (
               <div key={day} className={cx('min-h-[112px] border-b border-r border-line p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0', !inMonth && 'bg-canvas/50', selected === day && 'ring-2 ring-inset ring-accent/40')}>
-                <div className={cx('mb-1 ml-1 flex size-6 items-center justify-center rounded-full text-[12.5px] font-tabular', day === ctx.today ? 'bg-accent font-semibold text-white' : inMonth ? 'text-ink-2' : 'text-faint')}>{Number(day.slice(8))}</div>
+                <div className={cx('mb-1 ml-1 flex size-6 items-center justify-center rounded-full text-[12.5px] font-tabular', day === ctx.today ? 'bg-accent font-semibold text-on-solid' : inMonth ? 'text-ink-2' : 'text-faint')}>{Number(day.slice(8))}</div>
                 <div className="flex flex-col">
                   {evs.slice(0, 3).map((e, i) => (
                     <EventChip key={i} e={e} ctx={ctx} />
